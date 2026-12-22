@@ -3019,17 +3019,17 @@ Sessão de secretária com assistência de IA. Nada foi corrido em hardware.
 |---|---|---|
 | P3 | lisa na lista: faltavam até as escotilhas | 2 × (155 × 55) para as escotilhas, 16 × 30 para os cabos, 16 × 30 para a loop key |
 | P8, uma por casco | lisa | 36 × 22 |
-| P4 e P5 | Ø24 a 40 mm do fundo | Ø24 a 19 mm do fundo, por confirmar; 2 × Ø8 a 70 mm, para a refrigeração |
+| P4 e P5 | Ø24 a 40 mm do fundo | Ø24 a 19 mm do fundo; 2 × Ø8 a 70 mm, para a refrigeração |
 | TR4, uma | Ø20 | 60 × 24 |
 | TR5, uma | 2 × Ø12 | 2 × (30 × 16) |
 
-- Assumido, por confirmar: Ø8 serve o tubo de refrigeração, e a posição da loop key
-  (entre a T2 e a T3, do lado de fora).
+- Assumido, por confirmar: Ø8 serve o tubo de refrigeração, a posição da loop key
+  (entre a T2 e a T3, do lado de fora) e se Ø24 chega para o motor depois de selado.
 - **Furo do motor: 24 mm**, medida de hoje. O centro fica a 19 mm do fundo, o
   mínimo possível: 4 do fundo + 12 de raio + 3 de madeira por baixo, na P5.
-- **Falta confirmar a altura.** Se o eixo do jato estiver até 19 mm acima da base da
-  entrada de água, fica assim; se estiver mais alto, o furo sobe para essa medida.
-  Escreve-se em `JATO`, em `tools/lista_corte_4mm.py`; até lá a lista diz PROVISÓRIA.
+- Altura confirmada: o eixo do jato fica a 19 mm ou menos da base da entrada de água,
+  por isso o furo não precisa de subir. **A lista R2 deixa de ser provisória.** Se o
+  jato mudar, as medidas estão em `JATO`, em `tools/lista_corte_4mm.py`.
 - As ripas de retenção da IP66 passam de 10 para 6 mm: as folgas são de 6,5 e 7 mm.
 - O modelo v8 lê as aberturas da mesma tabela. Conferido: medidas e volume das
   peças iguais à lista, e passagens alinhadas entre peças (a proa só foi comparada

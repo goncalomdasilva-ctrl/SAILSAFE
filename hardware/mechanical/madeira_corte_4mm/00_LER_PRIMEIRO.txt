@@ -11,11 +11,6 @@ por isso vêm em dobro na lista.
                              ver como encaixa; não é plano de corte nem programa CNC.
 03_Conferencia_4mm.csv       Uma linha por peça, para conferir ao receber.
 
-ATENÇÃO: A LISTA R2 AINDA É PROVISÓRIA. Falta confirmar a altura do furo do motor (24 mm)
-na P4 e na P5. Está à altura mínima, 19 mm do fundo do casco, e só sobe se o eixo do jato
-ficar a mais de 19 mm da base da entrada de água. Só vai para a oficina quando a primeira página deixar de
-dizer PROVISÓRIA. O resto está fechado.
-
 O que mudou da lista de 11.12 para a R2 (os contornos do contraplacado são os mesmos):
 - P3 (convés): as duas aberturas das escotilhas, 155 x 55, que faltavam na lista antiga;
   mais uma passagem de cabos 16 x 30 e um rasgo 16 x 30 para a chave de corte.

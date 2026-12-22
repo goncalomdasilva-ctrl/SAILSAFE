@@ -30,7 +30,7 @@ DATA = "22.12.2026"
 REVISAO = "R2"
 
 JATO = {
-    "eixo_a_base": None,   # mm, da base da entrada de água ao centro do veio
+    "eixo_a_base": 19.0,   # mm, da base da entrada de água ao centro do veio (é 19 ou menos)
     "furo": 24.0,          # mm, medida de 22.12.2026
 }
 ESP_FUNDO = 4.0            # contraplacado do fundo
