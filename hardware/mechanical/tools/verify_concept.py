@@ -121,10 +121,23 @@ print('  nenhuma' if not bad else '  %d colisoes' % bad)
 # o modulo: bounding box = uniao das sub-pecas, massa aplicada no centroide
 # dessa uniao.
 #
-# Massas em kg. Estimativas de catalogo, NAO pesagens -- nenhum valor aqui
-# foi medido numa balanca.
+# Massas em kg. Componentes: PESADOS na balanca a 2026-09-25 (ver log).
+# Estrutura: ainda ESTIMADA, por pesar -- sao os modulos em POR_PESAR, e o
+# relatorio final diz quanto da massa total depende deles.
+#
+# Tres pesagens nao correspondem a um solido so:
+#   - motor + waterjet sao UMA peca de 107 g; os solidos de ambos ficam no
+#     mesmo modulo (`propulsor_*`), com a massa no centroide do conjunto;
+#   - o fusivel de propulsao (19 g) nao esta modelado e vai junto a bateria;
+#   - cabos e bus bar nao tem solido: estao em SEM_SOLIDO, com posicao
+#     assumida.
+# A eletronica pesou-se em conjunto (450 g). O CAD dava 455 g aos mesmos
+# modulos contando a bateria 2200, portanto assume-se que os 450 g a incluem
+# (por confirmar) e reparte-se na proporcao das estimativas antigas.
+ELET = 0.450 / 0.455
+
 MODULES = {
-    # --- estrutura
+    # --- estrutura (por pesar)
     'casco_direito':      (2.2,  ['casco_direito']),
     'casco_esquerdo':     (2.2,  ['casco_esquerdo']),
     'travessa_T1':        (0.45, ['travessa_T1']),
@@ -140,30 +153,26 @@ MODULES = {
     'transom_insert_esq': (.18,  ['transom_insert_esq']),
     'cobertura_ESC_dir':  (.12,  ['cobertura_ESC_dir']),
     'cobertura_ESC_esq':  (.12,  ['cobertura_ESC_esq']),
-    'caixa_IP66':         (0.9,  ['caixa_IP66']),
+    'caixa_IP66':         (0.306, ['caixa_IP66']),
     'calco_IP66_1':       (.02,  ['calco_IP66_1']),
     'calco_IP66_2':       (.02,  ['calco_IP66_2']),
     'calco_IP66_3':       (.02,  ['calco_IP66_3']),
     'calco_IP66_4':       (.02,  ['calco_IP66_4']),
     # --- energia
-    'bateria_5000_dir':   (0.55, ['bateria_5000_dir']),
-    'bateria_5000_esq':   (0.55, ['bateria_5000_esq']),
-    'bateria_pi_2200':    (0.19, ['bateria_pi_2200']),
+    'bateria_5000_dir':   (0.328 + 0.019, ['bateria_5000_dir']),   # + fusivel
+    'bateria_5000_esq':   (0.328 + 0.019, ['bateria_5000_esq']),
+    'bateria_pi_2200':    (0.19 * ELET, ['bateria_pi_2200']),
     # --- propulsao
-    # 0.35 kg e o conjunto do waterjet, distribuido pela uniao das sub-pecas
-    # (duto + admissao + grelha + estator + tubeira + bocal + braco do servo).
-    'waterjet_dir':       (0.35, ['waterjet_dir', 'wj_admissao_dir', 'wj_grelha_dir0',
+    # 107 g por lado: motor, veio e jato (duto, admissao, grelha, estator,
+    # tubeira, bocal e braco do servo) pesados como a peca unica que sao.
+    'propulsor_dir':      (0.107, ['motor_dir', 'veio_motor_dir', 'waterjet_dir', 'wj_admissao_dir', 'wj_grelha_dir0',
                                   'wj_grelha_dir1', 'wj_grelha_dir2', 'wj_estator_dir',
                                   'wj_tubeira_dir', 'wj_bocal_dir', 'wj_braco_servo_dir']),
-    'waterjet_esq':       (0.35, ['waterjet_esq', 'wj_admissao_esq', 'wj_grelha_esq0',
+    'propulsor_esq':      (0.107, ['motor_esq', 'veio_motor_esq', 'waterjet_esq', 'wj_admissao_esq', 'wj_grelha_esq0',
                                   'wj_grelha_esq1', 'wj_grelha_esq2', 'wj_estator_esq',
                                   'wj_tubeira_esq', 'wj_bocal_esq', 'wj_braco_servo_esq']),
-    'motor_dir':          (0.32, ['motor_dir']),
-    'motor_esq':          (0.32, ['motor_esq']),
-    'veio_motor_dir':     (.02,  ['veio_motor_dir']),
-    'veio_motor_esq':     (.02,  ['veio_motor_esq']),
-    'esc_dir':            (0.12, ['esc_dir']),
-    'esc_esq':            (0.12, ['esc_esq']),
+    'esc_dir':            (0.045, ['esc_dir']),
+    'esc_esq':            (0.045, ['esc_esq']),
     # Servos do bocal orientavel, introduzidos no v6_4 e sem massa ate agora.
     # O corpo modelado (23 x 12 x 18) e da classe SG90 (~9 g); 0.012 inclui
     # veio e abas. Se o bocal precisar de servo de engrenagem metalica --
@@ -171,21 +180,34 @@ MODULES = {
     'servo_bocal_dir':    (.012, ['servo_corpo_dir', 'servo_veio_dir', 'servo_abas_dir']),
     'servo_bocal_esq':    (.012, ['servo_corpo_esq', 'servo_veio_esq', 'servo_abas_esq']),
     # --- eletronica (dentro da caixa IP66)
-    'raspberry_pi_4':     (0.05, ['rpi4_pcb', 'rpi4_soc', 'rpi4_ram', 'rpi4_gpio',
+    'raspberry_pi_4':     (0.05 * ELET, ['rpi4_pcb', 'rpi4_soc', 'rpi4_ram', 'rpi4_gpio',
                                   'rpi4_gpio_pinos', 'rpi4_ethernet', 'rpi4_usb2',
                                   'rpi4_usb3', 'rpi4_usbc', 'rpi4_hdmi0', 'rpi4_hdmi1',
                                   'rpi4_csi', 'rpi4_dsi']),
-    'esp32_devkit':       (0.01, ['esp32_pcb', 'esp32_wroom', 'esp32_antena', 'esp32_usb',
+    'esp32_devkit':       (0.01 * ELET, ['esp32_pcb', 'esp32_wroom', 'esp32_antena', 'esp32_usb',
                                   'esp32_btn_a', 'esp32_btn_b', 'esp32_header_a',
                                   'esp32_header_b']),
-    'bno055_imu':         (.005, ['bno055_pcb', 'bno055_chip', 'bno055_header']),
-    'suporte_BNO055':     (.01,  ['suporte_BNO055']),
-    'gps_modulo':         (0.02, ['gps_pcb', 'gps_lna', 'gps_antena', 'gps_header']),
-    'suporte_GPS':        (.015, ['suporte_GPS']),
-    'conversor_DCDC_5V':  (0.04, ['conversor_DCDC_5V']),
-    'distribuidor_fusiveis': (0.09, ['distribuidor_fusiveis']),
-    'sensor_corrente':    (0.02, ['sensor_corrente']),
-    'ads1015':            (.005, ['ads1015']),
+    'bno055_imu':         (.005 * ELET, ['bno055_pcb', 'bno055_chip', 'bno055_header']),
+    'suporte_BNO055':     (.01 * ELET, ['suporte_BNO055']),
+    'gps_modulo':         (0.02 * ELET, ['gps_pcb', 'gps_lna', 'gps_antena', 'gps_header']),
+    'suporte_GPS':        (.015 * ELET, ['suporte_GPS']),
+    'conversor_DCDC_5V':  (0.04 * ELET, ['conversor_DCDC_5V']),
+    'distribuidor_fusiveis': (0.09 * ELET, ['distribuidor_fusiveis']),
+    'sensor_corrente':    (0.02 * ELET, ['sensor_corrente']),
+    'ads1015':            (.005 * ELET, ['ads1015']),
+}
+
+POR_PESAR = [m for m in MODULES
+             if m.startswith(('casco_', 'travessa_', 'longarina_', 'escotilha_',
+                              'transom_', 'cobertura_', 'calco_', 'servo_'))]
+
+# Massa pesada sem solido no STEP: (kg, (x, y, z)). A massa e medida, a
+# posicao NAO -- cabos a meio caminho entre bateria e ESC, bus bar na caixa.
+# A bus bar deixou de fazer parte do esquema em julho (tres circuitos), mas
+# entrou na soma do log; se nao for montada, tira-se daqui.
+SEM_SOLIDO = {
+    'cabos_conectores':   (0.160, (540.0, 0.0, 110.0)),
+    'bus_bar':            (0.082, (354.0, 0.0, 165.0)),
 }
 
 # --- integridade da tabela de modulos ----------------------------------
@@ -249,7 +271,7 @@ for k in INSIDE:
           % (status, k, *f))
 print('  %d modulo(s) fora do interior da caixa' % fora if fora else '  todos dentro')
 
-# --- CG estimado (massas de catalogo, kg -- ver nota em MODULES)
+# --- CG (componentes pesados, estrutura estimada -- ver nota em MODULES)
 tot = 0.0
 mom = [0.0, 0.0, 0.0]
 sem_massa = []
@@ -262,6 +284,11 @@ for mod, (m, _) in MODULES.items():
     tot += m
     for i in range(3):
         mom[i] += m * c[i]
+for m, c in SEM_SOLIDO.values():
+    tot += m
+    for i in range(3):
+        mom[i] += m * c[i]
+por_pesar = sum(MODULES[k][0] for k in POR_PESAR if k in mboxes)
 
 # comprimento derivado dos cascos, nao fixo em 800: o envelope estende-se
 # ate ao bocal e a percentagem tem de ser do casco.
@@ -272,6 +299,8 @@ X0 = min(b[0] for b in hulls) if hulls else 0.0
 print('\nmassa estimada %.2f kg em %d modulos%s'
       % (tot, len(MODULES) - len(sem_massa),
          '  (%d sem geometria: %s)' % (len(sem_massa), ', '.join(sem_massa)) if sem_massa else ''))
+print('  pesado %.2f kg  |  por pesar (estrutura e servos) %.2f kg'
+      % (tot - por_pesar, por_pesar))
 print('CG  X %.0f mm (%.1f%% do casco, L=%.0f mm)  Y %+.1f mm  Z %.0f mm'
       % (mom[0] / tot, (mom[0] / tot - X0) / L * 100, L, mom[1] / tot, mom[2] / tot))
 if abs(mom[1] / tot) > 5.0:
