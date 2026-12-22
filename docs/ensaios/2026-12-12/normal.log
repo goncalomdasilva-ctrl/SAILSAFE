@@ -1,0 +1,113 @@
+[bench] GPS falso em /dev/pts/2 | ESP32 falso em /dev/pts/3
+   [INFO] SAILSAFE iniciado
+   [INFO] PID 430
+   [INFO] Log da sessao: logs/session_20261212_163858.csv
+   [STATE] DISARMED
+   [INFO] Ligacao serie ao ESP32 ativa
+   [GPS] NEO-8M em /dev/pts/2
+   [NAV] --sim: fontes sinteticas (RealBoat), sem propulsao. Os comandos sao calculados e impressos, nao enviados.
+   [GPS] posicao real. O ARM grava o ponto de regresso e e recusado sem ele.
+   [GPS] tolerancia em NAV: 3 ciclos sem posicao (~0.6 s alem da idade maxima do fix) antes de abortar.
+   [INFO] Caminhos de comando:
+     [x] sinal: kill -USR1 430   (STOP)
+     [x] fifo: echo s > /tmp/sailsafe_system_bench_427.ctl   (a/n/d/s/q)
+   [GPS] sem posicao: ainda sem leituras
+
+[bench] --- 1. ARM cedo demais: a janela do regresso ainda nao tem fixes ---
+   [WARN] ARM recusado: ponto de regresso por gravar - sem posicao GPS recente
+
+[bench] --- 2. esperar pela janela e armar a serio ---
+   [GPS] 38.691667, -9.141667  sats=9 hdop=0.90 idade=0.0 s  regresso: por gravar (5/5 fixes na janela de 15 s)
+   [RX] PROPULSAO DESTRAVADA
+   [REGRESSO] 38.691667, -9.141667 (8 fixes, dispersao 0.0 m)
+   [STATE] ARMED
+   [RX] PROPULSAO DESTRAVADA
+   [RX] PROPULSAO DESTRAVADA
+   [RX] PROPULSAO DESTRAVADA
+   [RX] PROPULSAO DESTRAVADA
+   [RX] PROPULSAO DESTRAVADA
+   [RX] PROPULSAO DESTRAVADA
+   [RX] PROPULSAO DESTRAVADA
+   [RX] PROPULSAO DESTRAVADA
+   [GPS] 38.691667, -9.141667  sats=9 hdop=0.90 idade=0.0 s  regresso: 38.691667, -9.141667 (8 fixes, dispersao 0.0 m)
+   [RX] PROPULSAO DESTRAVADA
+   [RX] PROPULSAO DESTRAVADA
+
+[bench] --- 3. NAV ---
+   [RX] PROPULSAO DESTRAVADA
+   [STATE] DISARMED
+   [STATE] NAV (navegacao por waypoints, 2 wp, sem_motores)
+   [NAV] wp=0  dist=  40.0 m  bearing=  0.0  heading=  0.0  L=20 R=20  [nao enviado]
+   [RX] PROPULSAO DESTRAVADA
+   [NAV] wp=0  dist=  40.0 m  bearing=  0.0  heading=  0.0  L=20 R=20  [nao enviado]
+   [RX] PROPULSAO DESTRAVADA
+   [NAV] wp=0  dist=  40.0 m  bearing=  0.0  heading=  0.0  L=20 R=20  [nao enviado]
+   [RX] PROPULSAO DESTRAVADA
+   [NAV] wp=0  dist=  40.0 m  bearing=  0.0  heading=  0.0  L=20 R=20  [nao enviado]
+   [RX] PROPULSAO DESTRAVADA
+   [NAV] wp=0  dist=  40.0 m  bearing=  0.0  heading=  0.0  L=20 R=20  [nao enviado]
+   [RX] PROPULSAO DESTRAVADA
+   [NAV] wp=0  dist=  40.0 m  bearing=  0.0  heading=  0.0  L=20 R=20  [nao enviado]
+   [RX] PROPULSAO DESTRAVADA
+   [NAV] wp=0  dist=  40.0 m  bearing=  0.0  heading=  0.0  L=20 R=20  [nao enviado]
+   [RX] PROPULSAO DESTRAVADA
+   [NAV] wp=0  dist=  40.0 m  bearing=  0.0  heading=  0.0  L=20 R=20  [nao enviado]
+   [RX] PROPULSAO DESTRAVADA
+   [NAV] wp=0  dist=  40.0 m  bearing=  0.0  heading=  0.0  L=20 R=20  [nao enviado]
+   [RX] PROPULSAO DESTRAVADA
+   [NAV] wp=0  dist=  40.0 m  bearing=  0.0  heading=  0.0  L=20 R=20  [nao enviado]
+   [RX] PROPULSAO DESTRAVADA
+   [NAV] wp=0  dist=  40.0 m  bearing=  0.0  heading=  0.0  L=20 R=20  [nao enviado]
+   [RX] PROPULSAO DESTRAVADA
+   [NAV] wp=0  dist=  40.0 m  bearing=  0.0  heading=  0.0  L=20 R=20  [nao enviado]
+   [RX] PROPULSAO DESTRAVADA
+   [NAV] wp=0  dist=  40.0 m  bearing=  0.0  heading=  0.0  L=20 R=20  [nao enviado]
+   [RX] PROPULSAO DESTRAVADA
+   [NAV] wp=0  dist=  40.0 m  bearing=  0.0  heading=  0.0  L=20 R=20  [nao enviado]
+   [RX] PROPULSAO DESTRAVADA
+   [NAV] wp=0  dist=  40.0 m  bearing=  0.0  heading=  0.0  L=20 R=20  [nao enviado]
+   [RX] PROPULSAO DESTRAVADA
+
+[bench] --- 4. calar o GPS a meio da missao ---
+   [NAV] wp=0  dist=  40.0 m  bearing=  0.0  heading=  0.0  L=20 R=20  [nao enviado]
+   [RX] PROPULSAO DESTRAVADA
+[bench] >>> GPS CALADO <<<
+   [NAV] wp=0  dist=  40.0 m  bearing=  0.0  heading=  0.0  L=20 R=20  [nao enviado]
+   [RX] PROPULSAO DESTRAVADA
+   [NAV] wp=0  dist=  40.0 m  bearing=  0.0  heading=  0.0  L=20 R=20  [nao enviado]
+   [RX] PROPULSAO DESTRAVADA
+   [GPS] 38.691667, -9.141667  sats=9 hdop=0.90 idade=1.4 s  regresso: 38.691667, -9.141667 (8 fixes, dispersao 0.0 m)
+   [NAV] wp=0  dist=  40.0 m  bearing=  0.0  heading=  0.0  L=20 R=20  [nao enviado]
+   [RX] PROPULSAO DESTRAVADA
+   [NAV] wp=0  dist=  40.0 m  bearing=  0.0  heading=  0.0  L=20 R=20  [nao enviado]
+   [RX] PROPULSAO DESTRAVADA
+   [NAV] wp=0  dist=  40.0 m  bearing=  0.0  heading=  0.0  L=20 R=20  [nao enviado]
+   [RX] PROPULSAO DESTRAVADA
+   [NAV] wp=0  dist=  40.0 m  bearing=  0.0  heading=  0.0  L=20 R=20  [nao enviado]
+   [RX] PROPULSAO DESTRAVADA
+   [NAV] wp=0  dist=  40.0 m  bearing=  0.0  heading=  0.0  L=20 R=20  [nao enviado]
+   [RX] PROPULSAO DESTRAVADA
+   [WARN] sem posicao (1/3 ciclos sem posicao): ultimo fix ha 2.5 s (maximo 2.5 s)
+   [RX] PROPULSAO DESTRAVADA
+   [WARN] sem posicao (2/3 ciclos sem posicao): ultimo fix ha 2.7 s (maximo 2.5 s)
+   [RX] PROPULSAO DESTRAVADA
+   [RX] PROPULSAO DESTRAVADA
+   [ALERTA] Posicao perdida -> DISARMED (3 ciclos sem posicao: ultimo fix ha 2.9 s (maximo 2.5 s))
+   [ALERTA] Recuperar o fix nao recomeca a missao. Armar outra vez, de proposito.
+   [STATE] DISARMED
+   [GPS] sem posicao: ultimo fix ha 6.5 s (maximo 2.5 s) -- modulo calado
+   [INFO] SAILSAFE terminado em seguranca.
+
+===== VEREDICTO =====
+  OK    o GPS falso abriu e deu posicao
+  OK    ARM sem janela cheia e recusado
+  OK    um ARM recusado NAO grava o ponto de regresso
+  OK    o ponto so se grava no ARM que chega ao fim
+  OK    armou depois de a janela encher
+  OK    entrou em NAV
+  OK    uma falha de posicao isolada nao aborta
+  OK    o GPS calado leva a estado seguro
+  OK    o aborto distingue 'calado' de 'sem leituras'
+  OK    o STOP do aborto foi confirmado pelo ESP32
+
+10/10 verificacoes passaram

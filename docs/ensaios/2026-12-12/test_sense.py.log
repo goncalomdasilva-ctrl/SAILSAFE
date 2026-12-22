@@ -1,0 +1,25 @@
+  OK   test_calibracao_multiplica
+  OK   test_canal_fora_do_intervalo
+  OK   test_canal_nao_instalado_da_none_e_nao_zero
+  OK   test_casco_sem_alimentacao_e_estado_e_nao_avaria
+  OK   test_channel_namedtuple_tem_os_campos_do_documento
+  OK   test_contagens_com_sinal
+  OK   test_conversao_que_nunca_termina_da_timeout
+  OK   test_corrente_quando_instalado
+  OK   test_fator_de_um_ponto
+  OK   test_fator_recusa_dividir_por_zero
+  OK   test_ganho_desconhecido_e_recusado
+  OK   test_ganho_por_omissao_da_classe_e_4096
+  OK   test_i2c_morto_levanta_sense_unavailable
+  OK   test_lsb_e_2mV
+  OK   test_pga_e_reescrito_em_cada_conversao
+  OK   test_read_all_da_todos_os_canais
+  OK   test_saturacao_chega_ao_power_sense_como_ausencia
+  OK   test_saturacao_levanta_em_vez_de_devolver_numero
+  OK   test_saturado_tambem_e_indisponivel
+  OK   test_sem_ficheiro_nao_esta_calibrado
+  OK   test_tensao_de_bateria_pelo_divisor
+  OK   test_volts_a_partir_das_contagens
+  OK   test_volts_por_celula
+
+23/23 testes passaram

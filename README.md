@@ -1,5 +1,8 @@
 # SAILSAFE
 
+> **12 Dec 2026 · Workshop and GPS update**
+> For timber orders, use the [12-page cutting list and separate parts](hardware/mechanical/LEIA_PRIMEIRO_MADEIRA.md). Earlier assembly drawings are historical. The [GPS simulation report](docs/GPS_Simulacao.md) supersedes previous fix-counting notes. In GPS mode the main process now requires quality-checked GGA measurements. The changes were tested against virtual devices only.
+
 Autonomous surface catamaran focused on control systems development.
 
 ## Overview

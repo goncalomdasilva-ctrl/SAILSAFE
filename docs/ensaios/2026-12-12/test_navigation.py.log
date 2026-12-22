@@ -1,0 +1,5 @@
+OK  test_bearing
+OK  test_haversine
+OK  test_waypoint_advance
+
+3 testes passaram.

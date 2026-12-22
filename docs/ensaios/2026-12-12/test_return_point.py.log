@@ -1,0 +1,16 @@
+  OK   test_a_media_fica_no_centro_das_amostras
+  OK   test_amostras_velhas_saem_da_janela
+  OK   test_continua_a_aceitar_amostras_depois_de_gravado
+  OK   test_describe_diz_o_estado
+  OK   test_dispersao_dentro_do_limite_passa
+  OK   test_distancia_ao_ponto
+  OK   test_grava_com_fixes_suficientes
+  OK   test_janela_deslizante_mantem_as_recentes
+  OK   test_nao_grava_sem_fixes_suficientes
+  OK   test_nao_se_reescreve_sozinho
+  OK   test_position_nao_inventa_a_partir_da_janela
+  OK   test_preview_nao_grava
+  OK   test_recusa_quando_as_amostras_estao_espalhadas
+  OK   test_reset_e_um_gesto_explicito
+
+14/14 testes passaram

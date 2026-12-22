@@ -1,0 +1,26 @@
+  OK   test_calibracao_com_i2c_em_baixo_e_zero
+  OK   test_calibracao_ida_e_volta
+  OK   test_carregar_calibracao_nao_dispensa_o_gate
+  OK   test_falha_curta_usa_ultima_boa
+  OK   test_falha_longa_levanta
+  OK   test_ficheiro_mau_nao_toca_no_sensor
+  OK   test_fusao_sem_solucao
+  OK   test_i2c_em_baixo
+  OK   test_interface_igual_ao_simulado
+  OK   test_is_calibrated
+  OK   test_leitura_calibrada
+  OK   test_mag_por_calibrar_chumba_mesmo_com_sys_alto
+  OK   test_nao_grava_calibracao_incompleta
+  OK   test_offset_e_declinacao_somam
+  OK   test_quarentena_nao_prolonga_a_ultima_boa_para_la_do_stale
+  OK   test_recupera_depois_da_falha
+  OK   test_rotacao_lenta_nao_e_tocada
+  OK   test_rotacao_rapida_real_passa_com_uma_amostra_de_atraso
+  OK   test_saida_normalizada
+  OK   test_salto_atraves_do_zero_nao_e_salto
+  OK   test_salto_isolado_e_rejeitado
+  OK   test_saltos_seguidos_incoerentes_nunca_entram
+  OK   test_sem_calibracao_nao_da_numero
+  OK   test_sem_referencia_recente_aceita
+
+24/24 testes passaram
