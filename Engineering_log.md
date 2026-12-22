@@ -2979,3 +2979,30 @@ Sessão de secretária com assistência de IA. Nada foi corrido em hardware.
   duração, corrente, profundidade do jato e o que fez a água de refrigeração.
 - O KiCad que entrou no repositório é ainda o esquema de julho (fusível de
   100 A, bus bars, ESP32-C3, ADS1115).
+
+### 2026-12-22 (sessão 2 — jato por fora da popa)
+
+#### Decisão
+- **O waterjet fica todo por fora do casco.** Motor e jato separam-se, o motor
+  entra por dentro e os dois voltam a aparafusar-se através do furo da popa. Os
+  tubos de arrefecimento atravessam o casco. Dentro ficam só o motor e o ESC.
+- Consequência: a P2 não precisa de abertura e corta-se lisa. Fica sem efeito o
+  que a sessão anterior dizia sobre ela.
+
+#### O que o furo da popa tem de respeitar
+- A popa tem 12 mm (P4 de 4 + P5 de 8). Se o motor encostar à madeira por dentro,
+  afasta-se 12 mm do jato, e o veio e os parafusos deixam de chegar. O furo tem de
+  deixar passar a frente do motor, para as duas peças se tocarem como hoje. Ø24 é
+  o diâmetro do próprio motor, sem folga nem camisa.
+- A admissão do jato deve ficar ao nível do fundo ou um pouco abaixo. A altura do
+  furo é a distância da base da admissão ao eixo, e não os 40 mm assumidos.
+- Ao baixar o eixo, a cavidade no XPS (fundo a z=20) também tem de descer.
+
+#### Passagem de cabos: o que falta no modelo v8
+- O XPS entre o alojamento da bateria e a cavidade do motor está cheio, e nenhuma
+  parede do alojamento (P7, P8) tem furo. A bateria não tem como chegar ao ESC.
+- Para a caixa há Ø12 por casco (convés e TR5) e Ø20 na TR4. Chega para os fios de
+  sinal, não para passar conectores já montados.
+- Proposta, por aprovar: canal de 30 × 26 mm no XPS por baixo da longarina, abertura
+  de 30 × 25 mm numa P8 por casco, rasgos de 30 × 16 mm no convés e na TR5, e de
+  40 × 20 mm na TR4.

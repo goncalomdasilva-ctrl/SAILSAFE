@@ -11,10 +11,10 @@ por isso vêm em dobro na lista.
                              ver como encaixa; não é plano de corte nem programa CNC.
 03_Conferencia_4mm.csv       Uma linha por peça, para conferir ao receber.
 
-ATENÇÃO (22.12.2026): NÃO FURAR P4 E P5 NEM FECHAR P2 ATÉ MEDIR O JATO.
-A entrada de água do jato não está em nenhuma peça: a P2 (fundo) vem lisa. A altura do
-furo Ø24 (40 mm em P4, 36 mm em P5) foi assumida e deixa o eixo do jato acima da linha de
-água calculada. Cortar estas três peças pelo contorno; furos e abertura só com o jato na mão.
+ATENÇÃO (22.12.2026): CORTAR P4 E P5 SEM O FURO Ø24.
+O jato passa a ficar por fora da popa e o motor por dentro, aparafusados um ao outro
+através do furo. O diâmetro e a altura desse furo dependem do motor e do jato reais, por
+isso faz-se depois, com as peças na mão. A P2 (fundo) corta-se lisa, como está na lista.
 
 Placas a comprar (4 mm): 1 de 100 x 100 cm e 1 de 100 x 75 cm (cerca de 1,40 m² de peças).
 
