@@ -20,6 +20,7 @@ O ensaio percorre a sequencia que interessa:
      estado seguro, ou se continua a navegar sobre uma posicao velha
 
 Correr com:  python3 -m tools.system_bench
+Com --frozen, repete uma unica epoca antes de retomar o sinal normal.
 Sai com codigo 1 se alguma verificacao falhar, para poder entrar no lote.
 
 NAO substitui os testes unitarios nem o ensaio na agua. O que apanha, e
@@ -39,7 +40,7 @@ import threading
 import time
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-FIFO = "/tmp/sailsafe_system_bench.ctl"
+FIFO = f"/tmp/sailsafe_system_bench_{os.getpid()}.ctl"
 
 # Lisboa, ~38 41,5' N / 9 08,5' W -- o mesmo ponto dos testes
 LAT_ESPERADA = "38.691667"
@@ -61,6 +62,10 @@ def main():
           flush=True)
 
     calar = threading.Event()
+    frozen = "--frozen" in sys.argv
+    resume = threading.Event()
+    if not frozen:
+        resume.set()
 
     def alimenta_gps():
         i = 0
@@ -68,7 +73,8 @@ def main():
             hh = f"12{i // 60:02d}{i % 60:02d}.00"
             os.write(gps_m, nmea(f"GPGGA,{hh},3841.500,N,00908.500,W,"
                                  f"1,09,0.9,20.0,M,,M,,"))
-            i += 1
+            if resume.is_set():
+                i += 1
             time.sleep(1.0)
         print("[bench] >>> GPS CALADO <<<", flush=True)
 
@@ -93,9 +99,7 @@ def main():
     # O FIFO e criado AQUI, e nao pelo main.py: escrever para um caminho
     # que ainda nao e FIFO deixa la um ficheiro normal, e o processo
     # arranca sem caminho de comando nenhum.
-    if os.path.exists(FIFO):
-        os.unlink(FIFO)
-    os.mkfifo(FIFO)
+    os.mkfifo(FIFO, 0o600)
 
     p = subprocess.Popen(
         [sys.executable, "main.py", "--gps", "--gps-port", porta_gps,
@@ -148,6 +152,14 @@ def main():
     time.sleep(2)
     regressos_antes = sum("[REGRESSO]" in linha for linha in linhas)
 
+    if frozen:
+        marca("GPS a repetir o mesmo instante. ARM tem de ser recusado")
+        time.sleep(3)
+        cmd("a")
+        time.sleep(1)
+        before = "\n".join(linhas)
+        resume.set()
+
     marca("2. esperar pela janela e armar a serio")
     time.sleep(6)
     cmd("a")
@@ -198,6 +210,12 @@ def main():
          "DESTRAVADA" in texto),
     ]
 
+    if frozen:
+        verificacoes.append(("uma epoca repetida nao permite armar nem gravar",
+                             before.count("ARM recusado: ponto de regresso") >= 2
+                             and "[REGRESSO]" not in before
+                             and "[STATE] ARMED" not in before
+                             and "ultimo fix ha" in before))
     print("\n===== VEREDICTO =====")
     falhas = 0
     for nome, cond in verificacoes:

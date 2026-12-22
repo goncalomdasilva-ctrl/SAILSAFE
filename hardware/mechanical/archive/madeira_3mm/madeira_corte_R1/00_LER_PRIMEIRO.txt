@@ -1,0 +1,13 @@
+SAILSAFE    /    MADEIRA    /    R1    /    12.12.2026
+
+A referência é 01_Lista_de_corte_original.pdf, cópia integral de «SAILSAFE — Lista de corte.pdf» de 8 de dezembro, 12 páginas. A página 2 contém o contraplacado. A página 3 inclui as ripas. As cotas estão em milímetros. Se houver divergência, parar e esclarecer com o autor antes de fabricar.
+
+02_Madeira_pecas_corte_R1.step é uma conferência 3D de 82 peças soltas, incluindo 26 de madeira maciça. O ficheiro não é um plano de aproveitamento de chapa nem um programa de CNC. As filas misturam espessuras e materiais. Não cortar pelo espaçamento, escala visual ou orientação no STEP. Seguir o veio marcado nos desenhos, separar as espessuras e prever a largura do corte e a ferramenta.
+
+03_Conferencia.csv permite localizar as peças pelo nome. Os centros de furação indicados são locais, medidos da esquerda e de baixo nas faces dos desenhos. Em TR5, 257 = 344 − 87. Só uma TR4 e uma TR5 são furadas. P3 e P9 seguem lisas. P10 tem apenas a abertura de 155 × 55. Não transportar furos de montagem do antigo CAD para a encomenda.
+
+Para P12, P13 e P14, a lista e o CSV dão dimensões nominais. O STEP já inclui os 3 mm adicionais, medidos perpendicularmente a cada aresta, com os cantos prolongados até à interseção. Não somar a margem uma segunda vez. Confirmar esta interpretação e o acabamento dos cantos interiores do aro P10 com a oficina antes da produção.
+
+A nomenclatura da moldura significa oito peças de 185 mm e oito de 69 mm, secção 8 × 8 mm. As duas ripas de retenção estão incluídas. Não encomendar também as travessas maciças P11 da versão anterior.
+
+Verificação informática efetuada após voltar a abrir o STEP com OpenCascade. Foram conferidos a contagem, a validade dos sólidos, as espessuras e os volumes em relação às geometrias programadas. Não houve ensaio de montagem física nem validação pelo fabricante.

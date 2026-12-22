@@ -75,7 +75,10 @@ class ReturnPoint:
     """
 
     def __init__(self, min_fixes=DEFAULT_MIN_FIXES, window_s=DEFAULT_WINDOW_S,
-                 max_spread_m=DEFAULT_MAX_SPREAD_M, clock=time.monotonic):
+                 max_spread_m=DEFAULT_MAX_SPREAD_M, clock=time.monotonic,
+                 max_age_s=None):
+        self.max_age_s = max_age_s
+        self._last_epoch = None
         if min_fixes < 1:
             raise ValueError("min_fixes tem de ser pelo menos 1")
         self.min_fixes = min_fixes
@@ -86,6 +89,27 @@ class ReturnPoint:
         self._point = None
 
     # -- recolha ---------------------------------------------------------
+
+    def feed_gps(self, fix, epoch, received):
+        """Uma amostra por epoca ja validada pelo leitor. Nao contar cache."""
+        if epoch == self._last_epoch or fix.source != "GGA":
+            return
+        if self._samples and self.max_age_s is not None:
+            gap = received - self._samples[-1].t
+            if gap <= 0:
+                return
+            if gap > self.max_age_s:
+                self._samples.clear()
+        self._last_epoch = epoch
+        self._samples.append(Sample(fix.lat, fix.lon, received))
+        self._prune()
+
+    def _fresh(self):
+        if self.max_age_s is None:
+            return True
+        self._prune()
+        return bool(self._samples and
+                    0 <= self._clock() - self._samples[-1].t <= self.max_age_s)
 
     def feed(self, lat, lon):
         """Junta uma amostra a janela. Espera um fix JA validado.
@@ -128,6 +152,8 @@ class ReturnPoint:
         pergunta, e o record(), que grava. Duas copias da mesma regra
         divergem assim que uma delas for mexida.
         """
+        if not self._fresh():
+            raise ReturnPointUnavailable("sem posicao GPS recente")
         amostras = self.samples
         if len(amostras) < self.min_fixes:
             raise ReturnPointUnavailable(
@@ -152,6 +178,8 @@ class ReturnPoint:
         onde o barco nunca chegou a ficar armado, e como o ponto nao se
         reescreve, ficava assim para a sessao inteira.
         """
+        if not self._fresh():
+            return False, "sem posicao GPS recente"
         if self._point is not None:
             return True, "ja gravado"
         try:
@@ -177,6 +205,8 @@ class ReturnPoint:
         Levanta ReturnPointUnavailable se faltarem amostras ou se elas
         estiverem espalhadas por mais do que max_spread_m.
         """
+        if not self._fresh():
+            raise ReturnPointUnavailable("sem posicao GPS recente")
         if self._point is not None:
             return self._point
         lat, lon, n, spread = self._evaluate()

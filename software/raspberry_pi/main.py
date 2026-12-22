@@ -367,12 +367,11 @@ def main(argv=None):
     # malha nav -> heading hold -> mixer -> barco -> posicao.
     ctrl = HeadingController(kp=2.0, max_steer=100.0)
     gps = None
-    home = ReturnPoint()
     watch = PositionWatch()
 
     if args.gps:
         try:
-            gps = create_neo8m(device=args.gps_port)
+            gps = create_neo8m(device=args.gps_port, require_gga=True)
         except Exception as e:                                  # noqa: BLE001
             # Pediram GPS e nao ha GPS. Continuar sem ele era correr um
             # sistema diferente daquele que foi pedido, com o barco
@@ -388,6 +387,7 @@ def main(argv=None):
         print(f"[GPS] NEO-8M em {args.gps_port}", flush=True)
         log.log("GPS", state, f"porta {args.gps_port}")
 
+    home = ReturnPoint(max_age_s=gps.max_stale_s if gps is not None else None)
     if gps is not None:
         # Posicao real, rumo sintetico enquanto nao ha BNO055. O RealBoat
         # declara-se sintetico por causa do rumo, e por isso o nav_guard
@@ -545,6 +545,9 @@ def main(argv=None):
                             print("[WARN] NAV recusado: a trava do ESP32 nao "
                                   "confirmou abertura", flush=True)
                             log.log("WARN", state, "nav recusado: trava nao confirmada")
+                        elif gps is not None and gps.position_or_none() is None:
+                            print("[WARN] NAV recusado: sem GPS recente", flush=True)
+                            log.log("WARN", state, "nav recusado: GPS indisponivel")
                         elif gps is not None and not home.is_set:
                             # Com posicao real, a missao mede-se a partir do
                             # ponto de regresso. Sem ele nao ha de onde
@@ -591,7 +594,7 @@ def main(argv=None):
                     fix = gps.last_fix
                     idade = gps.fix_age()
                     if pos is not None:
-                        home.feed(*pos)
+                        gps.feed_home(home)
                     if now - last_gps_log >= GPS_LOG_S:
                         last_gps_log = now
                         if pos is not None and fix is not None:

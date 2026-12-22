@@ -1,0 +1,23 @@
+SAILSAFE  /  MADEIRA  /  CONTRAPLACADO 4 mm  /  12.12.2026
+
+Esta pasta substitui a madeira_corte_R1 (que era para 3 mm, 6 mm e 9 mm).
+Decisão de 11.12.2026: todo o contraplacado é okoumé marítimo de 4 mm (Leroy Merlin).
+As peças de 8 mm (P5, TR1, TR2, TR3) fazem-se colando duas peças de 4 mm,
+por isso vêm em dobro na lista.
+
+01_Lista_de_corte_4mm.pdf    Lista para a oficina: tabela do contraplacado, tabela das ripas
+                             e um desenho por peça. Cotas em mm. É a referência.
+02_Modelo_montado_v8.step    Barco montado em 3D (peças de 4 mm, XPS por dentro). Serve para
+                             ver como encaixa; não é plano de corte nem programa CNC.
+03_Conferencia_4mm.csv       Uma linha por peça, para conferir ao receber.
+
+Placas a comprar (4 mm): 1 de 100 x 100 cm e 1 de 100 x 75 cm (cerca de 1,40 m² de peças).
+
+Notas:
+- P12, P13 e P14 (proa): as medidas são finais; cortar com +3 mm em cada aresta e acertar depois.
+- Só uma TR4 e uma TR5 levam furos. P3 e P9 vão lisas; P10 só tem o vazado 155 x 55.
+- Moldura das tampas: 8 x 153 e 8 x 37, secção 8 x 8 (fica 16 mm para dentro do bordo da tampa).
+- As 2 ripas de retenção da caixa IP66 (160 x 20 x 10) estão na lista mas não no modelo 3D:
+  com 10 mm não cabem nas folgas de 6,5 e 7 mm entre a caixa e as travessas. Falta decidir
+  como prender a caixa; podem ser cortadas e acertadas depois.
+- O gerador do modelo está em tools/build_madeira_v8.py.

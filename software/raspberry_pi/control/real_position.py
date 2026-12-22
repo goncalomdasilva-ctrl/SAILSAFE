@@ -33,6 +33,8 @@ Ver create_neo8m() para o que e preciso configurar no Pi -- nao e obvio.
 """
 
 import time
+import math
+import re
 from collections import namedtuple
 
 # Uma posicao ja validada. utc e a hora da trama, tal como veio.
@@ -73,7 +75,7 @@ def nmea_checksum_ok(line):
     if not line.startswith("$") or "*" not in line:
         return False
     corpo, _, dado = line[1:].partition("*")
-    if len(dado) < 2:
+    if not re.fullmatch(r"[a-fA-F0-9]{2}", dado) or not corpo.isascii():
         return False
     soma = 0
     for c in corpo:
@@ -84,27 +86,33 @@ def nmea_checksum_ok(line):
         return False
 
 
-def ddmm_to_degrees(valor, hemisferio):
-    """Converte ddmm.mmmm (o formato do NMEA) em graus decimais.
+def ddmm_to_degrees(valor, hemisferio, axis=None):
+    """NMEA ddmm.mmmm ou dddmm.mmmm. Rejeitar eixos trocados."""
+    if not isinstance(hemisferio, str) or not isinstance(valor, str):
+        return None
+    h = hemisferio.upper()
+    if h not in ("N", "S", "E", "W"):
+        return None
+    lat = h in ("N", "S")
+    if axis is not None and axis != ("lat" if lat else "lon"):
+        return None
+    pattern = r"[0-9]{4}" if lat else r"[0-9]{5}"
+    if not re.fullmatch(pattern + r"(?:\.[0-9]{1,12})?", valor):
+        return None
+    split = 2 if lat else 3
+    graus, minutos = int(valor[:split]), float(valor[split:])
+    limite = 90 if lat else 180
+    if minutos >= 60 or graus > limite or (graus == limite and minutos):
+        return None
+    return (graus + minutos / 60) * (-1 if h in ("S", "W") else 1)
 
-    O NMEA nao da graus: da graus colados a minutos no mesmo numero.
-    Tratar o campo como se fosse graus da um erro que cresce com a
-    latitude e que, em Lisboa, chega a centenas de quilometros.
-    """
-    if valor in (None, "") or hemisferio in (None, ""):
+
+def epoch_us(utc):
+    """Hora UTC em microssegundos do dia, independente do formato decimal."""
+    if not re.fullmatch(r"(?:[01][0-9]|2[0-3])[0-5][0-9][0-5][0-9](?:\.[0-9]{1,6})?", utc or ""):
         return None
-    try:
-        bruto = float(valor)
-    except ValueError:
-        return None
-    graus = int(bruto / 100.0)
-    minutos = bruto - graus * 100.0
-    if minutos >= 60.0:
-        return None                      # campo corrompido
-    decimal = graus + minutos / 60.0
-    if hemisferio.upper() in ("S", "W"):
-        decimal = -decimal
-    return decimal
+    seconds = 3600 * int(utc[:2]) + 60 * int(utc[2:4]) + int(utc[4:6])
+    return seconds * 1000000 + int(utc[7:].ljust(6, "0"))
 
 
 def parse_sentence(line):
@@ -117,7 +125,7 @@ def parse_sentence(line):
     if not nmea_checksum_ok(line):
         return None
     campos = line.strip()[1:].split("*")[0].split(",")
-    if not campos or len(campos[0]) < 5:
+    if len(campos) < 2 or len(campos[0]) != 5 or epoch_us(campos[1]) is None:
         return None
     tipo = campos[0][-3:]                # ignora o talker: GP, GN, GL...
 
@@ -125,8 +133,8 @@ def parse_sentence(line):
         # $--RMC,hhmmss,A,ddmm.mmmm,N,dddmm.mmmm,E,vel,rumo,ddmmaa,...
         if len(campos) < 7 or campos[2] != "A":
             return None                  # 'V' = void, sem fix
-        lat = ddmm_to_degrees(campos[3], campos[4])
-        lon = ddmm_to_degrees(campos[5], campos[6])
+        lat = ddmm_to_degrees(campos[3], campos[4], "lat")
+        lon = ddmm_to_degrees(campos[5], campos[6], "lon")
         if lat is None or lon is None:
             return None
         return Fix(lat, lon, 1, None, None, campos[1] or None, "RMC")
@@ -139,10 +147,10 @@ def parse_sentence(line):
             qualidade = int(campos[6] or 0)
         except ValueError:
             return None
-        if qualidade == FIX_INVALIDO:
+        if qualidade not in (1, 2, 4, 5):
             return None
-        lat = ddmm_to_degrees(campos[2], campos[3])
-        lon = ddmm_to_degrees(campos[4], campos[5])
+        lat = ddmm_to_degrees(campos[2], campos[3], "lat")
+        lon = ddmm_to_degrees(campos[4], campos[5], "lon")
         if lat is None or lon is None:
             return None
         try:
@@ -153,6 +161,8 @@ def parse_sentence(line):
             hdop = float(campos[8] or 99.0)
         except ValueError:
             hdop = 99.0
+        if not math.isfinite(hdop) or hdop <= 0 or not 0 <= sats <= 99:
+            return None
         return Fix(lat, lon, qualidade, sats, hdop, campos[1] or None, "GGA")
 
     return None
@@ -200,7 +210,9 @@ class RealPosition:
     SYNTHETIC = False
 
     def __init__(self, port, max_stale_s=MAX_STALE_S, min_satellites=4,
-                 max_hdop=2.5, max_lines=40, clock=time.monotonic):
+                 max_hdop=2.5, max_lines=40, clock=time.monotonic, require_gga=False):
+        self.require_gga = require_gga
+        self._epoch = None
         self.port = port
         self.max_stale_s = max_stale_s
         self.min_satellites = min_satellites
@@ -221,6 +233,8 @@ class RealPosition:
 
     def _acceptable(self, fix):
         """(aceita?, motivo). O motivo fica guardado para diagnostico."""
+        if self.require_gga and fix.source != "GGA":
+            return False, "exige GGA para avaliar satelites e HDOP"
         if fix.lat == 0.0 and fix.lon == 0.0:
             return False, "posicao 0,0 -- modulo sem fix a reportar nulos"
         if fix.satellites is not None and fix.satellites < self.min_satellites:
@@ -285,6 +299,15 @@ class RealPosition:
                 self._last_reject = motivo
                 continue
 
+            epoch = epoch_us(fix.utc)
+            if self._epoch is not None:
+                # Atravessa a meia-noite. Repetir uma hora nao renova a idade.
+                delta = (epoch - self._epoch) % 86400000000
+                if delta == 0 or delta >= 43200000000:
+                    self._rejected += 1
+                    self._last_reject = "epoca UTC repetida ou anterior"
+                    continue
+            self._epoch = epoch
             self._accepted += 1
             self._last_fix = fix
             self._last_fix_t = self._clock()
@@ -306,6 +329,13 @@ class RealPosition:
             raise PositionUnavailable(
                 f"ultimo fix ha {idade:.1f} s (maximo {self.max_stale_s:.1f} s)")
         return self._last_fix.lat, self._last_fix.lon
+
+    def feed_home(self, home):
+        """Passar a epoca e a hora de rececao originais, nunca a hora do poll."""
+        if self._last_fix is None or self._last_fix.source != "GGA":
+            return
+        if self.fix_age() <= self.max_stale_s:
+            home.feed_gps(self._last_fix, self._epoch, self._last_fix_t)
 
     def fix_age(self):
         """Idade do ultimo fix aceite, em segundos, ou None se nunca houve.

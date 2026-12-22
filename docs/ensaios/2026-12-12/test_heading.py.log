@@ -1,0 +1,13 @@
+OK  test_180_alvo_que_muda_e_clear_target
+OK  test_180_banda_a_zero_e_o_comportamento_antigo
+OK  test_180_banda_invalida_e_recusada
+OK  test_180_fora_da_banda_volta_ao_lado_curto
+OK  test_180_malha_fechada_sai_do_impasse
+OK  test_180_nao_mexe_em_erros_pequenos
+OK  test_180_nao_troca_de_lado_com_decimas_de_grau
+OK  test_180_o_primeiro_lado_escolhido_e_o_curto
+OK  test_controller
+OK  test_error_wrap
+OK  test_normalize
+
+11 testes passaram.

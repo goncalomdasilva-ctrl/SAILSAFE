@@ -1,0 +1,16 @@
+  OK   test_arrancar_sem_leitura_nao_dispara_de_imediato
+  OK   test_bateria_cheia_fica_ok
+  OK   test_cegueira_curta_nao_dispara
+  OK   test_cegueira_prolongada_manda_regressar
+  OK   test_last_volts_guarda_a_ultima_boa
+  OK   test_limiar_sem_valor_e_recusado
+  OK   test_motivo_fica_escrito
+  OK   test_nao_desdispara_quando_a_tensao_recupera
+  OK   test_o_contador_reinicia_com_uma_leitura_boa
+  OK   test_pode_ser_dispensada_a_calibracao_de_proposito
+  OK   test_recusa_decidir_sem_calibracao
+  OK   test_reset_e_a_unica_saida
+  OK   test_tres_leituras_baixas_disparam
+  OK   test_uma_leitura_baixa_nao_chega
+
+14/14 testes passaram

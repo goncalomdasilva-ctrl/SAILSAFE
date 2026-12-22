@@ -1,0 +1,97 @@
+﻿Peca;Comprimento mm;Largura max mm;Espessura mm;Detalhes
+P1_01;600;146;4;
+P1_02;600;146;4;
+P1_03;600;146;4;
+P1_04;600;146;4;
+P2_01;600;108;4;
+P2_02;600;108;4;
+P3_01;600;108;4;
+P3_02;600;108;4;
+P4_01;116;146;4;Ø24 centro (58, 40)
+P4_02;116;146;4;Ø24 centro (58, 40)
+P5_01;108;138;4;Ø24 centro (54, 36); colar 2 a 2 = 8 mm
+P5_02;108;138;4;Ø24 centro (54, 36); colar 2 a 2 = 8 mm
+P5_03;108;138;4;Ø24 centro (54, 36); colar 2 a 2 = 8 mm
+P5_04;108;138;4;Ø24 centro (54, 36); colar 2 a 2 = 8 mm
+P6_01;173;70;4;
+P6_02;173;70;4;
+P7_01;173;62;4;
+P7_02;173;62;4;
+P7_03;173;62;4;
+P7_04;173;62;4;
+P8_01;62;62;4;
+P8_02;62;62;4;
+P8_03;62;62;4;
+P8_04;62;62;4;
+P9_01;185;85;4;
+P9_02;185;85;4;
+P9_03;185;85;4;
+P9_04;185;85;4;
+P10_01;185;85;4;Vazado centrado 155 x 55
+P10_02;185;85;4;Vazado centrado 155 x 55
+P10_03;185;85;4;Vazado centrado 155 x 55
+P10_04;185;85;4;Vazado centrado 155 x 55
+P12_01;202.2;116;4;Trapézio 116/5; cortar +3 mm por aresta
+P12_02;202.2;116;4;Trapézio 116/5; cortar +3 mm por aresta
+P13_01;201.2;116;4;Trapézio 116/5; cortar +3 mm por aresta
+P13_02;201.2;116;4;Trapézio 116/5; cortar +3 mm por aresta
+P14_01;207.6;146;4;Trapézio 146/94; cortar +3 mm por aresta
+P14_02;207.6;146;4;Trapézio 146/94; cortar +3 mm por aresta
+P14_03;207.6;146;4;Trapézio 146/94; cortar +3 mm por aresta
+P14_04;207.6;146;4;Trapézio 146/94; cortar +3 mm por aresta
+TR1_01;334;40;4;colar 2 a 2 = 8 mm
+TR1_02;334;40;4;colar 2 a 2 = 8 mm
+TR1_03;334;40;4;colar 2 a 2 = 8 mm
+TR1_04;334;40;4;colar 2 a 2 = 8 mm
+TR1_05;334;40;4;colar 2 a 2 = 8 mm
+TR1_06;334;40;4;colar 2 a 2 = 8 mm
+TR1_07;334;40;4;colar 2 a 2 = 8 mm
+TR1_08;334;40;4;colar 2 a 2 = 8 mm
+TR2_01;334;29;4;colar 2 a 2 = 8 mm
+TR2_02;334;29;4;colar 2 a 2 = 8 mm
+TR2_03;334;29;4;colar 2 a 2 = 8 mm
+TR2_04;334;29;4;colar 2 a 2 = 8 mm
+TR2_05;334;29;4;colar 2 a 2 = 8 mm
+TR2_06;334;29;4;colar 2 a 2 = 8 mm
+TR2_07;334;29;4;colar 2 a 2 = 8 mm
+TR2_08;334;29;4;colar 2 a 2 = 8 mm
+TR3_01;45;40;4;colar 2 a 2 = 8 mm
+TR3_02;45;40;4;colar 2 a 2 = 8 mm
+TR3_03;45;40;4;colar 2 a 2 = 8 mm
+TR3_04;45;40;4;colar 2 a 2 = 8 mm
+TR3_05;45;40;4;colar 2 a 2 = 8 mm
+TR3_06;45;40;4;colar 2 a 2 = 8 mm
+TR3_07;45;40;4;colar 2 a 2 = 8 mm
+TR3_08;45;40;4;colar 2 a 2 = 8 mm
+TR4_01;342;40;4;Ø20 centro (171, 20)
+TR4_02;342;40;4;
+TR5_01;342;37;4;Ø12 centro (86, 18.5) e (256, 18.5)
+TR5_02;342;37;4;
+TR6_01;45;40;4;
+TR6_02;45;40;4;
+Longarina_re_01;170;20;10;
+Longarina_re_02;170;20;10;
+Longarina_proa_01;45;20;10;
+Longarina_proa_02;45;20;10;
+Calco_01;24;20;6;
+Calco_02;24;20;6;
+Calco_03;24;20;6;
+Calco_04;24;20;6;
+Retencao_01;160;20;10;posição por decidir
+Retencao_02;160;20;10;posição por decidir
+Moldura_longa_01;153;8;8;
+Moldura_longa_02;153;8;8;
+Moldura_longa_03;153;8;8;
+Moldura_longa_04;153;8;8;
+Moldura_longa_05;153;8;8;
+Moldura_longa_06;153;8;8;
+Moldura_longa_07;153;8;8;
+Moldura_longa_08;153;8;8;
+Moldura_curta_01;37;8;8;
+Moldura_curta_02;37;8;8;
+Moldura_curta_03;37;8;8;
+Moldura_curta_04;37;8;8;
+Moldura_curta_05;37;8;8;
+Moldura_curta_06;37;8;8;
+Moldura_curta_07;37;8;8;
+Moldura_curta_08;37;8;8;

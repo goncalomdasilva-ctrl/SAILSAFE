@@ -1,0 +1,24 @@
+OK  test_a_drenagem_devolve_as_linhas_em_vez_de_as_deitar_fora
+OK  test_ack_antigo_no_buffer_nao_confirma_o_stop_atual
+OK  test_confirma_a_segunda_tentativa
+OK  test_drain_esvazia_tambem_a_linha_incompleta
+[WARN] Falha de escrita: cabo solto
+OK  test_escrita_que_rebenta_nao_insiste_e_fecha_a_porta
+[WARN] Falha de escrita: cabo solto
+OK  test_falha_a_meio_da_repeticao_reporta_que_chegou_a_enviar
+OK  test_insiste_ate_ao_limite_quando_o_esp32_esta_mudo
+OK  test_linhas_lidas_durante_o_stop_vao_para_o_log
+OK  test_numero_de_tentativas_configuravel
+OK  test_o_ack_e_o_do_firmware
+OK  test_o_relogio_falso_nao_espera_de_verdade
+OK  test_o_stop_falha_antes_de_o_failsafe_ter_de_entrar
+OK  test_porta_fechada_nao_finge_ter_enviado
+OK  test_so_o_comando_de_paragem_e_enviado
+OK  test_stop_com_serie_e_sem_ack_da_alarme
+OK  test_stop_confirmado_a_primeira
+OK  test_stop_confirmado_e_verdadeiro
+OK  test_stop_confirmado_regista_a_confirmacao
+OK  test_stop_result_e_falso_quando_nao_confirmado
+OK  test_stop_sem_serie_nao_da_alarme
+
+20 testes passaram.

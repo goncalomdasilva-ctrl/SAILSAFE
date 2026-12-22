@@ -1,0 +1,14 @@
+test_burst_counts_once (__main__.Scenario.test_burst_counts_once) ... ok
+test_freshness_before_and_after_ack (__main__.Scenario.test_freshness_before_and_after_ack) ... ok
+test_invalid_input_and_recovery (__main__.Scenario.test_invalid_input_and_recovery) ... ok
+test_midnight_and_identical_positions (__main__.Scenario.test_midnight_and_identical_positions) ... ok
+test_one_fix_silence (__main__.Scenario.test_one_fix_silence) ... ok
+test_outlier (__main__.Scenario.test_outlier) ... ok
+test_quality_not_bypassed_by_rmc (__main__.Scenario.test_quality_not_bypassed_by_rmc) ... ok
+test_saved_anchor_does_not_authorise_stale_rearm (__main__.Scenario.test_saved_anchor_does_not_authorise_stale_rearm) ... ok
+test_stuck_and_reverse (__main__.Scenario.test_stuck_and_reverse) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.011s
+
+OK

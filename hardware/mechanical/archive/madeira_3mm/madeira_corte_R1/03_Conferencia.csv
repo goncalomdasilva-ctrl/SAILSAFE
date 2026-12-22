@@ -1,0 +1,83 @@
+﻿Peca;Comprimento nominal mm;Largura maxima nominal mm;Espessura mm;Detalhes do STEP em mm
+P1_01;600;146;3;
+P1_02;600;146;3;
+P1_03;600;146;3;
+P1_04;600;146;3;
+P2_01;600;110;3;
+P2_02;600;110;3;
+P3_01;600;110;3;
+P3_02;600;110;3;
+P4_01;116;146;3; Ø24 centro (58.0, 40)
+P4_02;116;146;3; Ø24 centro (58.0, 40)
+P5_01;110;140;9; Ø24 centro (55.0, 37)
+P5_02;110;140;9; Ø24 centro (55.0, 37)
+P6_01;171;68;3;
+P6_02;171;68;3;
+P7_01;171;63;3;
+P7_02;171;63;3;
+P7_03;171;63;3;
+P7_04;171;63;3;
+P8_01;62;63;3;
+P8_02;62;63;3;
+P8_03;62;63;3;
+P8_04;62;63;3;
+P9_01;185;85;3;
+P9_02;185;85;3;
+P9_03;185;85;3;
+P9_04;185;85;3;
+P10_01;185;85;3;Vazado centrado 155 x 55
+P10_02;185;85;3;Vazado centrado 155 x 55
+P10_03;185;85;3;Vazado centrado 155 x 55
+P10_04;185;85;3;Vazado centrado 155 x 55
+P12_01;202.2;116;3;Inclui margem exterior de 3 mm por aresta
+P12_02;202.2;116;3;Inclui margem exterior de 3 mm por aresta
+P13_01;201.2;116;3;Inclui margem exterior de 3 mm por aresta
+P13_02;201.2;116;3;Inclui margem exterior de 3 mm por aresta
+P14_01;207.6;146;3;Inclui margem exterior de 3 mm por aresta
+P14_02;207.6;146;3;Inclui margem exterior de 3 mm por aresta
+P14_03;207.6;146;3;Inclui margem exterior de 3 mm por aresta
+P14_04;207.6;146;3;Inclui margem exterior de 3 mm por aresta
+TR1_01;338;40;6;
+TR1_02;338;40;6;
+TR1_03;338;40;6;
+TR1_04;338;40;6;
+TR2_01;338;33;6;
+TR2_02;338;33;6;
+TR2_03;338;33;6;
+TR2_04;338;33;6;
+TR3_01;45;40;6;
+TR3_02;45;40;6;
+TR3_03;45;40;6;
+TR3_04;45;40;6;
+TR4_01;344;40;3; Ø20 centro (172, 20)
+TR4_02;344;40;3;
+TR5_01;344;39;3; Ø12 centro (87, 19.5) Ø12 centro (257, 19.5)
+TR5_02;344;39;3;
+TR6_01;45;40;3;
+TR6_02;45;40;3;
+Longarina_re_01;170;20;10;
+Longarina_re_02;170;20;10;
+Longarina_proa_01;45;20;10;
+Longarina_proa_02;45;20;10;
+Calco_01;24;20;6;
+Calco_02;24;20;6;
+Calco_03;24;20;6;
+Calco_04;24;20;6;
+Retencao_01;160;20;10;
+Retencao_02;160;20;10;
+Moldura_longa_01;185;8;8;
+Moldura_longa_02;185;8;8;
+Moldura_longa_03;185;8;8;
+Moldura_longa_04;185;8;8;
+Moldura_longa_05;185;8;8;
+Moldura_longa_06;185;8;8;
+Moldura_longa_07;185;8;8;
+Moldura_longa_08;185;8;8;
+Moldura_curta_01;69;8;8;
+Moldura_curta_02;69;8;8;
+Moldura_curta_03;69;8;8;
+Moldura_curta_04;69;8;8;
+Moldura_curta_05;69;8;8;
+Moldura_curta_06;69;8;8;
+Moldura_curta_07;69;8;8;
+Moldura_curta_08;69;8;8;
