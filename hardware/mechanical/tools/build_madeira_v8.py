@@ -10,7 +10,7 @@ Cotas iguais às da «Lista de corte» de 2026-12-11.
 Sistema de coordenadas (mm): X proa->popa, Y bombordo(-)/estibordo(+),
 Z quilha->cima. Convés a z = 146.
 
-Uso:  python3 build_madeira_v7.py [saida.step]
+Uso:  python3 build_madeira_v8.py [saida.step]
 Requer: cadquery (pip install cadquery)
 """
 import sys

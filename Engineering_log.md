@@ -2917,3 +2917,65 @@ num browser; está escrito abaixo, item a item, o que isso prova e o que não.
 - Mantém-se a ordem de hoje de manhã: OPEN-019 primeiro, depois os motores.
 - No Pi, antes disso: `python3 -m tools.heading_bench` com o alvo oposto ao
   rumo, para ver a histerese com o sensor verdadeiro.
+
+### 2026-12-12 (madeira v8, simulação GPS e filme)
+
+#### Madeira
+- A lista de 8 de dezembro e o modelo v7 de 3 mm ficaram em `hardware/mechanical/archive/madeira_3mm/`. A decisão de 11 de dezembro, registada na pasta da oficina, foi usar contraplacado marítimo de okoumé de 4 mm em todas as peças de contraplacado.
+- A referência para corte é `hardware/mechanical/madeira_corte_4mm/01_Lista_de_corte_4mm.pdf`. O CSV soma 96 peças, das quais 70 de contraplacado e 26 de madeira maciça. P5, TR1, TR2 e TR3 contam em dobro para colar duas camadas e formar 8 mm. O alojamento da bateria tem 165 × 62 mm livres em planta.
+- Verificação do STEP montado v8 com OpenCascade. As duas cópias do STEP são idênticas. A montagem mede 804 × 350 × 252 mm com a caixa de referência. Os 73 sólidos passaram a verificação de validade. Não foram detetadas interseções volumétricas acima de 0,01 mm³ nos pares examinados com sobreposição das caixas envolventes de pelo menos 0,001 mm em cada eixo. A montagem inclui XPS e referências e representa peças coladas como conjuntos. A contagem difere da encomenda.
+- Pendente a fixação da caixa IP66. As duas ripas de retenção de 160 × 20 × 10 mm estão na lista e ficaram fora da montagem. A espessura de 10 mm excede as folgas de 6,5 e 7 mm. Confirmar a solução, o aproveitamento das placas com margens e largura de corte e a montagem física antes da produção.
+
+#### Software e simulação
+- Uma leitura GPS guardada podia contar como cinco medições para definir a partida. O processo principal passou a exigir GGA com qualidade válida e a distinguir as horas UTC. Repetir a mesma hora não renova a idade da posição.
+- Em Ubuntu via WSL passaram 228 testes existentes e nove novos. O ensaio completo passou 10 de 10 verificações na execução normal e 11 de 11 com o relógio do GPS congelado. Neste último, o programa recusou armar com a hora repetida, gravou o ponto após cinco medições distintas e passou a DISARMED com a última posição a 2,9 s durante a perda de sinal simulada.
+- Relatório em `docs/GPS_Simulacao.md`. Registos em `docs/ensaios/2026-12-12/`. Não houve instalação no Raspberry Pi, ensaio físico nem navegação real. Faltam testar o recetor e a fila de mensagens atrasadas. A calibração por canal e OPEN-019 continuam pendentes.
+
+#### Comunicação
+- Filme de conceito, legendas e fontes guardados em `media/filme_missoes/`. A animação usa a silhueta v7 e sensores ilustrativos. Não é uma demonstração de desempenho nem um desenho de fabrico.
+
+### 2026-12-22 (junção do trabalho local, revisão da madeira v8 e quatro defeitos de comando)
+
+Sessão de secretária com assistência de IA. Nada foi corrido em hardware.
+
+#### Madeira v8: o que bate certo
+- As 70 peças de contraplacado cabem em 100 × 100 + 100 × 75 cm sem rodar
+  nenhuma, com 4 mm de largura de corte e os +3 mm da proa.
+- As medidas das peças são coerentes com o modelo. O fundo do alojamento está a
+  z=80 e o motor passou a ter escotilha.
+
+#### Madeira v8: por resolver antes de cortar P2, P4 e P5
+- **O jato não tem por onde receber água.** A P2 é lisa, e no modelo há 4 mm de
+  contraplacado e 16 mm de XPS por baixo da cavidade do motor. No v6.4 a
+  admissão estava a z 21–28, também sem abertura no fundo.
+- **O eixo do jato (z=40) fica acima da linha de água na popa.** Os 40 mm vêm do
+  estudo de CG, onde estão escritos como assumidos. Com o volume do v8 e os
+  componentes pesados, a massa dá 4,8 a 6,3 kg, com a linha de água a 25–34 mm
+  em X=800 e cerca de 0,9° de caimento à proa (x_G ≈ 439, LCB ≈ 459).
+- Falta medir no jato: distância da base ao eixo de saída, abertura da admissão,
+  diâmetro do tubo e comprimento.
+- A massa é uma estimativa: contraplacado a 430–600 kg/m³, XPS a 30–38 kg/m³,
+  0,15 a 0,60 kg de cola e tinta. Substitui os 9,55 kg do v6.4 quando se pesar
+  uma placa.
+
+#### Software: quatro defeitos, cada um com teste
+- **Propulsão a voltar sozinha.** Se o ESP32 reiniciasse em NAV, o Pi ignorava o
+  aviso de trava e continuava. Uma falha curta de GPS mandava `0/0`, que abre a
+  trava, e os motores arrancavam. Agora o aviso leva a DISARMED, sem mandar nada.
+- **Palavras no FIFO armavam.** `parar`, `abort` e `halt` davam `a`. Agora só uma
+  letra sozinha é comando e qualquer outra palavra é STOP.
+- **STOP perdido no FIFO** atrás de outro comando pendente. Agora um STOP deita
+  fora tudo o que estiver à espera.
+- **STOP preso no teclado** quando vinha colado a outra tecla. A seta para cima
+  também podia armar, porque chega como `ESC [ A`.
+- O quinto defeito da revisão, a RMC a contornar o filtro de satélites, já estava
+  resolvido pelo `require_gga` de 12-12.
+- Total: **245 testes Python**, 182 verificações C++, `system_bench` 10/10 e
+  11/11 com `--frozen`.
+
+#### Continua em aberto
+- OPEN-019 (watchdog do ESP32).
+- O ensaio dos motores a 30 % foi feito e ainda não tem registo: falta percentagem,
+  duração, corrente, profundidade do jato e o que fez a água de refrigeração.
+- O KiCad que entrou no repositório é ainda o esquema de julho (fusível de
+  100 A, bus bars, ESP32-C3, ADS1115).

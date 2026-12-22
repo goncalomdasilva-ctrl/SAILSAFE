@@ -9,9 +9,11 @@ Correr com: python3 tests/test_commands.py
 """
 
 import os
+import pty
 import signal
 import sys
 import tempfile
+import time
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -70,6 +72,34 @@ def test_fifo_ignora_lixo_e_devolve_a_tecla():
         with FifoControl(path) as fifo:
             _escrever(path, "  \n\t s \n")
             assert fifo.get() == "s"
+
+
+def test_fifo_palavras_nunca_armam():
+    """'parar' tem um 'a' la dentro, e isso ja chegou para armar."""
+    with _Tmp() as path:
+        with FifoControl(path) as fifo:
+            for palavra in ("parar", "para", "abort", "halt", "cancelar",
+                            "stop", "STOP", "an", "arm", "nao", "?"):
+                _escrever(path, palavra + "\n")
+                assert fifo.get() == "s", f"'{palavra}' nao deu STOP"
+                assert fifo.get() is None
+
+
+def test_fifo_nao_perde_o_stop_atras_de_outro_comando():
+    with _Tmp() as path:
+        with FifoControl(path) as fifo:
+            for pendente in ("a\ns\n", "n\ns\n", "s\na\n", "a\ns\nn\n",
+                             "a\n" * 500 + "s\n"):
+                _escrever(path, pendente)
+                assert fifo.get() == "s", repr(pendente[:20])
+                assert fifo.get() is None, "sobrou um comando depois do STOP"
+
+
+def test_fifo_entrega_dois_comandos_seguidos_por_ordem():
+    with _Tmp() as path:
+        with FifoControl(path) as fifo:
+            _escrever(path, "d\nn\n")
+            assert [fifo.get(), fifo.get(), fifo.get()] == ["d", "n", None]
 
 
 def test_fifo_aceita_maiuscula():
@@ -179,6 +209,49 @@ def test_teclado_aguenta_um_stream_sem_fileno():
     assert kr.get() is None
 
 
+class _Terminal:
+    """KeyReader ligado a um terminal virtual, como numa sessao ssh."""
+
+    def __enter__(self):
+        self.master, self.slave = pty.openpty()
+        self.stream = os.fdopen(self.slave, "r")
+        self.kr = KeyReader(stream=self.stream)
+        assert self.kr.open(), "o terminal virtual nao foi aceite"
+        return self
+
+    def __exit__(self, *a):
+        self.kr.close()
+        self.stream.close()
+        os.close(self.master)
+
+    def teclar(self, texto):
+        os.write(self.master, texto.encode())
+        time.sleep(0.05)
+        return self.kr.get()
+
+
+def test_teclado_nao_prende_o_stop_atras_de_outra_tecla():
+    """'a' e 's' quase juntos: o 's' ficava no buffer do Python."""
+    with _Terminal() as t:
+        for texto in ("as", "ns", "sa"):
+            assert t.teclar(texto) == "s", texto
+            assert t.kr.get() is None, "sobrou uma tecla depois do STOP"
+
+
+def test_teclado_entrega_teclas_seguidas_por_ordem():
+    with _Terminal() as t:
+        assert t.teclar("dn") == "d"
+        assert t.kr.get() == "n"
+
+
+def test_teclado_setas_nao_armam():
+    """A seta para cima chega como ESC [ A."""
+    with _Terminal() as t:
+        for seta in ("\x1b[A", "\x1b[B", "\x1b[C", "\x1b[D", "\x1bOA"):
+            assert t.teclar(seta) is None, repr(seta)
+        assert t.teclar("\x1bs") == "s", "ESC engoliu o STOP"
+
+
 # --- bus -----------------------------------------------------------------
 
 def test_bus_sem_tty_mantem_stop_disponivel():
@@ -204,6 +277,7 @@ def test_bus_da_prioridade_ao_stop():
             _escrever(path, "a\n")                    # ARM pelo FIFO
             os.kill(os.getpid(), signal.SIGUSR1)      # STOP pelo sinal
             assert bus.get() == "s"
+            assert bus.get() is None, "o ARM anterior ao STOP sobreviveu"
 
 
 def test_bus_entrega_comandos_do_fifo():

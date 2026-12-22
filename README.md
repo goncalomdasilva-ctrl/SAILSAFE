@@ -216,6 +216,8 @@ python3 software/raspberry_pi/tests/test_sense.py
 python3 software/raspberry_pi/tests/test_battery_guard.py
 python3 software/raspberry_pi/tests/test_real_position.py
 python3 software/raspberry_pi/tests/test_return_point.py
+python3 software/raspberry_pi/tests/test_gps_home.py
+python3 software/raspberry_pi/tests/test_trava_esp32.py   # needs pyserial for the full run
 
 # ESP32 safety logic (runs on a PC, no board needed)
 g++ -std=c++11 -Wall -o /tmp/tms software/esp32/tests/test_motor_safety.cpp && /tmp/tms
@@ -231,7 +233,7 @@ python3 software/raspberry_pi/main.py --sim         # NAV in simulation, no prop
 python3 software/raspberry_pi/main.py --sim-motores # NAV in simulation, motors DO run
 ```
 
-228 Python tests and 182 C++ checks, none of which need hardware.
+245 Python tests and 182 C++ checks, none of which need hardware.
 
 There is also an end-to-end rehearsal of the whole process against fake serial
 hardware — two pseudo-terminals, one feeding NMEA as the NEO-8M, the other
@@ -320,6 +322,9 @@ echo s > /tmp/sailsafe.ctl
 # 3. signal — STOP only, and the one path that cannot be missing
 kill -USR1 <pid>
 ```
+
+On the FIFO only a single letter on its own (`a`, `n`, `d`, `q`) does anything other than
+stop. Any other word is a STOP, and a pending STOP discards everything else waiting.
 
 Serial ports can be named explicitly: `--esp32-port /dev/serial/by-id/...` and
 `--gps-port`. A stable `by-id` name is worth the typing — two USB devices swap

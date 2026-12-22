@@ -57,6 +57,10 @@ DEFAULT_BAUD = 115200
 # produz, logo serve de confirmacao inequivoca do STOP.
 STOP_ACK = "DESTRAVADA"
 
+# Aviso de que a propulsao esta travada: no arranque do ESP32, no failsafe e
+# em cada comando ignorado por causa da trava.
+LOCK_NOTICE = "TRAVADA"
+
 # Orcamento do STOP: 3 tentativas x 80 ms = 240 ms no pior caso, contra os
 # 1000 ms do FAILSAFE_TIMEOUT_MS do ESP32. O STOP falha bem antes de o
 # failsafe ter de entrar.
@@ -71,6 +75,15 @@ def clamp(x, lo=0, hi=100):
 
 def format_cmd(left, right):
     return f"L: {clamp(left)} R: {clamp(right)}\n"
+
+
+def is_lock_notice(line):
+    """True se a linha do ESP32 disser que a propulsao esta travada.
+
+    "DESTRAVADA" contem "TRAVADA" e quer dizer o contrario, portanto sai da
+    linha antes da comparacao.
+    """
+    return LOCK_NOTICE in line.upper().replace(STOP_ACK, "")
 
 
 class StopResult:

@@ -42,7 +42,7 @@ import time
 from collections import namedtuple
 
 from commands import CommandBus, DEFAULT_FIFO
-from communication.serial_link import SerialLink
+from communication.serial_link import SerialLink, is_lock_notice
 from telemetry.logger import SessionLogger
 from control.heading import HeadingController
 from control.mixer import mix
@@ -58,6 +58,7 @@ NAV_THROTTLE = 20    # impulso base em NAV, com margem para o steer
 ARRIVAL_RADIUS_M = 4.0
 DISARMED, ARMED, NAV = "DISARMED", "ARMED", "NAV"
 
+RX_MAX_LINES = 20    # linhas do ESP32 lidas por volta do ciclo
 GPS_PORT = "/dev/serial0"
 GPS_POLL_S = 0.5     # o modulo emite a 1 Hz; ler ao dobro nao deixa acumular
 GPS_LOG_S = 1.0      # uma linha de posicao por segundo no CSV da sessao
@@ -623,6 +624,29 @@ def main(argv=None):
                             print(f"[GPS] sem posicao: {motivo_sem_fix(gps)}",
                                   flush=True)
 
+                # As respostas do ESP32 leem-se ANTES de lhe mandar mais
+                # alguma coisa. Se ele diz que travou (reiniciou, ou o Pi
+                # calou-se mais de 1 s), a missao acabou: um 0/0 enviado a
+                # seguir -- e a perda de posicao envia-os -- abria a trava e
+                # a propulsao voltava sem ninguem ter mandado.
+                #
+                # Aqui nao se manda STOP: os motores ja estao parados, e
+                # para o ESP32 o STOP e tambem o comando que destrava.
+                sem_propulsao = state == NAV and nav_mode == NAV_SEM_MOTORES
+                for _ in range(RX_MAX_LINES):
+                    line = link.read_line()
+                    if not line:
+                        break
+                    print(f"[RX] {line}", flush=True)
+                    log.log("RX", state, line)
+                    if (state in (ARMED, NAV) and not sem_propulsao
+                            and is_lock_notice(line)):
+                        state = DISARMED
+                        log.log("ALERTA", state, f"o ESP32 travou: {line}")
+                        print("[ALERTA] O ESP32 travou a propulsao -> DISARMED. "
+                              "Armar outra vez, de proposito.", flush=True)
+                        print(f"[STATE] {state}", flush=True)
+
                 if not link.is_open and now - last_reconnect >= RECONNECT_S:
                     last_reconnect = now
                     if link.connect():
@@ -632,7 +656,6 @@ def main(argv=None):
                 # A perda de serie desarma sempre que haja propulsao em jogo.
                 # A excecao e o NAV em simulacao sem motores, que nao comanda
                 # nada e por isso nao tem nada para desarmar.
-                sem_propulsao = state == NAV and nav_mode == NAV_SEM_MOTORES
                 if state in (ARMED, NAV) and not link.is_open and not sem_propulsao:
                     state = DISARMED
                     log.log("STATE", state, "perda serie")
@@ -700,12 +723,6 @@ def main(argv=None):
                         print(f"[NAV] wp={nav.index}  dist={step.dist:6.1f} m  "
                               f"bearing={step.bearing:5.1f}  heading={boat.heading:5.1f}  "
                               f"L={step.left:.0f} R={step.right:.0f}{marca}", flush=True)
-
-                if link.is_open:
-                    line = link.read_line()
-                    if line:
-                        print(f"[RX] {line}", flush=True)
-                        log.log("RX", state, line)
 
                 time.sleep(0.02)
         finally:

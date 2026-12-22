@@ -34,9 +34,22 @@ O handler do sinal so poe uma flag. Nao imprime, nao escreve no log e nao
 mexe na serie: o que corre dentro de um handler pode interromper qualquer
 linha do programa, e as unicas operacoes seguras la dentro sao as que nao
 podem ficar a meio.
+
+-------------------------------------------------------------------------
+O QUE CONTA COMO COMANDO
+
+No FIFO, so uma letra SOZINHA (a, n, d, q) faz outra coisa que nao parar.
+Qualquer outra palavra e STOP, a mesma politica do firmware perante um
+comando invalido. Procurar a primeira letra valida dentro do texto fazia de
+"parar", "abort" e "halt" um ARM, por causa do 'a'.
+
+Um STOP pendente deita fora tudo o que estiver a espera, antes e depois
+dele. Perder um ARM obriga a carregar outra vez; perder um STOP nao tem
+remedio.
 """
 
 import os
+import re
 import select
 import signal
 import stat
@@ -57,6 +70,18 @@ except ImportError:  # pragma: no cover
     _TTY_OK = False
 
 
+# Setas e teclas de funcao chegam como ESC [ A, ESC O P, ... Sem as tirar,
+# a seta para cima acabava em 'a' e armava.
+_ESCAPE = re.compile(r"\x1b(?:\[[0-9;]*[@-~]|O[A-Z])?")
+
+
+def _juntar(fila, novas):
+    """Acrescenta teclas a fila. Um STOP substitui tudo o resto."""
+    fila.extend(novas)
+    if "s" in fila:
+        fila[:] = ["s"]
+
+
 class KeyReader:
     """Le teclas isoladas do terminal sem bloquear e sem Enter."""
 
@@ -72,6 +97,7 @@ class KeyReader:
             self.fd = None
             self.enabled = False
         self.old = None
+        self._fila = []
 
     def open(self):
         if self.enabled:
@@ -91,15 +117,30 @@ class KeyReader:
             self.old = None
 
     def get(self):
+        """Devolve a proxima tecla valida, ou None.
+
+        Le do descritor e nao do `stream`: o stream do Python guarda um
+        buffer proprio que o select() nao ve, e um 's' premido logo a
+        seguir a outra tecla ficava la preso ate a tecla seguinte.
+        """
         if not self.enabled:
             return None
         try:
-            if select.select([self.stream], [], [], 0)[0]:
-                c = self.stream.read(1).lower()
-                return c if c in VALID_KEYS else None
+            if select.select([self.fd], [], [], 0)[0]:
+                dados = os.read(self.fd, 1024)
+                if not dados:
+                    self.enabled = False         # o terminal fechou
+                texto = _ESCAPE.sub("", dados.decode("utf-8", errors="ignore"))
+                _juntar(self._fila,
+                        [c for c in texto.lower() if c in VALID_KEYS])
         except (OSError, ValueError):
             self.enabled = False
-        return None
+        return self._fila.pop(0) if self._fila else None
+
+    def descartar(self):
+        """Deita fora o que estiver a espera. Chamado depois de um STOP."""
+        self.get()
+        self._fila.clear()
 
     # Mantem o uso antigo `with KeyReader() as keys:` a funcionar.
     def __enter__(self):
@@ -132,6 +173,7 @@ class FifoControl:
         self.enabled = False
         self.error = ""
         self._criado = False
+        self._fila = []
 
     def open(self):
         try:
@@ -170,27 +212,32 @@ class FifoControl:
         self.enabled = False
 
     def get(self):
-        """Devolve a proxima tecla valida escrita no FIFO, ou None.
+        """Devolve o proximo comando escrito no FIFO, ou None.
 
-        Le tudo o que estiver pendente e devolve a PRIMEIRA tecla valida.
-        Um `echo s` manda "s\\n"; o newline e o resto do lixo sao
-        ignorados em vez de recusados, porque a alternativa -- exigir o
-        formato exato -- transformava um erro de digitacao num STOP que
-        nao acontece.
+        Le tudo o que estiver pendente (64 KiB e a capacidade do pipe) e
+        separa por palavras. So uma letra valida sozinha e esse comando;
+        tudo o resto e STOP. Um erro de digitacao para o barco, nunca o
+        arma, e nenhum STOP fica por ler atras de outro comando.
         """
         if not self.enabled:
             return None
         try:
-            dados = os.read(self.rfd, 256)
+            dados = os.read(self.rfd, 65536)
         except BlockingIOError:
-            return None
+            dados = b""
         except OSError:
             self.enabled = False
             return None
-        for c in dados.decode("utf-8", errors="ignore").lower():
-            if c in VALID_KEYS:
-                return c
-        return None
+        palavras = dados.decode("utf-8", errors="replace").lower().split()
+        _juntar(self._fila,
+                [p if len(p) == 1 and p in VALID_KEYS else "s"
+                 for p in palavras])
+        return self._fila.pop(0) if self._fila else None
+
+    def descartar(self):
+        """Deita fora o que estiver a espera. Chamado depois de um STOP."""
+        self.get()
+        self._fila.clear()
 
     def __enter__(self):
         self.open()
@@ -258,10 +305,9 @@ class SignalStop:
 class CommandBus:
     """Junta os caminhos de comando e devolve uma tecla de cada vez.
 
-    A ordem de consulta poe o STOP por sinal em primeiro lugar. Numa volta
-    em que cheguem dois comandos por caminhos diferentes, ganha o que para
-    o barco -- e a mesma prioridade absoluta que o STOP ja tem na maquina
-    de estados.
+    Consulta todos os caminhos em cada volta. Se algum trouxer um STOP,
+    ganha esse e o que estiver a espera nos outros e deitado fora -- a mesma
+    prioridade absoluta que o STOP ja tem na maquina de estados.
     """
 
     def __init__(self, sources=None, fifo_path=DEFAULT_FIFO, use_tty=True):
@@ -273,6 +319,7 @@ class CommandBus:
             if use_tty:
                 sources.append(KeyReader())
         self.sources = sources
+        self._fila = []
 
     def open(self):
         for s in self.sources:
@@ -284,13 +331,18 @@ class CommandBus:
             s.close()
 
     def get(self):
-        for s in self.sources:
-            if not getattr(s, "enabled", False):
-                continue
+        for s in self.active:
             k = s.get()
             if k:
-                return k
-        return None
+                _juntar(self._fila, [k])
+        if not self._fila:
+            return None
+        k = self._fila.pop(0)
+        if k == "s":
+            for s in self.active:
+                if hasattr(s, "descartar"):
+                    s.descartar()
+        return k
 
     @property
     def active(self):
@@ -320,7 +372,8 @@ class CommandBus:
             elif s.name == "teclado":
                 linhas.append("  [x] teclado: a=ARM  n=NAV  d=DISARM  s=STOP  q=sair")
             elif s.name == "fifo":
-                linhas.append(f"  [x] fifo: echo s > {s.path}   (a/n/d/s/q)")
+                linhas.append(f"  [x] fifo: echo s > {s.path}   "
+                              "(a/n/d/q; qualquer outra palavra = STOP)")
             elif s.name == "sinal":
                 linhas.append(f"  [x] sinal: kill -USR1 {os.getpid()}   (STOP)")
         return linhas
