@@ -8,8 +8,8 @@ As duas saídas vêm da mesma tabela, para não poderem discordar. O modelo 3D
 Uso:  python3 tools/lista_corte_4mm.py [pasta]     (por omissão madeira_corte_4mm)
 Requer: reportlab
 
-JATO: enquanto as duas medidas forem None, a P4 e a P5 saem marcadas como
-incompletas e a primeira página avisa que a lista ainda não vai para a oficina.
+JATO: enquanto a altura do eixo for None, o furo do motor sai à altura mínima, a
+P4 e a P5 saem marcadas e a primeira página avisa que a lista não vai para a oficina.
 """
 import csv
 import math
@@ -31,29 +31,26 @@ REVISAO = "R2"
 
 JATO = {
     "eixo_a_base": None,   # mm, da base da entrada de água ao centro do veio
-    "furo": None,          # mm, diâmetro que deixa passar a frente do motor
+    "furo": 24.0,          # mm, medida de 22.12.2026
 }
 ESP_FUNDO = 4.0            # contraplacado do fundo
 MARGEM_FURO = 3.0          # madeira que sobra na P5 por baixo do furo
 
 
 def altura_eixo():
-    """Altura do centro do furo acima do fundo do casco, ou None.
+    """Altura do centro do furo acima do fundo do casco.
 
     A entrada de água fica ao nível do fundo, a não ser que o furo não caiba
     por cima do contraplacado do fundo; nesse caso sobe o mínimo.
     """
-    if JATO["eixo_a_base"] is None or JATO["furo"] is None:
-        return None
-    return max(JATO["eixo_a_base"], ESP_FUNDO + JATO["furo"] / 2 + MARGEM_FURO)
+    return max(JATO["eixo_a_base"] or 0, ESP_FUNDO + JATO["furo"] / 2 + MARGEM_FURO)
 
 
 # Aberturas, medidas do canto inferior esquerdo da peça até ao CENTRO:
 #   ("furo", x, y, diâmetro) | ("rasgo", x, y, larg, alt) | ("vao", x, y, larg, alt)
 # rasgo = pontas redondas; vão = cantos retos.
-def furo_motor(y0):
-    z = altura_eixo()
-    return [] if z is None else [("furo", None, z - y0, JATO["furo"], "passagem do motor")]
+def furo_motor(w, y0):
+    return [("furo", w / 2, altura_eixo() - y0, JATO["furo"], "passagem do motor")]
 
 
 def peca(ref, nome, qtd, w, h, *, abre=(), forma=None, area=None, notas=(),
@@ -64,12 +61,11 @@ def peca(ref, nome, qtd, w, h, *, abre=(), forma=None, area=None, notas=(),
 
 
 def popa(w, y0):
-    m = [("furo", w / 2 if a[1] is None else a[1], *a[2:]) for a in furo_motor(y0)]
-    return m + [("furo", w / 2 - 20, 70 - y0, 8, "tubo de refrigeração"),
-                ("furo", w / 2 + 20, 70 - y0, 8, "tubo de refrigeração")]
+    return furo_motor(w, y0) + [("furo", w / 2 - 20, 70 - y0, 8, "tubo de refrigeração"),
+                               ("furo", w / 2 + 20, 70 - y0, 8, "tubo de refrigeração")]
 
 
-FALTA = None if furo_motor(0) else "Falta o furo do motor (diâmetro e altura). Não cortar ainda."
+FALTA = None if JATO["eixo_a_base"] else "Altura do furo A por confirmar. Não cortar ainda."
 MARGEM = "Cortar com +3 mm em cada lado."
 COLAR = "Colar duas a duas para fazer 8 mm."
 
@@ -312,7 +308,7 @@ def pdf(destino):
     if any(p["falta"] for p in PECAS):
         c.setFillColor(VERM)
         c.setFont("Helvetica-Bold", 11)
-        c.drawString(50, y, "PROVISÓRIA: falta o furo do motor em P4 e P5. Não entregar ainda à oficina.")
+        c.drawString(50, y, "PROVISÓRIA: falta confirmar a altura do furo do motor em P4 e P5. Não entregar ainda à oficina.")
         y -= 22
     c.setFillColor(HexColor("#111111"))
     c.setFont("Helvetica-Bold", 13)
@@ -362,7 +358,7 @@ def tabela_csv(destino):
                 if COLAR in p["notas"]:
                     d.append("colar 2 a 2 = 8 mm")
                 if p["falta"]:
-                    d.append("FALTA O FURO DO MOTOR")
+                    d.append("ALTURA DO FURO DO MOTOR POR CONFIRMAR")
                 w.writerow(["%s_%02d" % (p["ref"], i), "%g" % p["w"], "%g" % p["h"], 4, "; ".join(d)])
         for r in RIPAS:
             for i in range(1, r[2] + 1):
@@ -374,4 +370,4 @@ if __name__ == "__main__":
     pasta = sys.argv[1] if len(sys.argv) > 1 else os.path.join(aqui, "madeira_corte_4mm")
     pdf(os.path.join(pasta, "01_Lista_de_corte_4mm_%s.pdf" % REVISAO))
     tabela_csv(os.path.join(pasta, "03_Conferencia_4mm.csv"))
-    print("escrito em", pasta, "| P4/P5:", "completas" if JATO["furo"] else "falta o furo do motor")
+    print("escrito em", pasta, "| P4/P5:", "altura do furo por confirmar" if FALTA else "completas")
