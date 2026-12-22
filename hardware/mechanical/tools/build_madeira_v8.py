@@ -5,7 +5,9 @@ SAILSAFE - modelo de construção em madeira v8 (contraplacado 4 mm; travessas T
 
 Cada peça da lista de corte é um sólido com nome próprio, dentro de cada
 casco ficam os núcleos de XPS e por cima as escotilhas e as travessas.
-Cotas iguais às da «Lista de corte» de 2026-12-11.
+Contornos iguais aos da lista de corte R2 (2026-12-22); as aberturas da P3, P4,
+P5, P8, TR4 e TR5 são lidas de lista_corte_4mm.py. A espuma é só indicativa:
+corta-se à mão, à medida dos cabos, ESCs, baterias e motores.
 
 Sistema de coordenadas (mm): X proa->popa, Y bombordo(-)/estibordo(+),
 Z quilha->cima. Convés a z = 146.
@@ -15,6 +17,8 @@ Requer: cadquery (pip install cadquery)
 """
 import sys
 import cadquery as cq
+
+from lista_corte_4mm import PECAS
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else "SAILSAFE_madeira_v8.step"
 
@@ -40,9 +44,29 @@ def hole_z(solid, x, y, d):
     return solid.cut(cq.Workplane("XY").circle(d / 2).extrude(1000).translate((x, y, -500)))
 
 
-def hole_x(solid, y, z, d):
-    """furo segundo X que atravessa tudo"""
-    return solid.cut(cq.Workplane("YZ").circle(d / 2).extrude(2000).translate((-1000, y, z)))
+ABERTURAS = {p["ref"]: p["abre"] for p in PECAS}
+
+
+def abrir(solid, ref, plano, ox, oy, trocar=False):
+    """faz na peça as aberturas da lista de corte.
+
+    (ox, oy) é o canto inferior esquerdo da peça no plano XY ou YZ do barco;
+    trocar=True quando o comprimento da peça corre no segundo eixo do plano.
+    """
+    for a in ABERTURAS[ref]:
+        w, h = (a[3], a[3]) if a[0] == "furo" else a[3:5]
+        x, y = a[1:3]
+        if trocar:
+            x, y, w, h = y, x, h, w
+        f = cq.Workplane(plano).center(ox + x, oy + y)
+        if a[0] == "furo":
+            f = f.circle(w / 2)
+        elif a[0] == "vao":
+            f = f.rect(w, h)
+        else:
+            f = f.slot2D(max(w, h), min(w, h), 0 if w > h else 90)
+        solid = solid.cut(f.extrude(1000, both=True))
+    return solid
 
 
 def add(shape, name, cor):
@@ -63,20 +87,16 @@ def casco(lado):
     p["P1_pele_lateral_int"] = box(200, 800, 59, 63, 0, 146)
     p["P1_pele_lateral_ext"] = box(200, 800, 171, 175, 0, 146)
     p["P2_pele_fundo"] = box(200, 800, 63, 171, 0, 4)
-    conves = box(200, 800, 63, 171, 142, 146)
-    conves = conves.cut(box(263.5, 418.5, 95.5, 150.5, 140, 150))   # abertura bateria
-    conves = conves.cut(box(615, 770, 89.5, 144.5, 140, 150))       # abertura motor + ESC
-    conves = hole_z(conves, 485, 85, 12)                              # cabos, por baixo da T2
-    p["P3_pele_conves"] = conves
-    p["P4_pele_popa"] = hole_x(box(800, 804, 59, 175, 0, 146), 117, 40, 24)
-    p["P5_reforco_popa_8mm"] = hole_x(box(792, 800, 63, 171, 4, 142), 117, 40, 24)
+    p["P3_pele_conves"] = abrir(box(200, 800, 63, 171, 142, 146), "P3", "XY", 200, 63)
+    p["P4_pele_popa"] = abrir(box(800, 804, 59, 175, 0, 146), "P4", "YZ", 59, 0)
+    p["P5_reforco_popa_8mm"] = abrir(box(792, 800, 63, 171, 4, 142), "P5", "YZ", 63, 4)
 
     # forro do alojamento da bateria (fundo a z = 80, interior 165 x 62)
     p["P6_fundo_alojamento"] = box(254.5, 427.5, 88, 158, 76, 80)
     p["P7_parede_comprida_a"] = box(254.5, 427.5, 88, 92, 80, 142)
     p["P7_parede_comprida_b"] = box(254.5, 427.5, 154, 158, 80, 142)
     p["P8_parede_curta_a"] = box(254.5, 258.5, 92, 154, 80, 142)
-    p["P8_parede_curta_b"] = box(423.5, 427.5, 92, 154, 80, 142)
+    p["P8_parede_curta_b"] = abrir(box(423.5, 427.5, 92, 154, 80, 142), "P8", "YZ", 92, 80)
 
     # longarinas de convés (por baixo da pele do convés)
     lon_proa = box(200, 245, 107, 127, 132, 142)
@@ -150,9 +170,8 @@ def travessa(nome, x0, t, oca):
     baixo = box(x0 + t, x1 - t, -y, y, z0, z0 + t)
     cima = box(x0 + t, x1 - t, -y, y, z1 - t, z1)
     if oca:
-        face_vante = hole_x(face_vante, 0, 166, 20)      # saída para a caixa IP66
-        for yy in (85, -85):
-            baixo = hole_z(baixo, (x0 + x1) / 2, yy, 12)  # entrada dos cabos de cada casco
+        face_vante = abrir(face_vante, "TR4", "YZ", -y, z0)               # para a caixa IP66
+        baixo = abrir(baixo, "TR5", "XY", x0 + t, -y, trocar=True)        # de cada casco
     pre = "TR4" if oca else "TR1"
     add(face_vante, "%s/%s_face_vante" % (nome, pre), cor)
     add(face_re, "%s/%s_face_re" % (nome, pre), cor)

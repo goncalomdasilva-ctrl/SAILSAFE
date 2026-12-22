@@ -3006,3 +3006,30 @@ Sessão de secretária com assistência de IA. Nada foi corrido em hardware.
 - Proposta, por aprovar: canal de 30 × 26 mm no XPS por baixo da longarina, abertura
   de 30 × 25 mm numa P8 por casco, rasgos de 30 × 16 mm no convés e na TR5, e de
   40 × 20 mm na TR4.
+
+### 2026-12-22 (sessão 3 — lista de corte R2)
+
+- **A madeira é cortada por um carpinteiro**, por isso todas as aberturas passam a
+  estar na lista. A espuma corta-se à mão, à medida, e deixa de contar para isto.
+- Nova lista `madeira_corte_4mm/01_Lista_de_corte_4mm_R2.pdf`; a anterior foi para
+  `archive/madeira_4mm_R1/`. Os contornos do contraplacado não mudaram.
+- Aberturas novas ou alteradas, que substituem a proposta da sessão 2:
+
+| Peça | Antes | Agora |
+|---|---|---|
+| P3 | lisa na lista: faltavam até as escotilhas | 2 × (155 × 55) para as escotilhas, 16 × 30 para os cabos, 16 × 30 para a loop key |
+| P8, uma por casco | lisa | 36 × 22 |
+| P4 e P5 | Ø24 para o jato | 2 × Ø8 a 70 mm do fundo, para a refrigeração |
+| TR4, uma | Ø20 | 60 × 24 |
+| TR5, uma | 2 × Ø12 | 2 × (30 × 16) |
+
+- Assumido, por confirmar: Ø8 serve o tubo de refrigeração, e a posição da loop key
+  (entre a T2 e a T3, do lado de fora).
+- **Falta o furo do motor na P4 e na P5.** Precisa do diâmetro da frente do motor e
+  da altura do eixo acima da base do jato. Escrevem-se em `JATO`, em
+  `tools/lista_corte_4mm.py`; até lá a lista diz PROVISÓRIA. O furo fica no mínimo
+  3 mm acima do fundo da P5, para não lhe rasgar a borda.
+- As ripas de retenção da IP66 passam de 10 para 6 mm: as folgas são de 6,5 e 7 mm.
+- O modelo v8 lê as aberturas da mesma tabela. Conferido: medidas e volume das
+  peças iguais à lista, e passagens alinhadas entre peças (a proa só foi comparada
+  com a lista anterior).
