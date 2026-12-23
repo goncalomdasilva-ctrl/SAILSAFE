@@ -5,7 +5,7 @@ SAILSAFE - modelo de construção em madeira v8 (contraplacado 4 mm; travessas T
 
 Cada peça da lista de corte é um sólido com nome próprio, dentro de cada
 casco ficam os núcleos de XPS e por cima as escotilhas e as travessas.
-Contornos iguais aos da lista de corte R4 (2026-12-23); as aberturas da P3, P4,
+Contornos iguais aos da lista de corte R5 (2026-12-23); as aberturas da P3, P4,
 P5, P8, TR4, TR5 e J4 são lidas de lista_corte_4mm.py. A espuma é só indicativa:
 corta-se à mão, à medida dos cabos, ESCs, baterias e motores.
 
@@ -103,10 +103,11 @@ def casco(lado):
     p["P8_parede_curta_b"] = abrir(box(423.5, 427.5, 92, 154, 80, 142), "P8", "YZ", 92, 80)
 
     # longarinas de convés (por baixo da pele do convés)
-    lon_proa = box(200, 245, 107, 127, 132, 142)
-    lon_re = box(430, 600, 107, 127, 132, 142)
-    p["longarina_proa"] = lon_proa
-    p["longarina_re"] = lon_re
+    # 2 camadas de 4 mm; 28 de largo para caber entre os rasgos dos cabos e da chave
+    lon_proa = box(200, 245, 101, 129, 134, 142)
+    lon_re = box(430, 600, 101, 129, 134, 142)
+    p["L2_longarina_proa_8mm"] = lon_proa
+    p["L1_longarina_re_8mm"] = lon_re
 
     # núcleo de XPS da zona plana, com os rebaixos
     xps = box(200, 792, 63, 171, 4, 142)
@@ -125,7 +126,7 @@ def casco(lado):
     p["P12_P13_P14_pele_proa"] = fora.cut(dentro)
     p["XPS_proa"] = dentro
 
-    # escotilhas: aro (P10), junta de neopreno, tampa (P9), moldura 8x8
+    # escotilhas: aro (P10), junta de neopreno, tampa (P9), reforço (P11)
     for nome, x0, y0 in (("bateria", 248.5, 80.5), ("motor", 600, 74.5)):
         x1, y1 = x0 + 185, y0 + 85
         aro = box(x0, x1, y0, y1, 146, 150).cut(box(x0 + 15, x1 - 15, y0 + 15, y1 - 15, 140, 160))
@@ -136,18 +137,16 @@ def casco(lado):
                 aro = hole_z(aro, hx, hy, 6)
                 junta = hole_z(junta, hx, hy, 4.5)
                 tampa = hole_z(tampa, hx, hy, 4.5)
-        mold = box(x0 + 16, x1 - 16, y0 + 16, y1 - 16, 157, 165).cut(
-            box(x0 + 24, x1 - 24, y0 + 24, y1 - 24, 150, 170))
         p["P10_aro_escotilha_" + nome] = aro
         p["junta_neopreno_" + nome] = junta
         p["P9_tampa_escotilha_" + nome] = tampa
-        p["moldura_8x8_" + nome] = mold
+        p["P11_reforco_tampa_" + nome] = box(x0 + 16, x1 - 16, y0 + 16, y1 - 16, 157, 161)
 
     cores = {}
     for k in p:
         if k.startswith("XPS"):
             cores[k] = "xps"
-        elif k.startswith(("longarina", "moldura")):
+        elif k.startswith(("L1", "L2", "P11")):
             cores[k] = "ripa"
         elif k.startswith("junta"):
             cores[k] = "junta"
@@ -197,18 +196,18 @@ def cil_x(x0, x1, d, y=117, z=EIXO):
 
 
 def motor_e_jato():
-    """formas simplificadas, com medidas tiradas de fotografias; só referência."""
+    """formas simplificadas, com medidas do jato e de fotografias; só referência."""
     x = 805                                            # ponta do motor, 1 mm para lá da P4
     motor = cil_x(x - 41, x, 24)
     camisa = cil_x(x - 32, x - 5, 32).cut(cil_x(x - 32, x - 5, 24))
     bico = box(x - 16, x - 9.5, 113.75, 120.25, EIXO + 15, EIXO + 23)
     b = EIXO - 17                                      # base do jato
-    chapa = (box(x, x + 3, 102, 132, b, EIXO).union(cil_x(x, x + 3, 30).intersect(
+    chapa = (box(x, x + 3, 102.5, 131.5, b, EIXO).union(cil_x(x, x + 3, 29).intersect(
         box(x, x + 3, 100, 134, EIXO, b + 30))))
     alma = box(x + 3, x + 58, 115.5, 118.5, b, b + 30).cut(box(x + 3, x + 24, 110, 124, EIXO - 6, EIXO + 6))
     conduta = (cq.Workplane("XZ").polyline([(x + 20, b), (x + 103, b), (x + 103, EIXO + 4), (x + 58, EIXO + 8),
                                             (x + 58, EIXO)]).close().extrude(24).translate((0, 129, 0)))
-    jato = (chapa.union(alma).union(conduta).union(box(x, x + 95, 101, 133, b, b + 3))
+    jato = (chapa.union(alma).union(conduta).union(box(x, x + 95, 102.5, 131.5, b, b + 3))
             .union(cil_x(x + 24, x + 60, 10)).union(cil_x(x + 55, x + 92, 28, z=b + 15))
             .union(cil_x(x + 92, x + 102, 20, z=b + 15)))
     return {"motor": motor, "camisa": camisa.union(bico), "jato": jato, "acoplador": cil_x(x + 5, x + 24, 9)}
@@ -239,9 +238,12 @@ for lado, m in (("EB", lambda s: s), ("BB", mirror)):
         add(m(s), "referencia/%s_%s" % (k, lado), "ref")
 
 # ------------------------------------------------- apoio da caixa IP66 ------
-for i, (x0, y0) in enumerate(((250, 58), (250, -78), (434, 58), (434, -78)), 1):
-    add(box(x0, x0 + 24, y0, y0 + 20, 146, 152), "caixa_IP66_apoio/calco_%d" % i, "ripa")
-add(box(252, 456, -77.5, 77.5, 152, 252), "referencia/caixa_IP66", "ref")
+# C1: 4 por baixo da caixa e 4 encostos em pé (2 na T1, 2 na T2, ao lado da saída dos cabos)
+for i, (x0, y0) in enumerate(((250, 58), (250, -78), (411, 58), (411, -78)), 1):
+    add(box(x0, x0 + 45, y0, y0 + 20, 146, 150), "caixa_IP66_apoio/C1_calco_%d" % i, "ripa")
+for i, (x0, y0) in enumerate(((245, 32), (245, -77), (458.5, 32), (458.5, -77)), 1):
+    add(box(x0, x0 + 4, y0, y0 + 45, 156, 176), "caixa_IP66_apoio/C1_encosto_%d" % i, "ripa")
+add(box(252, 456, -77.5, 77.5, 150, 250), "referencia/caixa_IP66", "ref")
 
 if __name__ == "__main__":
   asm.save(OUT)

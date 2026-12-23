@@ -3072,14 +3072,29 @@ Sessão de secretária com assistência de IA. Nada foi corrido em hardware.
 - Uma tampa por casco, toda em contraplacado de 4 mm: J1 (2 lados, 40 × 32), J2 (cima,
   40 × 42), J3 (trás, 34 × 32) e J4 (aro, 66 × 48, com 4 furos de 3 mm). O aro aparafusa à
   popa e a caixa é aberta em baixo, para entrar por cima do jato e poder sair.
-- Por dentro tem 34 de largura e 32 de altura. **Medidas do jato tiradas de fotografias**
-  (cerca de 32 × 30): confirmar antes de cortar.
+- Por dentro tem 34 de largura e 32 de altura. O jato mede 29 de largura e 27 de
+  altura (medido), por isso cabe com folga para o silicone.
 - A J3 vai lisa: o recorte para o corpo do jato faz-se na montagem, com molde de cartão.
 - Conferido no modelo: a tampa não toca no jato simplificado nem na popa, os parafusos
   apanham os 12 mm de madeira e as 80 peças cabem nas mesmas duas placas.
 - Parafusos do aro com 12 mm no máximo, para não furarem a popa de lado a lado.
 - **O carpinteiro só corta e fura, não cola.** A folha dele deixou de ter instruções de
   colagem; P5, TR1, TR2 e TR3 vão em peças soltas de 4 mm e colam-se 2 a 2 na montagem.
-- Por decidir: a lista ainda pede 26 peças de ripa maciça. Feitas em camadas de 4 mm dão 50
-  peças a mais, que também cabem nas mesmas duas placas.
-- Lista em vigor: `madeira_corte_4mm/01_Lista_de_corte_4mm_R4.pdf`.
+
+#### Só contraplacado de 4 mm (lista R5)
+- Só há madeira de 4 mm, ou 8 com duas camadas. **As 26 ripas maciças saem da lista**, e
+  não ficam tiras estreitas para cortar: o lado mais pequeno de qualquer peça é 20 mm.
+
+| Antes | Agora |
+|---|---|
+| Moldura das tampas, 16 tiras de 8 × 8 | P11, 4 chapas de 153 × 53, coladas no centro das tampas |
+| Longarinas 20 × 10 | L1 (170 × 28) e L2 (45 × 28), 2 camadas = 8 mm |
+| 4 calços 24 × 20 × 6 e 2 ripas de retenção 160 × 20 × 6 | C1, 8 peças de 45 × 20: 4 calços e 4 encostos |
+
+- As longarinas ficam 2 mm mais baixas e 8 mm mais largas: cerca de 70 % da rigidez das
+  antigas, sem contar com a ajuda do convés e da espuma.
+- A caixa IP66 desce 2 mm. Os encostos ficam ao lado da saída dos cabos, com 2,5 a 3 mm de
+  folga para neopreno. Falta decidir o que prende a caixa para não levantar.
+- 100 peças, todas de 4 mm, nas mesmas duas placas. Conferido no modelo: medidas iguais à
+  lista, sem colisões, passagens de cabos e chave livres.
+- Lista em vigor: `madeira_corte_4mm/01_Lista_de_corte_4mm_R5.pdf`.

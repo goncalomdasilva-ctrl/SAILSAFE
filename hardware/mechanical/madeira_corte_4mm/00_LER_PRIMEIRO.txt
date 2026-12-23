@@ -1,19 +1,18 @@
-SAILSAFE  /  MADEIRA  /  CONTRAPLACADO 4 mm  /  R4  /  23.12.2026
+SAILSAFE  /  MADEIRA  /  CONTRAPLACADO 4 mm  /  R5  /  23.12.2026
 
 Esta pasta substitui a madeira_corte_R1 (que era para 3 mm, 6 mm e 9 mm).
 Decisão de 11.12.2026: todo o contraplacado é okoumé marítimo de 4 mm (Leroy Merlin).
 O carpinteiro só corta e fura: entrega tudo solto e não cola nada.
-As peças de 8 mm (P5, TR1, TR2, TR3) colamo-las nós, duas a duas, na montagem. Por isso
+As peças de 8 mm (P5, TR1, TR2, TR3, L1, L2) colamo-las nós, duas a duas, na montagem. Por isso
 vêm em dobro na lista.
 
-01_Lista_de_corte_4mm_R4.pdf Lista para a oficina: tabela do contraplacado, tabela das ripas
-                             e um desenho por peça. Cotas em mm. É a referência.
+01_Lista_de_corte_4mm_R5.pdf Lista para a oficina: uma tabela e um desenho por peça. Cotas em mm. É a referência.
 02_Modelo_montado_v8.step    Barco montado em 3D (peças de 4 mm, XPS por dentro). Serve para
                              ver como encaixa; não é plano de corte nem programa CNC.
 03_Conferencia_4mm.csv       Uma linha por peça, para conferir ao receber.
 04_Tampa_do_jato.png         Como se montam as peças J1 a J4 (não é preciso para cortar).
 
-O que mudou da lista de 11.12 para a R4 (os contornos das peças antigas são os mesmos):
+O que mudou da lista de 11.12 para a R5 (os contornos das peças antigas são os mesmos):
 - P3 (convés): as duas aberturas das escotilhas, 155 x 55, que faltavam na lista antiga;
   mais uma passagem de cabos 16 x 30 e um rasgo 16 x 30 para a chave de corte.
 - P8: 2 das 4 levam uma abertura 36 x 22 para os cabos da bateria.
@@ -23,16 +22,17 @@ O que mudou da lista de 11.12 para a R4 (os contornos das peças antigas são os
 - J1 a J4: peças novas, 10 no total, para duas tampas por fora da popa que mantêm seca a
   zona do veio dos jatos.
 - TR4 (uma): 60 x 24 em vez do furo de 20. TR5 (uma): dois rasgos 30 x 16 em vez de 12.
-- Ripas de retenção da caixa: 6 mm de espessura em vez de 10, para caberem na folga.
+- Já não há ripas maciças: é tudo contraplacado de 4 mm, com 20 mm de largura no mínimo.
+  P11 (reforço da tampa) substitui as molduras 8 x 8; L1 e L2 são as longarinas; C1 serve
+  de calço por baixo da caixa (4) e de encosto contra as travessas (4).
 
-Placas a comprar (4 mm): 1 de 100 x 100 cm e 1 de 100 x 75 cm (cerca de 1,33 m² de peças).
+Placas a comprar (4 mm): 1 de 100 x 100 cm e 1 de 100 x 75 cm (cerca de 1,40 m² de peças).
 
 Notas:
 - P12, P13 e P14 (proa): as medidas são finais; cortar com +3 mm em cada aresta e acertar depois.
 - Só uma TR4, uma TR5 e duas P8 levam aberturas. A P2 e a P9 vão lisas.
 - J3 (trás da tampa do jato): vai lisa; o recorte para o corpo do jato faz-se na montagem.
-- Moldura das tampas: 8 x 153 e 8 x 37, secção 8 x 8 (fica 16 mm para dentro do bordo da tampa).
-- As 2 ripas de retenção da caixa IP66 (160 x 20 x 6) estão na lista mas não no modelo 3D.
+- P11: cola-se ao centro da P9, a 16 mm dos bordos.
 - A espuma (XPS) não faz parte desta lista: corta-se à mão, à medida dos componentes.
 - O PDF e o CSV saem de tools/lista_corte_4mm.py; o modelo 3D, de tools/build_madeira_v8.py,
   que lê as aberturas da mesma tabela.

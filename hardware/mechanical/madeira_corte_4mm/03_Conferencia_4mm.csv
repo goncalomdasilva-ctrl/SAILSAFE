@@ -31,6 +31,10 @@ P10_01;185;85;4;vazado ao centro, 155 × 55, centro (92,5 | 42,5)
 P10_02;185;85;4;vazado ao centro, 155 × 55, centro (92,5 | 42,5)
 P10_03;185;85;4;vazado ao centro, 155 × 55, centro (92,5 | 42,5)
 P10_04;185;85;4;vazado ao centro, 155 × 55, centro (92,5 | 42,5)
+P11_01;153;53;4;
+P11_02;153;53;4;
+P11_03;153;53;4;
+P11_04;153;53;4;
 P12_01;202.2;116;4;"Trapézio 116 / 5; cortar +3 mm por aresta"
 P12_02;202.2;116;4;"Trapézio 116 / 5; cortar +3 mm por aresta"
 P13_01;201.2;116;4;"Trapézio 116 / 5; cortar +3 mm por aresta"
@@ -69,6 +73,22 @@ TR5_01;342;37;4;"cabos do casco, 30 × 16, pontas redondas, centro (86 | 18,5); 
 TR5_02;342;37;4;lisa
 TR6_01;45;40;4;
 TR6_02;45;40;4;
+L1_01;170;28;4;colar 2 a 2 = 8 mm
+L1_02;170;28;4;colar 2 a 2 = 8 mm
+L1_03;170;28;4;colar 2 a 2 = 8 mm
+L1_04;170;28;4;colar 2 a 2 = 8 mm
+L2_01;45;28;4;colar 2 a 2 = 8 mm
+L2_02;45;28;4;colar 2 a 2 = 8 mm
+L2_03;45;28;4;colar 2 a 2 = 8 mm
+L2_04;45;28;4;colar 2 a 2 = 8 mm
+C1_01;45;20;4;
+C1_02;45;20;4;
+C1_03;45;20;4;
+C1_04;45;20;4;
+C1_05;45;20;4;
+C1_06;45;20;4;
+C1_07;45;20;4;
+C1_08;45;20;4;
 J1_01;40;32;4;
 J1_02;40;32;4;
 J1_03;40;32;4;
@@ -79,29 +99,3 @@ J3_01;34;32;4;
 J3_02;34;32;4;
 J4_01;66;48;4;"encaixe da tampa, 42 × 36, aberto em baixo, centro (33 | 18); parafuso, Ø3, centro (6 | 12); parafuso, Ø3, centro (6 | 36); parafuso, Ø3, centro (60 | 12); parafuso, Ø3, centro (60 | 36)"
 J4_02;66;48;4;"encaixe da tampa, 42 × 36, aberto em baixo, centro (33 | 18); parafuso, Ø3, centro (6 | 12); parafuso, Ø3, centro (6 | 36); parafuso, Ø3, centro (60 | 12); parafuso, Ø3, centro (60 | 36)"
-Longarina_re_01;170;20;10;
-Longarina_re_02;170;20;10;
-Longarina_proa_01;45;20;10;
-Longarina_proa_02;45;20;10;
-Calco_01;24;20;6;
-Calco_02;24;20;6;
-Calco_03;24;20;6;
-Calco_04;24;20;6;
-Retencao_01;160;20;6;
-Retencao_02;160;20;6;
-Moldura_longa_01;153;8;8;
-Moldura_longa_02;153;8;8;
-Moldura_longa_03;153;8;8;
-Moldura_longa_04;153;8;8;
-Moldura_longa_05;153;8;8;
-Moldura_longa_06;153;8;8;
-Moldura_longa_07;153;8;8;
-Moldura_longa_08;153;8;8;
-Moldura_curta_01;37;8;8;
-Moldura_curta_02;37;8;8;
-Moldura_curta_03;37;8;8;
-Moldura_curta_04;37;8;8;
-Moldura_curta_05;37;8;8;
-Moldura_curta_06;37;8;8;
-Moldura_curta_07;37;8;8;
-Moldura_curta_08;37;8;8;

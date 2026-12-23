@@ -27,7 +27,7 @@ except ImportError:            # o modelo 3D só precisa da tabela, não do PDF
         return None
 
 DATA = "23.12.2026"
-REVISAO = "R4"
+REVISAO = "R5"
 
 ESP_FUNDO = 4.0            # contraplacado do fundo
 MOTOR = 24.0               # diâmetro da ponta do motor, que tem 5 mm livres
@@ -40,7 +40,7 @@ ARCO = (CAMISA + 4, EIXO + CAMISA / 2 + BICO + 5 - ESP_FUNDO)     # P5: largura,
 
 
 # Tampa por fora da popa, sobre a zona aberta do veio do jato (medidas por dentro)
-T_COMP, T_LARG, T_ALT = 40, 34, 32         # jato: cerca de 32 de largo e 30 de alto
+T_COMP, T_LARG, T_ALT = 40, 34, 32         # jato medido: 29 de largo e 27 de alto
 
 
 # Aberturas, medidas do canto inferior esquerdo da peça até ao CENTRO:
@@ -88,6 +88,7 @@ PECAS = [
     peca("P9", "Tampa da escotilha", 4, 185, 85,
          notas=["Lisa, sem furos."]),
     peca("P10", "Aro da escotilha", 4, 185, 85, abre=[("vao", 92.5, 42.5, 155, 55, "vazado ao centro")]),
+    peca("P11", "Reforço da tampa da escotilha", 4, 153, 53),
     peca("P12", "Proa, face de cima", 2, 202.2, 116, forma=(55.5, 60.5), notas=[MARGEM],
          esq="ponta estreita (5 mm, ao centro)"),
     peca("P13", "Proa, face de baixo", 2, 201.2, 116, forma=(55.5, 60.5), notas=[MARGEM],
@@ -105,6 +106,9 @@ PECAS = [
                ("rasgo", 256, 18.5, 30, 16, "cabos do casco")],
          notas=["1 peça com as aberturas e 1 lisa."]),
     peca("TR6", "Travessa do meio, topo", 2, 45, 40),
+    peca("L1", "Longarina do convés, trás", 4, 170, 28, notas=[COLAR]),
+    peca("L2", "Longarina do convés, frente", 4, 45, 28, notas=[COLAR]),
+    peca("C1", "Calço da caixa estanque", 8, 45, 20),
     peca("J1", "Tampa do jato, lado", 4, T_COMP, T_ALT),
     peca("J2", "Tampa do jato, cima", 2, T_COMP, T_LARG + 8),
     peca("J3", "Tampa do jato, trás", 2, T_LARG, T_ALT,
@@ -113,15 +117,6 @@ PECAS = [
          abre=[("entalhe", T_LARG / 2 + 16, T_ALT / 2 + 2, T_LARG + 8, T_ALT + 4, "encaixe da tampa")]
          + [("furo", x, y, 3, "parafuso") for x in (6, T_LARG + 26) for y in (12, 36)],
          notas=["A abertura A é aberta em baixo."]),
-]
-
-RIPAS = [
-    ("Longarina de ré", "Longarina_re", 2, "170 × 20 × 10", (170, 20, 10), ""),
-    ("Longarina de proa", "Longarina_proa", 2, "45 × 20 × 10", (45, 20, 10), ""),
-    ("Calço", "Calco", 4, "24 × 20 × 6", (24, 20, 6), ""),
-    ("Ripa de retenção", "Retencao", 2, "160 × 20 × 6", (160, 20, 6), ""),
-    ("Moldura das tampas, comprida", "Moldura_longa", 8, "153 × 8 × 8", (153, 8, 8), ""),
-    ("Moldura das tampas, curta", "Moldura_curta", 8, "37 × 8 × 8", (37, 8, 8), ""),
 ]
 
 
@@ -329,7 +324,7 @@ def pdf(destino):
     y = H - 124
     c.setFillColor(HexColor("#111111"))
     c.setFont("Helvetica-Bold", 13)
-    c.drawString(50, y, "Contraplacado marítimo de okoumé, 4 mm")
+    c.drawString(50, y, "Tudo em contraplacado marítimo de okoumé, 4 mm")
     linhas = []
     for p in PECAS:
         q = [a for a in p["abre"]]
@@ -344,11 +339,6 @@ def pdf(destino):
     c.drawString(50, y, "%d peças, cerca de %s m². Placas: 1 de 100 × 100 cm e 1 de 100 × 75 cm."
                  % (sum(p["qtd"] for p in PECAS), ("%.2f" % total).replace(".", ",")))
     c.drawString(50, y - 13, "As quantidades são o total a cortar.")
-    y -= 42
-    c.setFont("Helvetica-Bold", 13)
-    c.drawString(50, y, "Ripas de madeira maciça")
-    tabela(c, y - 20, ("Peça", "Qtd", "Medidas", "Nota"),
-           [(r[0], r[2], r[3], r[5]) for r in RIPAS], (50, 235, 285, 400))
     rodape()
     for i in range(0, len(PECAS), 2):
         desenho(c, PECAS[i], H - 20)
@@ -375,9 +365,6 @@ def tabela_csv(destino):
                 if COLAR in p["notas"]:
                     d.append("colar 2 a 2 = 8 mm")
                 w.writerow(["%s_%02d" % (p["ref"], i), "%g" % p["w"], "%g" % p["h"], 4, "; ".join(d)])
-        for r in RIPAS:
-            for i in range(1, r[2] + 1):
-                w.writerow(["%s_%02d" % (r[1], i), *r[4], r[5]])
 
 
 if __name__ == "__main__":
