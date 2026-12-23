@@ -3097,4 +3097,6 @@ Sessão de secretária com assistência de IA. Nada foi corrido em hardware.
   folga para neopreno. Falta decidir o que prende a caixa para não levantar.
 - 100 peças, todas de 4 mm, nas mesmas duas placas. Conferido no modelo: medidas iguais à
   lista, sem colisões, passagens de cabos e chave livres.
+- Plano de corte novo, `madeira_corte_4mm/05_Plano_de_corte_4mm_R5.pdf`: as 100 peças em
+  cima das duas placas, só com cortes de lado a lado, 4 mm para a lâmina e 5 mm à volta.
 - Lista em vigor: `madeira_corte_4mm/01_Lista_de_corte_4mm_R5.pdf`.
