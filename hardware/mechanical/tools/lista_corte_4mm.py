@@ -27,7 +27,7 @@ except ImportError:            # o modelo 3D só precisa da tabela, não do PDF
         return None
 
 DATA = "23.12.2026"
-REVISAO = "R3"
+REVISAO = "R4"
 
 ESP_FUNDO = 4.0            # contraplacado do fundo
 MOTOR = 24.0               # diâmetro da ponta do motor, que tem 5 mm livres
@@ -39,10 +39,16 @@ EIXO = ESP_FUNDO + CAMISA / 2 + 2          # altura do veio: a camisa passa 2 mm
 ARCO = (CAMISA + 4, EIXO + CAMISA / 2 + BICO + 5 - ESP_FUNDO)     # P5: largura, altura
 
 
+# Tampa por fora da popa, sobre a zona aberta do veio do jato (medidas por dentro)
+T_COMP, T_LARG, T_ALT = 40, 34, 32         # jato: cerca de 32 de largo e 30 de alto
+
+
 # Aberturas, medidas do canto inferior esquerdo da peça até ao CENTRO:
 #   ("furo", x, y, diâmetro) | ("rasgo", x, y, larg, alt) | ("vao", x, y, larg, alt)
 # | ("arco", x, y, larg, alt)
-# rasgo = pontas redondas; vão = cantos retos; arco = aberto na borda de baixo, topo redondo.
+# | ("entalhe", x, y, larg, alt)
+# rasgo = pontas redondas; vão = cantos retos; arco = aberto na borda de baixo, topo redondo;
+# entalhe = aberto na borda de baixo, cantos retos.
 def peca(ref, nome, qtd, w, h, *, abre=(), forma=None, area=None, notas=(),
          detalhe="", esq=None, baixo=None, sub=None):
     return dict(ref=ref, nome=nome, qtd=qtd, w=w, h=h, abre=list(abre), forma=forma,
@@ -98,6 +104,14 @@ PECAS = [
                ("rasgo", 256, 18.5, 30, 16, "cabos do casco")],
          notas=["1 peça com as aberturas (a de baixo) e 1 lisa."]),
     peca("TR6", "Travessa do meio, topo", 2, 45, 40),
+    peca("J1", "Tampa do jato, lado", 4, T_COMP, T_ALT),
+    peca("J2", "Tampa do jato, cima", 2, T_COMP, T_LARG + 8),
+    peca("J3", "Tampa do jato, trás", 2, T_LARG, T_ALT,
+         notas=["Lisa. O recorte para o corpo do jato faz-se na montagem, à medida."]),
+    peca("J4", "Tampa do jato, aro", 2, T_LARG + 32, T_ALT + 16,
+         abre=[("entalhe", T_LARG / 2 + 16, T_ALT / 2 + 2, T_LARG + 8, T_ALT + 4, "encaixe da tampa")]
+         + [("furo", x, y, 3, "parafuso") for x in (6, T_LARG + 26) for y in (12, 36)],
+         notas=["A abertura A é aberta em baixo."]),
 ]
 
 RIPAS = [
@@ -126,7 +140,7 @@ def area_abertura(a):
     if a[0] == "furo":
         return math.pi * a[3] ** 2 / 4
     w, h = a[3], a[4]
-    if a[0] == "vao":
+    if a[0] in ("vao", "entalhe"):
         return w * h
     r = min(w, h) / 2
     return w * h - (4 - math.pi) * r * r * (0.5 if a[0] == "arco" else 1)
@@ -141,7 +155,8 @@ def area(p, abertas=True):
 def texto_abertura(a):
     if a[0] == "furo":
         return "Ø%s" % n(a[3])
-    return "%s × %s%s" % (n(a[3]), n(a[4]), {"rasgo": ", pontas redondas", "arco": ", topo redondo"}.get(a[0], ""))
+    return "%s × %s%s" % (n(a[3]), n(a[4]), {"rasgo": ", pontas redondas", "arco": ", topo redondo",
+                                                "entalhe": ", aberto em baixo"}.get(a[0], ""))
 
 
 def medidas(p):
@@ -174,7 +189,7 @@ def desenho(c, p, topo):
     c.drawString(50, topo - 47, "Quantidade: %d      Espessura: 4 mm      Medidas em mm" % p["qtd"])
     abre = p["abre"]
     alt = 175 if len(abre) > 2 else 190
-    esc = min(400.0 / p["w"], alt / p["h"], 2.2)
+    esc = min(400.0 / p["w"], alt / p["h"], 3.2 if p["w"] < 70 else 2.2)
     x0, y0 = (W - p["w"] * esc) / 2 + 15, topo - 92 - p["h"] * esc
     X, Y = (lambda v: x0 + v * esc), (lambda v: y0 + v * esc)
 
@@ -200,6 +215,14 @@ def desenho(c, p, topo):
             arco.arcTo(X(a[1]) - r, topo_y - 2 * r, X(a[1]) + r, topo_y, 180, -180)
             arco.lineTo(X(a[1]) + r, Y(0) - 1)
             c.drawPath(arco, fill=1, stroke=1)
+        elif a[0] == "entalhe":
+            r, topo_y = a[3] / 2 * esc, Y(a[4])
+            ent = c.beginPath()
+            ent.moveTo(X(a[1]) - r, Y(0) - 1)
+            ent.lineTo(X(a[1]) - r, topo_y)
+            ent.lineTo(X(a[1]) + r, topo_y)
+            ent.lineTo(X(a[1]) + r, Y(0) - 1)
+            c.drawPath(ent, fill=1, stroke=1)
         else:
             w, h = a[3] * esc, a[4] * esc
             r = min(w, h) / 2 if a[0] == "rasgo" else 0
@@ -251,7 +274,7 @@ def desenho(c, p, topo):
             c.drawString(col[0], y, "ABCDEFGH"[i])
             c.setFillColor(HexColor("#111111"))
             c.drawString(col[1], y, a[-1])
-            med = texto_abertura(a).replace(", pontas redondas", " (redondo)").replace(", topo redondo", " (arco)")
+            med = texto_abertura(a).replace(", pontas redondas", " (redondo)").replace(", topo redondo", " (arco)").replace(", aberto em baixo", "")
             for x, t in zip(col[2:], (med, n(a[1]), n(a[2]))):
                 c.drawString(x, y, t)
         y -= 16

@@ -5,8 +5,8 @@ SAILSAFE - modelo de construção em madeira v8 (contraplacado 4 mm; travessas T
 
 Cada peça da lista de corte é um sólido com nome próprio, dentro de cada
 casco ficam os núcleos de XPS e por cima as escotilhas e as travessas.
-Contornos iguais aos da lista de corte R3 (2026-12-23); as aberturas da P3, P4,
-P5, P8, TR4 e TR5 são lidas de lista_corte_4mm.py. A espuma é só indicativa:
+Contornos iguais aos da lista de corte R4 (2026-12-23); as aberturas da P3, P4,
+P5, P8, TR4, TR5 e J4 são lidas de lista_corte_4mm.py. A espuma é só indicativa:
 corta-se à mão, à medida dos cabos, ESCs, baterias e motores.
 
 Sistema de coordenadas (mm): X proa->popa, Y bombordo(-)/estibordo(+),
@@ -18,7 +18,7 @@ Requer: cadquery (pip install cadquery)
 import sys
 import cadquery as cq
 
-from lista_corte_4mm import PECAS
+from lista_corte_4mm import EIXO, PECAS, T_ALT, T_COMP, T_LARG
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else "SAILSAFE_madeira_v8.step"
 
@@ -61,7 +61,7 @@ def abrir(solid, ref, plano, ox, oy, trocar=False):
         f = cq.Workplane(plano).center(ox + x, oy + y)
         if a[0] == "furo":
             f = f.circle(w / 2)
-        elif a[0] == "vao":
+        elif a[0] in ("vao", "entalhe"):
             f = f.rect(w, h)
         elif a[0] == "arco":
             topo = cq.Workplane(plano).center(ox + x, oy + h - w / 2).circle(w / 2)
@@ -190,6 +190,53 @@ def travessa(nome, x0, t, oca):
 travessa("T1", 200, 8, False)
 travessa("T2", 462.5, 4, True)
 travessa("T3", 545, 8, False)
+
+# ----------------------------------------------- motor, jato e tampa -------
+def cil_x(x0, x1, d, y=117, z=EIXO):
+    return cq.Workplane("YZ").center(y, z).circle(d / 2).extrude(x1 - x0).translate((x0, 0, 0))
+
+
+def motor_e_jato():
+    """formas simplificadas, com medidas tiradas de fotografias; só referência."""
+    x = 805                                            # ponta do motor, 1 mm para lá da P4
+    motor = cil_x(x - 41, x, 24)
+    camisa = cil_x(x - 32, x - 5, 32).cut(cil_x(x - 32, x - 5, 24))
+    bico = box(x - 16, x - 9.5, 113.75, 120.25, EIXO + 15, EIXO + 23)
+    b = EIXO - 17                                      # base do jato
+    chapa = (box(x, x + 3, 102, 132, b, EIXO).union(cil_x(x, x + 3, 30).intersect(
+        box(x, x + 3, 100, 134, EIXO, b + 30))))
+    alma = box(x + 3, x + 58, 115.5, 118.5, b, b + 30).cut(box(x + 3, x + 24, 110, 124, EIXO - 6, EIXO + 6))
+    conduta = (cq.Workplane("XZ").polyline([(x + 20, b), (x + 103, b), (x + 103, EIXO + 4), (x + 58, EIXO + 8),
+                                            (x + 58, EIXO)]).close().extrude(24).translate((0, 129, 0)))
+    jato = (chapa.union(alma).union(conduta).union(box(x, x + 95, 101, 133, b, b + 3))
+            .union(cil_x(x + 24, x + 60, 10)).union(cil_x(x + 55, x + 92, 28, z=b + 15))
+            .union(cil_x(x + 92, x + 102, 20, z=b + 15)))
+    return {"motor": motor, "camisa": camisa.union(bico), "jato": jato, "acoplador": cil_x(x + 5, x + 24, 9)}
+
+
+def tampa_jato():
+    x0, x1, y0, y1, z0, z1 = 804, 804 + T_COMP, 117 - T_LARG / 2, 117 + T_LARG / 2, 4, 4 + T_ALT
+    # recorte da peça de trás: feito à mão na montagem, aqui só indicativo. É aberto em
+    # baixo e nunca estreita para baixo, para a tampa entrar por cima do jato.
+    tras = box(x1 - 4, x1, y0, y1, z0, z1)
+    for corte in (box(800, 900, 115, 119, 0, 100), box(800, 900, 111, 123, 0, EIXO), cil_x(800, 900, 12),
+                  box(800, 900, 104, 130, 0, 14), box(800, 900, y0, y1, 0, 9)):
+        tras = tras.cut(corte)
+    return {
+        "J1_lado_a": box(x0, x1, y0 - 4, y0, z0, z1),
+        "J1_lado_b": box(x0, x1, y1, y1 + 4, z0, z1),
+        "J2_cima": box(x0, x1, y0 - 4, y1 + 4, z1, z1 + 4),
+        "J3_tras": tras,
+        "J4_aro": abrir(box(x0, x0 + 4, y0 - 16, y1 + 16, z0, z1 + 16), "J4", "YZ", y0 - 16, z0),
+    }
+
+
+REF = motor_e_jato()
+for lado, m in (("EB", lambda s: s), ("BB", mirror)):
+    for k, s in tampa_jato().items():
+        add(m(s), "tampa_jato_%s/%s" % (lado, k), "contraplacado")
+    for k, s in REF.items():
+        add(m(s), "referencia/%s_%s" % (k, lado), "ref")
 
 # ------------------------------------------------- apoio da caixa IP66 ------
 for i, (x0, y0) in enumerate(((250, 58), (250, -78), (434, 58), (434, -78)), 1):

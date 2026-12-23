@@ -3059,8 +3059,7 @@ Sessão de secretária com assistência de IA. Nada foi corrido em hardware.
   ar em andamento.
 - O jato não pode ficar preso só pelos parafusos do motor: falta decidir a fixação à
   popa e a vedação do furo.
-- Lista em vigor: `madeira_corte_4mm/01_Lista_de_corte_4mm_R3.pdf`. A R2 não chegou à
-  oficina e fica só no histórico do Git.
+- A R2 e a R3 não chegaram à oficina e ficam só no histórico do Git.
 - **Em aberto: água pelo veio do motor.** Entre a chapa onde o motor aperta e o corpo
   fechado do jato, a zona do acoplador é aberta dos lados. No uso normal fica dentro do
   casco, a seco; com o jato por fora fica na água, e o veio está 3 a 12 mm abaixo da
@@ -3068,3 +3067,15 @@ Sessão de secretária com assistência de IA. Nada foi corrido em hardware.
   P4, mas não o veio, que roda: a água pode entrar pelo rolamento da frente, passar pelo
   motor e chegar ao casco. Proposta: tampa estanque sobre essa zona, encostada à P4 e
   desmontável. Faltam a largura da base do jato e o comprimento da zona aberta.
+
+#### Tampa da zona do veio (lista R4)
+- Uma tampa por casco, toda em contraplacado de 4 mm: J1 (2 lados, 40 × 32), J2 (cima,
+  40 × 42), J3 (trás, 34 × 32) e J4 (aro, 66 × 48, com 4 furos de 3 mm). O aro aparafusa à
+  popa e a caixa é aberta em baixo, para entrar por cima do jato e poder sair.
+- Por dentro tem 34 de largura e 32 de altura. **Medidas do jato tiradas de fotografias**
+  (cerca de 32 × 30): confirmar antes de cortar.
+- A J3 vai lisa: o recorte para o corpo do jato faz-se na montagem, com molde de cartão.
+- Conferido no modelo: a tampa não toca no jato simplificado nem na popa, os parafusos
+  apanham os 12 mm de madeira e as 80 peças cabem nas mesmas duas placas.
+- Parafusos do aro com 12 mm no máximo, para não furarem a popa de lado a lado.
+- Lista em vigor: `madeira_corte_4mm/01_Lista_de_corte_4mm_R4.pdf`.
