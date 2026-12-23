@@ -3061,3 +3061,10 @@ Sessão de secretária com assistência de IA. Nada foi corrido em hardware.
   popa e a vedação do furo.
 - Lista em vigor: `madeira_corte_4mm/01_Lista_de_corte_4mm_R3.pdf`. A R2 não chegou à
   oficina e fica só no histórico do Git.
+- **Em aberto: água pelo veio do motor.** Entre a chapa onde o motor aperta e o corpo
+  fechado do jato, a zona do acoplador é aberta dos lados. No uso normal fica dentro do
+  casco, a seco; com o jato por fora fica na água, e o veio está 3 a 12 mm abaixo da
+  linha de água calculada, com o barco parado. O vedante à volta do motor fecha o furo da
+  P4, mas não o veio, que roda: a água pode entrar pelo rolamento da frente, passar pelo
+  motor e chegar ao casco. Proposta: tampa estanque sobre essa zona, encostada à P4 e
+  desmontável. Faltam a largura da base do jato e o comprimento da zona aberta.
