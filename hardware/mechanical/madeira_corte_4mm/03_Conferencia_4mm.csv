@@ -5,8 +5,8 @@ P1_03;600;146;4;
 P1_04;600;146;4;
 P2_01;600;108;4;
 P2_02;600;108;4;
-P3_01;600;108;4;"escotilha da bateria, 155 × 55, centro (141 | 60); escotilha do motor, 155 × 55, centro (492,5 | 54); cabos para a caixa, 16 × 30, pontas redondas, centro (285 | 22); chave de corte (loop key), 16 × 30, pontas redondas, centro (326 | 82)"
-P3_02;600;108;4;"escotilha da bateria, 155 × 55, centro (141 | 60); escotilha do motor, 155 × 55, centro (492,5 | 54); cabos para a caixa, 16 × 30, pontas redondas, centro (285 | 22); chave de corte (loop key), 16 × 30, pontas redondas, centro (326 | 82)"
+P3_01;600;108;4;"escotilha da bateria, 155 × 55, centro (141 | 60); escotilha do motor, 155 × 55, centro (492,5 | 54); cabos para a caixa, 24 × 30, pontas redondas, centro (285 | 22); chave de corte (loop key), 16 × 30, pontas redondas, centro (326 | 82)"
+P3_02;600;108;4;"escotilha da bateria, 155 × 55, centro (141 | 60); escotilha do motor, 155 × 55, centro (492,5 | 54); cabos para a caixa, 24 × 30, pontas redondas, centro (285 | 22); chave de corte (loop key), 16 × 30, pontas redondas, centro (326 | 82)"
 P4_01;116;146;4;"ponta do motor, Ø25, centro (58 | 22); tubo de refrigeração, Ø8, centro (38 | 70); tubo de refrigeração, Ø8, centro (78 | 70)"
 P4_02;116;146;4;"ponta do motor, Ø25, centro (58 | 22); tubo de refrigeração, Ø8, centro (38 | 70); tubo de refrigeração, Ø8, centro (78 | 70)"
 P5_01;108;138;4;"camisa de água do motor, 36 × 46, topo redondo, centro (54 | 23); tubo de refrigeração, Ø8, centro (34 | 66); tubo de refrigeração, Ø8, centro (74 | 66); colar 2 a 2 = 8 mm"
@@ -19,8 +19,8 @@ P7_01;173;62;4;
 P7_02;173;62;4;
 P7_03;173;62;4;
 P7_04;173;62;4;
-P8_01;62;62;4;cabos da bateria, 36 × 22, pontas redondas, centro (31 | 38)
-P8_02;62;62;4;cabos da bateria, 36 × 22, pontas redondas, centro (31 | 38)
+P8_01;62;62;4;cabos da bateria, 40 × 26, pontas redondas, centro (31 | 38)
+P8_02;62;62;4;cabos da bateria, 40 × 26, pontas redondas, centro (31 | 38)
 P8_03;62;62;4;lisa
 P8_04;62;62;4;lisa
 P9_01;185;85;4;
@@ -67,9 +67,9 @@ TR3_05;45;40;4;colar 2 a 2 = 8 mm
 TR3_06;45;40;4;colar 2 a 2 = 8 mm
 TR3_07;45;40;4;colar 2 a 2 = 8 mm
 TR3_08;45;40;4;colar 2 a 2 = 8 mm
-TR4_01;342;40;4;cabos para a caixa estanque, 60 × 24, pontas redondas, centro (171 | 20)
+TR4_01;342;40;4;cabos para a caixa estanque, 90 × 24, pontas redondas, centro (171 | 20)
 TR4_02;342;40;4;lisa
-TR5_01;342;37;4;"cabos do casco, 30 × 16, pontas redondas, centro (86 | 18,5); cabos do casco, 30 × 16, pontas redondas, centro (256 | 18,5)"
+TR5_01;342;37;4;"cabos do casco, 30 × 24, pontas redondas, centro (86 | 18,5); cabos do casco, 30 × 24, pontas redondas, centro (256 | 18,5)"
 TR5_02;342;37;4;lisa
 TR6_01;45;40;4;
 TR6_02;45;40;4;

@@ -1,4 +1,4 @@
-SAILSAFE  /  MADEIRA  /  CONTRAPLACADO 4 mm  /  R6  /  23.12.2026
+SAILSAFE  /  MADEIRA  /  CONTRAPLACADO 4 mm  /  R7  /  23.12.2026
 
 Esta pasta substitui a madeira_corte_R1 (que era para 3 mm, 6 mm e 9 mm).
 Decisão de 11.12.2026: todo o contraplacado é okoumé marítimo de 4 mm (Leroy Merlin).
@@ -6,7 +6,7 @@ O carpinteiro só corta e fura: entrega tudo solto e não cola nada.
 As peças de 8 mm (P5, TR1, TR2, TR3, L1, L2) colamo-las nós, duas a duas, na montagem. Por isso
 vêm em dobro na lista.
 
-01_Corte_para_o_carpinteiro_R6.pdf
+01_Corte_para_o_carpinteiro_R7.pdf
                              O único ficheiro a mandar para a oficina: lista, plano da placa,
                              ordem de corte e um desenho cotado por peça. É a referência.
 02_Modelo_montado_v8.step    Barco montado em 3D (peças de 4 mm, XPS por dentro). Serve para
@@ -14,16 +14,16 @@ vêm em dobro na lista.
 03_Conferencia_4mm.csv       Uma linha por peça, para conferir ao receber.
 04_Tampa_do_jato.png         Como se montam as peças J1 a J4 (não é preciso para cortar).
 
-O que mudou da lista de 11.12 para a R6 (os contornos das peças antigas são os mesmos):
+O que mudou da lista de 11.12 para a R7 (os contornos das peças antigas são os mesmos):
 - P3 (convés): as duas aberturas das escotilhas, 155 x 55, que faltavam na lista antiga;
-  mais uma passagem de cabos 16 x 30 e um rasgo 16 x 30 para a chave de corte.
-- P8: 2 das 4 levam uma abertura 36 x 22 para os cabos da bateria.
+  mais uma passagem de cabos 24 x 30 e um rasgo 16 x 30 para a chave de corte.
+- P8: 2 das 4 levam uma abertura 40 x 26 para os cabos da bateria.
 - P4 (popa): furo de 25 mm a 22 mm do fundo, só para a ponta do motor (antes 24 mm, a 40).
 - P5 (reforço da popa): recorte de 36 x 46, aberto em baixo, para a camisa de água do motor.
 - P4 e P5: 2 furos de 8 mm para os tubos de refrigeração.
 - J1 a J4: peças novas, 10 no total, para duas tampas por fora da popa que mantêm seca a
   zona do veio dos jatos.
-- TR4 (uma): 60 x 24 em vez do furo de 20. TR5 (uma): dois rasgos 30 x 16 em vez de 12.
+- TR4 (uma): 90 x 24 em vez do furo de 20. TR5 (uma): dois rasgos 30 x 24 em vez de 12.
 - Já não há ripas maciças: é tudo contraplacado de 4 mm, com 20 mm de largura no mínimo.
   P11 (reforço da tampa) substitui as molduras 8 x 8; L1 e L2 são as longarinas; C1 serve
   de calço por baixo da caixa (4) e de encosto contra as travessas (4).

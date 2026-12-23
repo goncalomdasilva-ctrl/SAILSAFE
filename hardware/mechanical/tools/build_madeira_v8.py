@@ -5,7 +5,7 @@ SAILSAFE - modelo de construção em madeira v8 (contraplacado 4 mm; travessas T
 
 Cada peça da lista de corte é um sólido com nome próprio, dentro de cada
 casco ficam os núcleos de XPS e por cima as escotilhas e as travessas.
-Contornos iguais aos da lista de corte R6 (2026-12-23); as aberturas da P3, P4,
+Contornos iguais aos da lista de corte R7 (2026-12-23); as aberturas da P3, P4,
 P5, P8, TR4, TR5 e J4 são lidas de lista_corte_4mm.py. A espuma é só indicativa:
 corta-se à mão, à medida dos cabos, ESCs, baterias e motores.
 
@@ -114,7 +114,7 @@ def casco(lado):
     xps = xps.cut(box(254.5, 427.5, 88, 158, 76, 142))   # alojamento da bateria
     xps = xps.cut(box(615, 792, 89.5, 144.5, 20, 142))   # cavidade do motor + ESC
     xps = xps.cut(lon_proa).cut(lon_re)
-    xps = hole_z(xps, 485, 85, 12)                       # passagem dos cabos
+    xps = hole_z(xps, 485, 85, 24)                       # passagem dos cabos
     p["XPS_nucleo"] = xps
 
     # proa X 0..200: cunha com 4 faces planas, pele de 4 mm por fora
@@ -241,8 +241,11 @@ for lado, m in (("EB", lambda s: s), ("BB", mirror)):
 # C1: 4 por baixo da caixa e 4 encostos em pé (2 na T1, 2 na T2, ao lado da saída dos cabos)
 for i, (x0, y0) in enumerate(((250, 58), (250, -78), (411, 58), (411, -78)), 1):
     add(box(x0, x0 + 45, y0, y0 + 20, 146, 150), "caixa_IP66_apoio/C1_calco_%d" % i, "ripa")
-for i, (x0, y0) in enumerate(((245, 32), (245, -77), (458.5, 32), (458.5, -77)), 1):
-    add(box(x0, x0 + 4, y0, y0 + 45, 156, 176), "caixa_IP66_apoio/C1_encosto_%d" % i, "ripa")
+for i, y0 in enumerate((32, -77), 1):
+    add(box(245, 249, y0, y0 + 45, 156, 176), "caixa_IP66_apoio/C1_encosto_%d" % i, "ripa")
+# os de trás vão ao alto, para deixar livre a abertura de 90 e o anel de vedação à volta
+for i, y0 in enumerate((57, -77), 3):
+    add(box(458.5, 462.5, y0, y0 + 20, 146, 191), "caixa_IP66_apoio/C1_encosto_%d" % i, "ripa")
 add(box(252, 456, -77.5, 77.5, 150, 250), "referencia/caixa_IP66", "ref")
 
 if __name__ == "__main__":

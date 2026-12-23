@@ -3109,4 +3109,26 @@ Sessão de secretária com assistência de IA. Nada foi corrido em hardware.
   vez de pedir ao carpinteiro que os some. O tracejado é a medida final.
 - Conferido: 100 peças, quantidades iguais à lista, nada sobreposto, e o plano faz-se só com
   cortes de lado a lado.
-- Documento em vigor: `madeira_corte_4mm/01_Corte_para_o_carpinteiro_R6.pdf`.
+
+#### Passagens de cabos com espaço de reserva (R7)
+- Caminho decidido, todo por dentro: caixa IP66 (furada atrás) → abertura da TR4 → travessa
+  do meio, que é oca → rasgo da TR5 e da P3 → casco. No convés só fica à vista o rasgo da
+  chave de corte.
+- As passagens crescem, para caber mais coisas no futuro. O plano da placa não muda.
+
+| Passagem | Antes | Agora |
+|---|---|---|
+| Caixa → travessa (TR4) | 60 × 24 | 90 × 24 |
+| Travessa → casco (TR5 e P3) | 30 × 16 | 30 × 24 |
+| Bateria → resto do casco (P8) | 36 × 22 | 40 × 26 |
+
+- Tubo de refrigeração: 5 mm por fora (medido). Os furos ficam com 8, com folga para vedar.
+- **Na montagem:**
+  - Furo(s) na caixa a 16 mm da base, por fora, ao centro da parede de trás.
+  - Vedar à volta da abertura da TR4, entre a caixa e a travessa (folga de 6,5 mm): água que
+    entre na travessa desce para os cascos. Por isso os encostos C1 de trás vão ao alto.
+  - Bucins com a porca de aperto para dentro da caixa: a caixa só recua 13,5 mm antes de levar
+    os encostos da frente, e um bucim normal sai mais do que isso. Confirmar com os bucins reais.
+  - Deixar um fio-guia dentro da travessa antes de colar a tampa.
+- Conferido no modelo: passagens livres, sem colisões, medidas iguais à lista.
+- Documento em vigor: `madeira_corte_4mm/01_Corte_para_o_carpinteiro_R7.pdf`.

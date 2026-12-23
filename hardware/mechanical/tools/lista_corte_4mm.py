@@ -29,7 +29,7 @@ except ImportError:            # o modelo 3D só precisa da tabela, não do PDF
         return None
 
 DATA = "23.12.2026"
-REVISAO = "R6"
+REVISAO = "R7"
 
 ESP_FUNDO = 4.0            # contraplacado do fundo
 MOTOR = 24.0               # diâmetro da ponta do motor, que tem 5 mm livres
@@ -70,7 +70,7 @@ PECAS = [
     peca("P3", "Pele do convés", 2, 600, 108, 
          abre=[("vao", 141, 60, 155, 55, "escotilha da bateria"),
                ("vao", 492.5, 54, 155, 55, "escotilha do motor"),
-               ("rasgo", 285, 22, 16, 30, "cabos para a caixa"),
+               ("rasgo", 285, 22, 24, 30, "cabos para a caixa"),
                ("rasgo", 326, 82, 16, 30, "chave de corte (loop key)")],
          notas=["As duas são iguais. Não fazer uma espelhada.", "No barco: a esquerda do desenho é a frente e a borda de baixo é o lado de dentro."]),
     peca("P4", "Pele da popa", 2, 116, 146,
@@ -81,7 +81,7 @@ PECAS = [
     peca("P6", "Fundo do alojamento", 2, 173, 70),
     peca("P7", "Parede comprida do alojamento", 4, 173, 62),
     peca("P8", "Parede curta do alojamento", 4, 62, 62, sub=(2, "com abertura", "lisas"),
-         abre=[("rasgo", 31, 38, 36, 22, "cabos da bateria")],
+         abre=[("rasgo", 31, 38, 40, 26, "cabos da bateria")],
          notas=["2 peças com a abertura e 2 lisas."]),
     peca("P9", "Tampa da escotilha", 4, 185, 85,
          notas=["Lisa, sem furos."]),
@@ -95,11 +95,11 @@ PECAS = [
     peca("TR2", "Travessa da frente e de trás, cima / baixo", 8, 334, 29, notas=[COLAR]),
     peca("TR3", "Travessa da frente e de trás, topo", 8, 45, 40, notas=[COLAR]),
     peca("TR4", "Travessa do meio, face", 2, 342, 40, sub=(1, "com abertura", "lisa"),
-         abre=[("rasgo", 171, 20, 60, 24, "cabos para a caixa estanque")],
+         abre=[("rasgo", 171, 20, 90, 24, "cabos para a caixa estanque")],
          notas=["1 peça com a abertura e 1 lisa."]),
     peca("TR5", "Travessa do meio, cima / baixo", 2, 342, 37, sub=(1, "com aberturas", "lisa"),
-         abre=[("rasgo", 86, 18.5, 30, 16, "cabos do casco"),
-               ("rasgo", 256, 18.5, 30, 16, "cabos do casco")],
+         abre=[("rasgo", 86, 18.5, 30, 24, "cabos do casco"),
+               ("rasgo", 256, 18.5, 30, 24, "cabos do casco")],
          notas=["1 peça com as aberturas e 1 lisa."]),
     peca("TR6", "Travessa do meio, topo", 2, 45, 40),
     peca("L1", "Longarina do convés, trás", 4, 170, 28, notas=[COLAR]),
