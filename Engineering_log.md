@@ -3030,6 +3030,9 @@ Sessão de secretária com assistência de IA. Nada foi corrido em hardware.
 - **Falta confirmar a altura.** Se o eixo do jato estiver até 19 mm acima da base da
   entrada de água, fica assim; se estiver mais alto, o furo sobe para essa medida.
   Escreve-se em `JATO`, em `tools/lista_corte_4mm.py`; até lá a lista diz PROVISÓRIA.
+- **Comprimento do conjunto motor + jato: 143 mm** (medido). Com o motor 2440 de 40 mm
+  por dentro e a face da frente encostada ao jato no plano de fora da popa (X=804), o
+  jato sai cerca de 103 mm: o barco passa de 804 para cerca de 907 mm de comprimento.
 - As ripas de retenção da IP66 passam de 10 para 6 mm: as folgas são de 6,5 e 7 mm.
 - O modelo v8 lê as aberturas da mesma tabela. Conferido: medidas e volume das
   peças iguais à lista, e passagens alinhadas entre peças (a proa só foi comparada
