@@ -3097,6 +3097,16 @@ Sessão de secretária com assistência de IA. Nada foi corrido em hardware.
   folga para neopreno. Falta decidir o que prende a caixa para não levantar.
 - 100 peças, todas de 4 mm, nas mesmas duas placas. Conferido no modelo: medidas iguais à
   lista, sem colisões, passagens de cabos e chave livres.
-- Plano de corte novo, `madeira_corte_4mm/05_Plano_de_corte_4mm_R5.pdf`: as 100 peças em
-  cima das duas placas, só com cortes de lado a lado, 4 mm para a lâmina e 5 mm à volta.
-- Lista em vigor: `madeira_corte_4mm/01_Lista_de_corte_4mm_R5.pdf`.
+
+#### Um só documento para o carpinteiro (R6)
+- **A madeira é uma placa de 2500 × 1250 × 4 mm**, e não as duas placas pequenas. As peças
+  são as mesmas da R5.
+- Plano novo: 9 tiras ao comprido da placa, cada uma cortada depois às peças. 4 mm para a
+  lâmina, 5 mm livres nas bordas. Sobra uma faixa de cerca de 2500 × 518 mm.
+- Lista, plano, ordem de corte e desenhos passam a estar no mesmo PDF. Cada furo tem o
+  diâmetro e a posição do centro cotados no próprio desenho.
+- Proa (P12, P13, P14): o PDF dá as medidas de corte, já com 3 mm a mais de cada lado, em
+  vez de pedir ao carpinteiro que os some. O tracejado é a medida final.
+- Conferido: 100 peças, quantidades iguais à lista, nada sobreposto, e o plano faz-se só com
+  cortes de lado a lado.
+- Documento em vigor: `madeira_corte_4mm/01_Corte_para_o_carpinteiro_R6.pdf`.

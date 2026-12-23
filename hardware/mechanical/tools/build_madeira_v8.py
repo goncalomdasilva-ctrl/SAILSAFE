@@ -5,7 +5,7 @@ SAILSAFE - modelo de construção em madeira v8 (contraplacado 4 mm; travessas T
 
 Cada peça da lista de corte é um sólido com nome próprio, dentro de cada
 casco ficam os núcleos de XPS e por cima as escotilhas e as travessas.
-Contornos iguais aos da lista de corte R5 (2026-12-23); as aberturas da P3, P4,
+Contornos iguais aos da lista de corte R6 (2026-12-23); as aberturas da P3, P4,
 P5, P8, TR4, TR5 e J4 são lidas de lista_corte_4mm.py. A espuma é só indicativa:
 corta-se à mão, à medida dos cabos, ESCs, baterias e motores.
 

@@ -35,14 +35,14 @@ P11_01;153;53;4;
 P11_02;153;53;4;
 P11_03;153;53;4;
 P11_04;153;53;4;
-P12_01;202.2;116;4;"Trapézio 116 / 5; cortar +3 mm por aresta"
-P12_02;202.2;116;4;"Trapézio 116 / 5; cortar +3 mm por aresta"
-P13_01;201.2;116;4;"Trapézio 116 / 5; cortar +3 mm por aresta"
-P13_02;201.2;116;4;"Trapézio 116 / 5; cortar +3 mm por aresta"
-P14_01;207.6;146;4;"Trapézio 146 / 94; cortar +3 mm por aresta"
-P14_02;207.6;146;4;"Trapézio 146 / 94; cortar +3 mm por aresta"
-P14_03;207.6;146;4;"Trapézio 146 / 94; cortar +3 mm por aresta"
-P14_04;207.6;146;4;"Trapézio 146 / 94; cortar +3 mm por aresta"
+P12_01;209;124;4;Trapézio 124 / 10, já com 3 mm a mais de cada lado
+P12_02;209;124;4;Trapézio 124 / 10, já com 3 mm a mais de cada lado
+P13_01;208;124;4;Trapézio 124 / 10, já com 3 mm a mais de cada lado
+P13_02;208;124;4;Trapézio 124 / 10, já com 3 mm a mais de cada lado
+P14_01;214;153;4;Trapézio 153 / 100, já com 3 mm a mais de cada lado
+P14_02;214;153;4;Trapézio 153 / 100, já com 3 mm a mais de cada lado
+P14_03;214;153;4;Trapézio 153 / 100, já com 3 mm a mais de cada lado
+P14_04;214;153;4;Trapézio 153 / 100, já com 3 mm a mais de cada lado
 TR1_01;334;40;4;colar 2 a 2 = 8 mm
 TR1_02;334;40;4;colar 2 a 2 = 8 mm
 TR1_03;334;40;4;colar 2 a 2 = 8 mm
