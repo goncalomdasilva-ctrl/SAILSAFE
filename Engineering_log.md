@@ -3050,7 +3050,10 @@ Sessão de secretária com assistência de IA. Nada foi corrido em hardware.
 - **O centro sobe de 19 para 22 mm do fundo.** Quem manda na altura é a camisa: com
   32 mm, passa 2 mm acima da P2. A altura do eixo do jato deixa de ser precisa.
 - Conferido no modelo: motor, camisa e bico entram sem tocar na madeira, com camisas até
-  34 mm. A camisa (32) e o bico (7) foram medidos na fotografia, à escala do motor.
+  34 mm. Os 32 mm da camisa e os 5 mm livres do motor estão medidos; o bico (7) foi
+  tirado da fotografia, à escala do motor.
+- Montagem: tirar os parafusos, enfiar o motor por dentro, vedar e aparafusar o jato por
+  fora antes de o vedante secar.
 - A base do jato fica cerca de 5 mm acima do fundo do casco, 20 a 29 mm debaixo de água
   com o barco parado (linha de água calculada). **A ver no primeiro ensaio:** se aspira
   ar em andamento.

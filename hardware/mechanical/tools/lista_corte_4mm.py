@@ -31,8 +31,8 @@ REVISAO = "R3"
 
 ESP_FUNDO = 4.0            # contraplacado do fundo
 MOTOR = 24.0               # diâmetro da ponta do motor, que tem 5 mm livres
-CAMISA = 32.0              # diâmetro da camisa de água (medido numa foto, cerca de)
-BICO = 7.0                 # quanto o bico da frente sai da camisa (idem)
+CAMISA = 32.0              # diâmetro da camisa de água (medido)
+BICO = 7.0                 # quanto o bico da frente sai da camisa (tirado de uma foto, cerca de)
 
 FURO_MOTOR = MOTOR + 1                     # P4: folga para o verniz
 EIXO = ESP_FUNDO + CAMISA / 2 + 2          # altura do veio: a camisa passa 2 mm acima do fundo
