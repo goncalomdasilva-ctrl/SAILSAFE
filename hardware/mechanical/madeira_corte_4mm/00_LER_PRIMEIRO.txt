@@ -2,8 +2,9 @@ SAILSAFE  /  MADEIRA  /  CONTRAPLACADO 4 mm  /  R4  /  23.12.2026
 
 Esta pasta substitui a madeira_corte_R1 (que era para 3 mm, 6 mm e 9 mm).
 Decisão de 11.12.2026: todo o contraplacado é okoumé marítimo de 4 mm (Leroy Merlin).
-As peças de 8 mm (P5, TR1, TR2, TR3) fazem-se colando duas peças de 4 mm,
-por isso vêm em dobro na lista.
+O carpinteiro só corta e fura: entrega tudo solto e não cola nada.
+As peças de 8 mm (P5, TR1, TR2, TR3) colamo-las nós, duas a duas, na montagem. Por isso
+vêm em dobro na lista.
 
 01_Lista_de_corte_4mm_R4.pdf Lista para a oficina: tabela do contraplacado, tabela das ripas
                              e um desenho por peça. Cotas em mm. É a referência.

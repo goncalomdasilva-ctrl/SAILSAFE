@@ -62,7 +62,7 @@ def tubos(w, y0):
 
 
 MARGEM = "Cortar com +3 mm em cada lado."
-COLAR = "Colar duas a duas para fazer 8 mm."
+COLAR = "Peças soltas de 4 mm: cortar todas, sem colar."      # nós é que as colamos 2 a 2
 
 PECAS = [
     peca("P1", "Pele lateral", 4, 600, 146),
@@ -72,20 +72,21 @@ PECAS = [
                ("vao", 492.5, 54, 155, 55, "escotilha do motor"),
                ("rasgo", 285, 22, 16, 30, "cabos para a caixa"),
                ("rasgo", 326, 82, 16, 30, "chave de corte (loop key)")],
-         notas=["As duas são iguais. Na montagem, uma delas vira-se ao contrário."]),
+         notas=["As duas são iguais. Não fazer uma espelhada."]),
     peca("P4", "Pele da popa", 2, 116, 146,
          abre=[("furo", 58, EIXO, FURO_MOTOR, "ponta do motor")] + tubos(116, 0)),
     peca("P5", "Reforço da popa", 4, 108, 138,
          abre=[("arco", 54, ARCO[1] / 2, *ARCO, "camisa de água do motor")] + tubos(108, ESP_FUNDO),
          notas=[COLAR, "A abertura A é aberta em baixo e tem o topo redondo (meia volta com raio %g)." % (ARCO[0] / 2),
-                "Os furos B e C têm de coincidir com os da P4."]),
+                "Os furos B e C têm de coincidir com os da P4.",
+                "Se der, cortar as 4 empilhadas, para ficarem iguais."]),
     peca("P6", "Fundo do alojamento", 2, 173, 70),
     peca("P7", "Parede comprida do alojamento", 4, 173, 62),
     peca("P8", "Parede curta do alojamento", 4, 62, 62, sub=(2, "com abertura", "lisas"),
          abre=[("rasgo", 31, 38, 36, 22, "cabos da bateria")],
          notas=["2 peças com a abertura e 2 lisas."]),
     peca("P9", "Tampa da escotilha", 4, 185, 85,
-         notas=["Lisa. Os furos dos parafusos fazem-se na montagem."]),
+         notas=["Lisa, sem furos."]),
     peca("P10", "Aro da escotilha", 4, 185, 85, abre=[("vao", 92.5, 42.5, 155, 55, "vazado ao centro")]),
     peca("P12", "Proa, face de cima", 2, 202.2, 116, forma=(55.5, 60.5), notas=[MARGEM],
          esq="ponta estreita (5 mm, ao centro)"),
@@ -98,16 +99,16 @@ PECAS = [
     peca("TR3", "Travessa da frente e de trás, topo", 8, 45, 40, notas=[COLAR]),
     peca("TR4", "Travessa do meio, face", 2, 342, 40, sub=(1, "com abertura", "lisa"),
          abre=[("rasgo", 171, 20, 60, 24, "cabos para a caixa estanque")],
-         notas=["1 peça com a abertura (a virada para a caixa) e 1 lisa."]),
+         notas=["1 peça com a abertura e 1 lisa."]),
     peca("TR5", "Travessa do meio, cima / baixo", 2, 342, 37, sub=(1, "com aberturas", "lisa"),
          abre=[("rasgo", 86, 18.5, 30, 16, "cabos do casco"),
                ("rasgo", 256, 18.5, 30, 16, "cabos do casco")],
-         notas=["1 peça com as aberturas (a de baixo) e 1 lisa."]),
+         notas=["1 peça com as aberturas e 1 lisa."]),
     peca("TR6", "Travessa do meio, topo", 2, 45, 40),
     peca("J1", "Tampa do jato, lado", 4, T_COMP, T_ALT),
     peca("J2", "Tampa do jato, cima", 2, T_COMP, T_LARG + 8),
     peca("J3", "Tampa do jato, trás", 2, T_LARG, T_ALT,
-         notas=["Lisa. O recorte para o corpo do jato faz-se na montagem, à medida."]),
+         notas=["Lisa, sem recortes."]),
     peca("J4", "Tampa do jato, aro", 2, T_LARG + 32, T_ALT + 16,
          abre=[("entalhe", T_LARG / 2 + 16, T_ALT / 2 + 2, T_LARG + 8, T_ALT + 4, "encaixe da tampa")]
          + [("furo", x, y, 3, "parafuso") for x in (6, T_LARG + 26) for y in (12, 36)],
@@ -118,7 +119,7 @@ RIPAS = [
     ("Longarina de ré", "Longarina_re", 2, "170 × 20 × 10", (170, 20, 10), ""),
     ("Longarina de proa", "Longarina_proa", 2, "45 × 20 × 10", (45, 20, 10), ""),
     ("Calço", "Calco", 4, "24 × 20 × 6", (24, 20, 6), ""),
-    ("Ripa de retenção", "Retencao", 2, "160 × 20 × 6", (160, 20, 6), "era 10; com 10 não cabia"),
+    ("Ripa de retenção", "Retencao", 2, "160 × 20 × 6", (160, 20, 6), ""),
     ("Moldura das tampas, comprida", "Moldura_longa", 8, "153 × 8 × 8", (153, 8, 8), ""),
     ("Moldura das tampas, curta", "Moldura_curta", 8, "37 × 8 × 8", (37, 8, 8), ""),
 ]
@@ -322,7 +323,10 @@ def pdf(destino):
     c.setFont("Helvetica", 10)
     c.setFillColor(CINZA)
     c.drawString(50, H - 78, "Revisão %s, %s. Substitui a de 11.12.2026. Medidas em mm." % (REVISAO, DATA))
-    y = H - 100
+    c.setFillColor(HexColor("#111111"))
+    c.setFont("Helvetica-Bold", 10)
+    c.drawString(50, H - 98, "Só cortar e furar. As peças são entregues soltas: não colar nem montar.")
+    y = H - 124
     c.setFillColor(HexColor("#111111"))
     c.setFont("Helvetica-Bold", 13)
     c.drawString(50, y, "Contraplacado marítimo de okoumé, 4 mm")
@@ -339,7 +343,7 @@ def pdf(destino):
     c.setFont("Helvetica", 9)
     c.drawString(50, y, "%d peças, cerca de %s m². Placas: 1 de 100 × 100 cm e 1 de 100 × 75 cm."
                  % (sum(p["qtd"] for p in PECAS), ("%.2f" % total).replace(".", ",")))
-    c.drawString(50, y - 13, "P5, TR1, TR2 e TR3 já estão contadas em dobro, para colar duas a duas.")
+    c.drawString(50, y - 13, "As quantidades são o total a cortar.")
     y -= 42
     c.setFont("Helvetica-Bold", 13)
     c.drawString(50, y, "Ripas de madeira maciça")

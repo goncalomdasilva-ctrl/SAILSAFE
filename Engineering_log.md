@@ -3078,4 +3078,8 @@ Sessão de secretária com assistência de IA. Nada foi corrido em hardware.
 - Conferido no modelo: a tampa não toca no jato simplificado nem na popa, os parafusos
   apanham os 12 mm de madeira e as 80 peças cabem nas mesmas duas placas.
 - Parafusos do aro com 12 mm no máximo, para não furarem a popa de lado a lado.
+- **O carpinteiro só corta e fura, não cola.** A folha dele deixou de ter instruções de
+  colagem; P5, TR1, TR2 e TR3 vão em peças soltas de 4 mm e colam-se 2 a 2 na montagem.
+- Por decidir: a lista ainda pede 26 peças de ripa maciça. Feitas em camadas de 4 mm dão 50
+  peças a mais, que também cabem nas mesmas duas placas.
 - Lista em vigor: `madeira_corte_4mm/01_Lista_de_corte_4mm_R4.pdf`.
