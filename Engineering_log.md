@@ -3011,7 +3011,7 @@ Sessão de secretária com assistência de IA. Nada foi corrido em hardware.
 
 - **A madeira é cortada por um carpinteiro**, por isso todas as aberturas passam a
   estar na lista. A espuma corta-se à mão, à medida, e deixa de contar para isto.
-- Nova lista `madeira_corte_4mm/01_Lista_de_corte_4mm_R2.pdf`; a anterior foi para
+- Nova lista R2 em `madeira_corte_4mm/` (substituída pela R3 da sessão 4); a anterior foi para
   `archive/madeira_4mm_R1/`. Os contornos do contraplacado não mudaram.
 - Aberturas novas ou alteradas, que substituem a proposta da sessão 2:
 
@@ -3037,3 +3037,24 @@ Sessão de secretária com assistência de IA. Nada foi corrido em hardware.
 - O modelo v8 lê as aberturas da mesma tabela. Conferido: medidas e volume das
   peças iguais à lista, e passagens alinhadas entre peças (a proa só foi comparada
   com a lista anterior).
+
+### 2026-12-23 (sessão 4 — popa redesenhada para o motor real, lista R3)
+
+- Uma fotografia do conjunto mostrou que a R2 **não servia**. Só há 5 mm de motor com
+  24 mm de diâmetro à frente; a seguir vem a camisa de água, com cerca de 32 mm. Num furo
+  de 24 mm através dos 12 mm da popa, a camisa batia por dentro e o motor ficava a 7 mm
+  do jato.
+- **P4 (4 mm):** Ø25, só para a ponta do motor, que fica 1 mm para lá da face de fora.
+- **P5 (8 mm):** recorte de 36 × 46 aberto em baixo e redondo em cima, onde entram a
+  camisa e o bico da frente (virado para cima).
+- **O centro sobe de 19 para 22 mm do fundo.** Quem manda na altura é a camisa: com
+  32 mm, passa 2 mm acima da P2. A altura do eixo do jato deixa de ser precisa.
+- Conferido no modelo: motor, camisa e bico entram sem tocar na madeira, com camisas até
+  34 mm. A camisa (32) e o bico (7) foram medidos na fotografia, à escala do motor.
+- A base do jato fica cerca de 5 mm acima do fundo do casco, 20 a 29 mm debaixo de água
+  com o barco parado (linha de água calculada). **A ver no primeiro ensaio:** se aspira
+  ar em andamento.
+- O jato não pode ficar preso só pelos parafusos do motor: falta decidir a fixação à
+  popa e a vedação do furo.
+- Lista em vigor: `madeira_corte_4mm/01_Lista_de_corte_4mm_R3.pdf`. A R2 não chegou à
+  oficina e fica só no histórico do Git.

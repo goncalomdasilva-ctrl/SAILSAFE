@@ -8,8 +8,8 @@ As duas saídas vêm da mesma tabela, para não poderem discordar. O modelo 3D
 Uso:  python3 tools/lista_corte_4mm.py [pasta]     (por omissão madeira_corte_4mm)
 Requer: reportlab
 
-JATO: enquanto a altura do eixo for None, o furo do motor sai à altura mínima, a
-P4 e a P5 saem marcadas e a primeira página avisa que a lista não vai para a oficina.
+POPA: o motor entra por dentro e o jato fica por fora. Só a ponta do motor (5 mm)
+atravessa a P4; a camisa de água, mais larga, fica no recorte da P5.
 """
 import csv
 import math
@@ -26,46 +26,35 @@ except ImportError:            # o modelo 3D só precisa da tabela, não do PDF
     def HexColor(_):
         return None
 
-DATA = "22.12.2026"
-REVISAO = "R2"
+DATA = "23.12.2026"
+REVISAO = "R3"
 
-JATO = {
-    "eixo_a_base": None,   # mm, da base da entrada de água ao centro do veio
-    "furo": 24.0,          # mm, medida de 22.12.2026
-}
 ESP_FUNDO = 4.0            # contraplacado do fundo
-MARGEM_FURO = 3.0          # madeira que sobra na P5 por baixo do furo
+MOTOR = 24.0               # diâmetro da ponta do motor, que tem 5 mm livres
+CAMISA = 32.0              # diâmetro da camisa de água (medido numa foto, cerca de)
+BICO = 7.0                 # quanto o bico da frente sai da camisa (idem)
 
-
-def altura_eixo():
-    """Altura do centro do furo acima do fundo do casco.
-
-    A entrada de água fica ao nível do fundo, a não ser que o furo não caiba
-    por cima do contraplacado do fundo; nesse caso sobe o mínimo.
-    """
-    return max(JATO["eixo_a_base"] or 0, ESP_FUNDO + JATO["furo"] / 2 + MARGEM_FURO)
+FURO_MOTOR = MOTOR + 1                     # P4: folga para o verniz
+EIXO = ESP_FUNDO + CAMISA / 2 + 2          # altura do veio: a camisa passa 2 mm acima do fundo
+ARCO = (CAMISA + 4, EIXO + CAMISA / 2 + BICO + 5 - ESP_FUNDO)     # P5: largura, altura
 
 
 # Aberturas, medidas do canto inferior esquerdo da peça até ao CENTRO:
 #   ("furo", x, y, diâmetro) | ("rasgo", x, y, larg, alt) | ("vao", x, y, larg, alt)
-# rasgo = pontas redondas; vão = cantos retos.
-def furo_motor(w, y0):
-    return [("furo", w / 2, altura_eixo() - y0, JATO["furo"], "passagem do motor")]
-
-
+# | ("arco", x, y, larg, alt)
+# rasgo = pontas redondas; vão = cantos retos; arco = aberto na borda de baixo, topo redondo.
 def peca(ref, nome, qtd, w, h, *, abre=(), forma=None, area=None, notas=(),
-         detalhe="", esq=None, baixo=None, falta=None, sub=None):
+         detalhe="", esq=None, baixo=None, sub=None):
     return dict(ref=ref, nome=nome, qtd=qtd, w=w, h=h, abre=list(abre), forma=forma,
                 area=area, notas=list(notas), detalhe=detalhe, esq=esq, baixo=baixo,
-                falta=falta, sub=sub)
+                sub=sub)
 
 
-def popa(w, y0):
-    return furo_motor(w, y0) + [("furo", w / 2 - 20, 70 - y0, 8, "tubo de refrigeração"),
-                               ("furo", w / 2 + 20, 70 - y0, 8, "tubo de refrigeração")]
+def tubos(w, y0):
+    return [("furo", w / 2 - 20, 70 - y0, 8, "tubo de refrigeração"),
+            ("furo", w / 2 + 20, 70 - y0, 8, "tubo de refrigeração")]
 
 
-FALTA = None if JATO["eixo_a_base"] else "Altura do furo A por confirmar. Não cortar ainda."
 MARGEM = "Cortar com +3 mm em cada lado."
 COLAR = "Colar duas a duas para fazer 8 mm."
 
@@ -78,9 +67,12 @@ PECAS = [
                ("rasgo", 285, 22, 16, 30, "cabos para a caixa"),
                ("rasgo", 326, 82, 16, 30, "chave de corte (loop key)")],
          notas=["As duas são iguais. Na montagem, uma delas vira-se ao contrário."]),
-    peca("P4", "Pele da popa", 2, 116, 146, abre=popa(116, 0), falta=FALTA),
-    peca("P5", "Reforço da popa", 4, 108, 138, abre=popa(108, 4), falta=FALTA,
-         notas=[COLAR, "Os furos têm de coincidir com os da P4."]),
+    peca("P4", "Pele da popa", 2, 116, 146,
+         abre=[("furo", 58, EIXO, FURO_MOTOR, "ponta do motor")] + tubos(116, 0)),
+    peca("P5", "Reforço da popa", 4, 108, 138,
+         abre=[("arco", 54, ARCO[1] / 2, *ARCO, "camisa de água do motor")] + tubos(108, ESP_FUNDO),
+         notas=[COLAR, "A abertura A é aberta em baixo e tem o topo redondo (meia volta com raio %g)." % (ARCO[0] / 2),
+                "Os furos B e C têm de coincidir com os da P4."]),
     peca("P6", "Fundo do alojamento", 2, 173, 70),
     peca("P7", "Parede comprida do alojamento", 4, 173, 62),
     peca("P8", "Parede curta do alojamento", 4, 62, 62, sub=(2, "com abertura", "lisas"),
@@ -137,7 +129,7 @@ def area_abertura(a):
     if a[0] == "vao":
         return w * h
     r = min(w, h) / 2
-    return w * h - (4 - math.pi) * r * r
+    return w * h - (4 - math.pi) * r * r * (0.5 if a[0] == "arco" else 1)
 
 
 def area(p, abertas=True):
@@ -149,7 +141,7 @@ def area(p, abertas=True):
 def texto_abertura(a):
     if a[0] == "furo":
         return "Ø%s" % n(a[3])
-    return "%s × %s%s" % (n(a[3]), n(a[4]), ", pontas redondas" if a[0] == "rasgo" else "")
+    return "%s × %s%s" % (n(a[3]), n(a[4]), {"rasgo": ", pontas redondas", "arco": ", topo redondo"}.get(a[0], ""))
 
 
 def medidas(p):
@@ -180,11 +172,6 @@ def desenho(c, p, topo):
     c.drawString(50, topo - 30, "%s — %s" % (p["ref"], p["nome"]))
     c.setFont("Helvetica-Bold", 10)
     c.drawString(50, topo - 47, "Quantidade: %d      Espessura: 4 mm      Medidas em mm" % p["qtd"])
-    y_txt = topo - 47
-    if p["falta"]:
-        y_txt -= 16
-        c.setFillColor(VERM)
-        c.drawString(50, y_txt, p["falta"])
     abre = p["abre"]
     alt = 175 if len(abre) > 2 else 190
     esc = min(400.0 / p["w"], alt / p["h"], 2.2)
@@ -205,6 +192,14 @@ def desenho(c, p, topo):
     for i, a in enumerate(abre):
         if a[0] == "furo":
             c.circle(X(a[1]), Y(a[2]), a[3] / 2 * esc, fill=1, stroke=1)
+        elif a[0] == "arco":
+            r, topo_y = a[3] / 2 * esc, Y(a[4])
+            arco = c.beginPath()
+            arco.moveTo(X(a[1]) - r, Y(0) - 1)
+            arco.lineTo(X(a[1]) - r, topo_y - r)
+            arco.arcTo(X(a[1]) - r, topo_y - 2 * r, X(a[1]) + r, topo_y, 180, -180)
+            arco.lineTo(X(a[1]) + r, Y(0) - 1)
+            c.drawPath(arco, fill=1, stroke=1)
         else:
             w, h = a[3] * esc, a[4] * esc
             r = min(w, h) / 2 if a[0] == "rasgo" else 0
@@ -256,7 +251,7 @@ def desenho(c, p, topo):
             c.drawString(col[0], y, "ABCDEFGH"[i])
             c.setFillColor(HexColor("#111111"))
             c.drawString(col[1], y, a[-1])
-            med = texto_abertura(a).replace(", pontas redondas", " (redondo)")
+            med = texto_abertura(a).replace(", pontas redondas", " (redondo)").replace(", topo redondo", " (arco)")
             for x, t in zip(col[2:], (med, n(a[1]), n(a[2]))):
                 c.drawString(x, y, t)
         y -= 16
@@ -305,11 +300,6 @@ def pdf(destino):
     c.setFillColor(CINZA)
     c.drawString(50, H - 78, "Revisão %s, %s. Substitui a de 11.12.2026. Medidas em mm." % (REVISAO, DATA))
     y = H - 100
-    if any(p["falta"] for p in PECAS):
-        c.setFillColor(VERM)
-        c.setFont("Helvetica-Bold", 11)
-        c.drawString(50, y, "PROVISÓRIA: falta confirmar a altura do furo do motor em P4 e P5. Não entregar ainda à oficina.")
-        y -= 22
     c.setFillColor(HexColor("#111111"))
     c.setFont("Helvetica-Bold", 13)
     c.drawString(50, y, "Contraplacado marítimo de okoumé, 4 mm")
@@ -357,8 +347,6 @@ def tabela_csv(destino):
                     d.append("%s; cortar +3 mm por aresta" % medidas(p).split(",")[0])
                 if COLAR in p["notas"]:
                     d.append("colar 2 a 2 = 8 mm")
-                if p["falta"]:
-                    d.append("ALTURA DO FURO DO MOTOR POR CONFIRMAR")
                 w.writerow(["%s_%02d" % (p["ref"], i), "%g" % p["w"], "%g" % p["h"], 4, "; ".join(d)])
         for r in RIPAS:
             for i in range(1, r[2] + 1):
@@ -370,4 +358,4 @@ if __name__ == "__main__":
     pasta = sys.argv[1] if len(sys.argv) > 1 else os.path.join(aqui, "madeira_corte_4mm")
     pdf(os.path.join(pasta, "01_Lista_de_corte_4mm_%s.pdf" % REVISAO))
     tabela_csv(os.path.join(pasta, "03_Conferencia_4mm.csv"))
-    print("escrito em", pasta, "| P4/P5:", "altura do furo por confirmar" if FALTA else "completas")
+    print("escrito em", pasta)

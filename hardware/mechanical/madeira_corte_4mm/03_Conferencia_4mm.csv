@@ -7,12 +7,12 @@ P2_01;600;108;4;
 P2_02;600;108;4;
 P3_01;600;108;4;"escotilha da bateria, 155 × 55, centro (141 | 60); escotilha do motor, 155 × 55, centro (492,5 | 54); cabos para a caixa, 16 × 30, pontas redondas, centro (285 | 22); chave de corte (loop key), 16 × 30, pontas redondas, centro (326 | 82)"
 P3_02;600;108;4;"escotilha da bateria, 155 × 55, centro (141 | 60); escotilha do motor, 155 × 55, centro (492,5 | 54); cabos para a caixa, 16 × 30, pontas redondas, centro (285 | 22); chave de corte (loop key), 16 × 30, pontas redondas, centro (326 | 82)"
-P4_01;116;146;4;"passagem do motor, Ø24, centro (58 | 19); tubo de refrigeração, Ø8, centro (38 | 70); tubo de refrigeração, Ø8, centro (78 | 70); ALTURA DO FURO DO MOTOR POR CONFIRMAR"
-P4_02;116;146;4;"passagem do motor, Ø24, centro (58 | 19); tubo de refrigeração, Ø8, centro (38 | 70); tubo de refrigeração, Ø8, centro (78 | 70); ALTURA DO FURO DO MOTOR POR CONFIRMAR"
-P5_01;108;138;4;"passagem do motor, Ø24, centro (54 | 15); tubo de refrigeração, Ø8, centro (34 | 66); tubo de refrigeração, Ø8, centro (74 | 66); colar 2 a 2 = 8 mm; ALTURA DO FURO DO MOTOR POR CONFIRMAR"
-P5_02;108;138;4;"passagem do motor, Ø24, centro (54 | 15); tubo de refrigeração, Ø8, centro (34 | 66); tubo de refrigeração, Ø8, centro (74 | 66); colar 2 a 2 = 8 mm; ALTURA DO FURO DO MOTOR POR CONFIRMAR"
-P5_03;108;138;4;"passagem do motor, Ø24, centro (54 | 15); tubo de refrigeração, Ø8, centro (34 | 66); tubo de refrigeração, Ø8, centro (74 | 66); colar 2 a 2 = 8 mm; ALTURA DO FURO DO MOTOR POR CONFIRMAR"
-P5_04;108;138;4;"passagem do motor, Ø24, centro (54 | 15); tubo de refrigeração, Ø8, centro (34 | 66); tubo de refrigeração, Ø8, centro (74 | 66); colar 2 a 2 = 8 mm; ALTURA DO FURO DO MOTOR POR CONFIRMAR"
+P4_01;116;146;4;"ponta do motor, Ø25, centro (58 | 22); tubo de refrigeração, Ø8, centro (38 | 70); tubo de refrigeração, Ø8, centro (78 | 70)"
+P4_02;116;146;4;"ponta do motor, Ø25, centro (58 | 22); tubo de refrigeração, Ø8, centro (38 | 70); tubo de refrigeração, Ø8, centro (78 | 70)"
+P5_01;108;138;4;"camisa de água do motor, 36 × 46, topo redondo, centro (54 | 23); tubo de refrigeração, Ø8, centro (34 | 66); tubo de refrigeração, Ø8, centro (74 | 66); colar 2 a 2 = 8 mm"
+P5_02;108;138;4;"camisa de água do motor, 36 × 46, topo redondo, centro (54 | 23); tubo de refrigeração, Ø8, centro (34 | 66); tubo de refrigeração, Ø8, centro (74 | 66); colar 2 a 2 = 8 mm"
+P5_03;108;138;4;"camisa de água do motor, 36 × 46, topo redondo, centro (54 | 23); tubo de refrigeração, Ø8, centro (34 | 66); tubo de refrigeração, Ø8, centro (74 | 66); colar 2 a 2 = 8 mm"
+P5_04;108;138;4;"camisa de água do motor, 36 × 46, topo redondo, centro (54 | 23); tubo de refrigeração, Ø8, centro (34 | 66); tubo de refrigeração, Ø8, centro (74 | 66); colar 2 a 2 = 8 mm"
 P6_01;173;70;4;
 P6_02;173;70;4;
 P7_01;173;62;4;

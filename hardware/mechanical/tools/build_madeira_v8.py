@@ -5,7 +5,7 @@ SAILSAFE - modelo de construção em madeira v8 (contraplacado 4 mm; travessas T
 
 Cada peça da lista de corte é um sólido com nome próprio, dentro de cada
 casco ficam os núcleos de XPS e por cima as escotilhas e as travessas.
-Contornos iguais aos da lista de corte R2 (2026-12-22); as aberturas da P3, P4,
+Contornos iguais aos da lista de corte R3 (2026-12-23); as aberturas da P3, P4,
 P5, P8, TR4 e TR5 são lidas de lista_corte_4mm.py. A espuma é só indicativa:
 corta-se à mão, à medida dos cabos, ESCs, baterias e motores.
 
@@ -63,6 +63,10 @@ def abrir(solid, ref, plano, ox, oy, trocar=False):
             f = f.circle(w / 2)
         elif a[0] == "vao":
             f = f.rect(w, h)
+        elif a[0] == "arco":
+            topo = cq.Workplane(plano).center(ox + x, oy + h - w / 2).circle(w / 2)
+            solid = solid.cut(topo.extrude(1000, both=True))
+            f = cq.Workplane(plano).center(ox + x, oy + (h - w / 2) / 2).rect(w, h - w / 2)
         else:
             f = f.slot2D(max(w, h), min(w, h), 0 if w > h else 90)
         solid = solid.cut(f.extrude(1000, both=True))
