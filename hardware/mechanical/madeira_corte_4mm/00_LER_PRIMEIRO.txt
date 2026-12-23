@@ -13,6 +13,8 @@ vêm em dobro na lista.
                              ver como encaixa; não é plano de corte nem programa CNC.
 03_Conferencia_4mm.csv       Uma linha por peça, para conferir ao receber.
 04_Tampa_do_jato.png         Como se montam as peças J1 a J4 (não é preciso para cortar).
+05_Barco_em_3D.html          O barco para rodar no telemóvel ou no browser, sem internet: por
+                             dentro, peças separadas e caminho dos cabos.
 
 O que mudou da lista de 11.12 para a R7 (os contornos das peças antigas são os mesmos):
 - P3 (convés): as duas aberturas das escotilhas, 155 x 55, que faltavam na lista antiga;
@@ -39,4 +41,4 @@ Notas:
 - P11: cola-se ao centro da P9, a 16 mm dos bordos.
 - A espuma (XPS) não faz parte desta lista: corta-se à mão, à medida dos componentes.
 - O PDF e o CSV saem de tools/lista_corte_4mm.py; o modelo 3D, de tools/build_madeira_v8.py,
-  que lê as aberturas da mesma tabela.
+  que lê as aberturas da mesma tabela; a página 3D, de tools/ver_3d.py, que lê esse modelo.

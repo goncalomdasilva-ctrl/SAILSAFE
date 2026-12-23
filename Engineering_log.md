@@ -3132,3 +3132,67 @@ Sessão de secretária com assistência de IA. Nada foi corrido em hardware.
   - Deixar um fio-guia dentro da travessa antes de colar a tampa.
 - Conferido no modelo: passagens livres, sem colisões, medidas iguais à lista.
 - Documento em vigor: `madeira_corte_4mm/01_Corte_para_o_carpinteiro_R7.pdf`.
+
+#### Decisões de engenharia desta fase, e porquê
+
+**1. Propulsão por fora, motor por dentro.** O problema era meter um conjunto feito para
+ficar todo dentro do casco num casco que já existia no papel.
+- Alternativa posta de lado: abrir o fundo para a entrada de água do jato.
+- Escolha: separar motor e jato na flange e voltar a uni-los através da popa. O fundo fica
+  inteiro e o jato troca-se por fora.
+- Preço: o acoplador passa a trabalhar dentro de água, com o veio 3 a 12 mm abaixo da linha
+  de água calculada. Resolve-se com uma tampa desmontável, e não confiando no rolamento do
+  motor como vedante.
+
+**2. A peça real manda no desenho.** O furo de 24 mm estava certo para o motor e errado para
+a montagem: atrás dos 5 mm livres há uma camisa de 32 mm. Uma fotografia e uma régua
+corrigiram o que o modelo não mostrava, antes de haver madeira cortada. A altura do veio
+deixou de vir de uma suposição e passou a vir da camisa: 4 (fundo) + 16 (raio) + 2 (folga)
+= 22 mm.
+
+**3. Uma só espessura de material.** Com apenas 4 mm disponíveis, as espessuras de 8 fazem-se
+com duas camadas, e só onde é preciso rigidez. As ripas de 8 × 8 deram lugar a chapas: menos
+peças, mais fáceis de cortar, e nenhuma com menos de 20 mm.
+
+**4. Plano de corte pensado para a máquina, não para o menor desperdício.** O arranjo mais
+apertado que se encontrou gasta 1,75 m² e obriga a muitos cortes diferentes. O escolhido
+gasta 1,83 m² (mais 5 %), mas são 9 tiras ao comprido e depois cortes repetidos com o mesmo
+batente. Como a placa sobra, vale mais errar menos do que poupar 0,08 m².
+
+**5. Folga onde os erros se somam.** Só a proa leva 3 mm a mais, porque é onde várias faces
+inclinadas se encontram e o erro de cada uma se acumula. O resto corta-se à medida final.
+
+**6. Só sinal atravessa a ponte** (arquitetura de 19-07, mantida). Cada casco tem a sua bateria, fusível, chave de corte, ESC
+e motor. Entre cascos e caixa passam apenas fios finos, dentro da travessa do meio, que é
+oca. Menos cabos à vista, e uma avaria de potência num casco não passa para o outro.
+
+**7. Abertura de 90 × 24 na travessa: conta antes de cortar.** Estimativa pelo lado mau: um
+casco inteiro suspenso (metade de 6,3 kg), com 3 g, e a travessa do meio a aguentar tudo
+sozinha.
+
+| Grandeza | Valor |
+|---|---|
+| Força / momento a meio do vão | 93 N / 10,8 N·m |
+| Inércia da secção (45 × 40, paredes de 4) | 139 000 mm⁴ sem abertura, 134 400 com (−3,3 %) |
+| Tensão de flexão junto à abertura | 1,6 MPa |
+
+  O okoumé aguenta tipicamente mais de 30 MPa em flexão (valor de tabela, não ensaiado). A
+  abertura tira pouco porque fica a meio da altura, onde a secção menos trabalha. Não inclui
+  as colagens nem o efeito local nos cantos, que por isso são redondos.
+
+**8. Reserva para o futuro.** Alargar uma passagem antes do corte não custa nada, e depois é
+refazer a peça. As três passagens de cabos cresceram entre 30 e 55 % em área.
+
+**9. Página 3D: medir antes de mexer.** A primeira versão tinha 3,6 MB e quase não abria. A
+medição mostrou 1800 pedaços desenhados sem parar e 60 000 triângulos, a maior parte em
+furos de parafuso. A nova junta a malha, simplifica os furos e só desenha quando há
+movimento.
+
+| Num processador 4× mais lento | Antes | Depois |
+|---|---|---|
+| Tamanho | 3,6 MB | 0,26 MB |
+| Tempo a abrir | 3,8 s | 0,8 s |
+| Imagens por segundo | 7 | 60 |
+
+**Por provar em água ou em bancada:** vedação da tampa do jato e da abertura da travessa,
+aspiração de ar pelo jato, fixação do jato à popa e massa real da estrutura.

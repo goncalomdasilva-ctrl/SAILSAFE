@@ -34,6 +34,14 @@ antigos (v6_2, v6_3) dá ausentes e órfãos em vez de rebentar.
 | `validate_occ.py` | valida cada sólido com `BRepCheck_Analyzer` e dá volumes | `cadquery-ocp` |
 | `make_layout_svg.py` | desenho de implantação (vista de cima + lateral) em SVG | `cadquery-ocp` |
 
+Madeira de 4 mm (a geometria que está a ser construída):
+
+| ficheiro | o que faz | dependências |
+|---|---|---|
+| `lista_corte_4mm.py` | tabela única das peças; escreve o PDF do carpinteiro e o CSV | `reportlab` |
+| `build_madeira_v8.py` | modelo montado (STEP e GLB); lê as aberturas dessa tabela | `cadquery` |
+| `ver_3d.py` + `ver_3d.html` | página 3D leve, num só ficheiro, a partir do modelo | `cadquery` |
+
 ```bash
 cd hardware/mechanical
 python3 tools/build_concept_v6_4.py SAILSAFE_concept_v6_2.step SAILSAFE_concept_v6_4.step
