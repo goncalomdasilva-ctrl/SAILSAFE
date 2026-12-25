@@ -3196,3 +3196,47 @@ movimento.
 
 **Por provar em água ou em bancada:** vedação da tampa do jato e da abertura da travessa,
 aspiração de ar pelo jato, fixação do jato à popa e massa real da estrutura.
+
+### 2026-12-25 (câmara, rádio LoRa e corte à distância: desenho e lista de compras)
+
+Sessão de secretária, com assistência de IA. **Nada foi comprado, impresso,
+furado ou ligado.**
+
+#### Trabalho realizado
+- Desenhada a janela da câmara para a caixa IP66, a antena LoRa e o lugar de um
+  relé por casco, nas coordenadas do `SAILSAFE_madeira_v8`:
+  `hardware/mechanical/eletronica_v1/`, com gerador em
+  `tools/build_eletronica_v1.py`, peças a imprimir e gabarito de furação.
+- Escrito `docs/Camara_radio_corte_v1.md` (ligações, regras, ensaios TEST-012 a
+  TEST-017) e `docs/Lista_compras_2026-12-25.md` (preços vistos hoje).
+- Verificado no modelo: nenhuma peça nova choca com o barco nem com a eletrónica
+  nas posições do v6.4; o aro não entra na imagem; o barco tapa cerca de 18 % da
+  imagem da câmara Wide, só em baixo, e nada acima do horizonte.
+
+#### Decisões técnicas
+- **Sem comando RC.** O barco recebe coordenadas ou direções de uma página no
+  telemóvel, por LoRa de 868 MHz. Fecha OPEN-011.
+- **Relés dos motores: mínimo 40 A, escolhido um de 80 A.** Os ESCs são de 40 A e
+  a hierarquia da v1.12 pede fusível < relé < cabo, com relé de 60–70 A.
+- **A rádio fica numa placa própria**, separada do Pi e do ESP32 dos motores.
+- **Câmara dentro da caixa**, atrás de uma janela de acrílico, a gravar a bordo.
+  Mantém-se a decisão de julho de não a usar no controlo.
+
+#### Problemas / limitações
+- **OPEN-020 (nova): o corte à distância passa a depender de firmware do
+  projeto.** A v1.12 exigia o contrário. Compensações propostas: placa dedicada,
+  watchdog de hardware, relés normalmente abertos, interruptor físico em terra e
+  rearme só por ordem explícita. **Falta o Gonçalo confirmar que aceita.**
+- **OPEN-021 (nova): altura da junta da tampa da caixa IP66.** A travessa T1 tapa
+  os primeiros 34 mm da face de vante, e a janela só cabe se a junta estiver a
+  80 mm ou mais do fundo. A medida não está registada em lado nenhum.
+- O relé fica depois da XT90-S e passa a ser ele a carregar os condensadores do
+  ESC. Pode colar com o tempo; medir a tensão a jusante do relé deteta-o.
+- O `main.py` ainda não aceita coordenadas de fora e o rumo continua simulado,
+  por isso o `nav_guard` recusa propulsão em NAV.
+- A LiPo 5000 aparece neste log como única (25-09); hoje foi dito que são duas.
+- A arquitetura v1.13 e o README não foram atualizados.
+
+#### Próximo passo
+- Mantém-se a ordem: OPEN-019 e o ensaio dos ESCs primeiro.
+- Medir a caixa (OPEN-021), decidir OPEN-020 e só depois encomendar.

@@ -1,0 +1,24 @@
+SAILSAFE  /  CÂMARA, RÁDIO E CORTE  /  v1  /  25.12.2026
+
+Desenhado sobre o modelo SAILSAFE_madeira_v8 e nas mesmas coordenadas.
+Nada disto foi impresso, furado ou montado. A explicação está em
+docs/Camara_radio_corte_v1.md e as compras em docs/Lista_compras_2026-12-25.md.
+
+SAILSAFE_eletronica_v1.step / .glb   Caixa IP66 com janela, câmara, rádio e antena,
+                                     mais um relé e um módulo MOSFET por casco.
+                                     Abre por cima do SAILSAFE_madeira_v8.step.
+*_montado.png, _pormenor.png,        Imagens.
+_corte.png, _reles.png
+imprimir/janela_aro_exterior.stl     PETG, 0,2 mm, 4 paredes, 40 %. Chanfro para cima.
+imprimir/janela_suporte_camara.stl   Igual. Os 4 apoios para cima.
+imprimir/janela_acrilico_3mm.dxf     60 x 40 mm, 4 furos de 3,5 mm.
+imprimir/janela_junta_EPDM_1_5mm.dxf Borracha de 1,5 mm.
+imprimir/gabarito_furacao_caixa_IP66_A4.pdf   Imprimir a 100 % e medir a régua.
+
+MEDIR NA CAIXA ANTES DE FURAR:
+- Altura do fundo da caixa até à junta da tampa. Tem de ser 80 mm ou mais.
+  Se for menos, a janela não cabe nesta posição.
+- Espessura da parede (o modelo usa 2,5 mm).
+- Se a face curta que fica virada para a proa tem fecho, charneira ou nervuras.
+
+O gerador é hardware/mechanical/tools/build_eletronica_v1.py (requer cadquery).
