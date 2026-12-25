@@ -98,7 +98,7 @@ Regras:
 
 ### Janela
 
-A travessa T1 tapa os primeiros 34 mm da face de vante e fica a 7 mm da caixa. Por isso a janela é baixa (60 × 40 mm) e fica toda acima da travessa, com a lente a 57 mm do fundo da caixa.
+A travessa T1 tapa os primeiros 36 mm da face de vante (madeira R7) e fica a 7 mm da caixa. Por isso a janela é baixa (60 × 40 mm) e fica toda acima da travessa, com a lente a 57 mm do fundo da caixa.
 
 De fora para dentro: 4 parafusos M3 × 20 com anilha vedante, aro impresso, acrílico de 3 mm, junta de 1,5 mm, parede da caixa, suporte impresso com a câmara e porcas. A câmara prende com 4 M2 × 6 em ranhuras, com 2 mm de ajuste para cima e para baixo.
 
@@ -106,14 +106,18 @@ Verificado no modelo, por traçado de raios:
 
 | Câmara | Tapado pelo aro | Tapado pelo barco |
 | --- | --- | --- |
-| Wide (102° × 67°) | 0 % | cerca de 18 %, só na parte de baixo da imagem |
+| Wide (102° × 67°) | 0 % | cerca de 21 %, só na parte de baixo da imagem |
 | Normal (66° × 41°) | 0 % | praticamente nada |
 
-Nenhuma peça nova choca com o barco v8 nem com a eletrónica nas posições do v6.4.
+Nenhuma peça nova choca com o barco v8 (madeira R7) nem com a eletrónica nas posições do v6.4. O aro passa só 1 mm acima da T1.
 
 ### OPEN-021 · Altura da tampa
 
-A janela precisa de pelo menos **80 mm entre o fundo da caixa e a junta da tampa**. Esta medida não está em nenhum documento. Medir antes de furar.
+A janela precisa de pelo menos **80 mm entre o fundo da caixa e a junta da tampa**. Esta medida não está em nenhum documento. Medir antes de furar. Com 82 mm ou mais, subir a janela 2 mm e recuperar a folga sobre a T1.
+
+### Passagem dos cabos (madeira R7)
+
+Os dois fios de comando de cada relé seguem com os outros fios finos: caixa → abertura de 90 × 24 na travessa do meio → casco. A potência continua dentro de cada casco. Na caixa, o furo de saída deve ficar do meio para bombordo, porque os fusíveis e o ADS1015 tapam o lado de estibordo.
 
 ## 7. Energia
 

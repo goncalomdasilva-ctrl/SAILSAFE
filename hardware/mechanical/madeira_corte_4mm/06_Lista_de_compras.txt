@@ -1,4 +1,4 @@
-SAILSAFE  /  LISTA DE COMPRAS DA ESTRUTURA  /  25.12.2026
+SAILSAFE  /  LISTA DE COMPRAS DA ESTRUTURA  /  25.12.2026  /  acertada para a R7
 
 Preços vistos online a 18.12.2026; confirmar antes de comprar.
 "?" = preço ainda não procurado.
@@ -6,10 +6,11 @@ Preços vistos online a 18.12.2026; confirmar antes de comprar.
 
 CONTRAPLACADO OKOUMÉ 4 mm
   [ ] 1 placa 2500 x 1250 x 4 mm, BB/BB (Frazão)                       ?
-      Chega para as 70 peças (ocupam cerca de 1300 x 1250 mm da placa).
+      A 23.12 ficou registado que já há uma: confirmar antes de comprar.
+      Chega para as 100 peças da R7 e sobra uma faixa de 2500 x 518 mm.
       Perguntar a colagem: ideal é classe 3 / exterior / WBP.
-      Alternativa: Leroy Merlin online, 1 de 100 x 100 cm (41,47 EUR)
-      + 1 de 100 x 75 cm (31,85 EUR), mais portes.
+      O plano de corte da R7 é só para este tamanho de placa. Com placas mais
+      pequenas (Leroy Merlin, 100 x 100 e 100 x 75 cm) é preciso refazê-lo.
 
 ESPUMA XPS (nunca EPS / esferovite)
   [ ] 2 placas de 1250 x 600 x 60 mm, Leroy Merlin, 6,74 EUR cada      13,48 EUR
@@ -20,16 +21,22 @@ ESPUMA XPS (nunca EPS / esferovite)
 EPÓXI E COLAS
   [ ] Kit epóxi 1,3 kg Eco Resins, Lisnáutica (Lisboa)                 59,90 EUR
       Consumo estimado 1,0 a 1,2 kg: 1 kit fica à justa,
-      2 kits (119,80 EUR) dão margem.
+      2 kits (119,80 EUR) dão margem. Conta feita antes da R7, que tem
+      mais peças coladas aos pares: 1 kit fica ainda mais justo.
   [ ] Cola de poliuretano (XPS com XPS e madeira com XPS)              ?
   [ ] Sílica coloidal ou microesferas (engrossar o epóxi)              ?
   [ ] Tecido de fibra de vidro 200 g/m2, 1 m2 (proa e arestas)         ?
       Tecido, não manta. Nada de resina de poliéster: derrete o XPS.
 
 RIPAS DE MADEIRA MACIÇA
-  [ ] Ripa 20 x 10 mm, 1 m  (longarinas; retenção da IP66)             ?
-  [ ] Ripa 8 x 8 mm, 2 m    (molduras das 4 tampas)                    ?
-  [ ] Sobra de 20 x 6 mm, 10 cm  (4 calços da IP66)                    -
+      Já não são precisas. Desde a R5 as longarinas (L1, L2), o reforço das
+      tampas (P11) e os calços da caixa (C1) saem da mesma placa de 4 mm.
+
+TAMPAS DO JATO E PASSAGEM DOS CABOS
+  [ ] 8 parafusos inox de 3 mm, 12 mm no máximo (4 por tampa do jato)  ?
+  [ ] Silicone neutro ou vedante marítimo (furo do motor e tampas)     ?
+      Neopreno para o anel entre a caixa e a travessa do meio: sai da folha
+      de 3 mm das escotilhas, se tiver mais 110 x 40 mm.
 
 ESCOTILHAS (4 tampas, 6 parafusos cada)
   [ ] 24 insertos roscados M4 em latão                                 ?

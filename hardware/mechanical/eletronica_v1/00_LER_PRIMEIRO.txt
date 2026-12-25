@@ -21,4 +21,13 @@ MEDIR NA CAIXA ANTES DE FURAR:
 - Espessura da parede (o modelo usa 2,5 mm).
 - Se a face curta que fica virada para a proa tem fecho, charneira ou nervuras.
 
+ACERTO COM A MADEIRA R7 (25.12.2026):
+- A caixa assenta 2 mm mais abaixo (calços de 4 mm). O STEP e o GLB já estão nessa posição.
+  As imagens e o gabarito são anteriores ao acerto; as medidas do gabarito, tiradas do fundo
+  da caixa, continuam certas. A travessa T1 tapa até 36 mm do fundo, e não 34.
+- O aro da janela fica só 1 mm acima da T1 (eram 3). Se a junta da tampa estiver a 82 mm ou
+  mais do fundo, furar tudo 2 mm mais acima.
+- A abertura para os cabos na travessa do meio fica entre 8 e 32 mm do fundo da caixa. Furar a
+  caixa do meio para bombordo: a estibordo estão os fusíveis e o ADS1015.
+
 O gerador é hardware/mechanical/tools/build_eletronica_v1.py (requer cadquery).

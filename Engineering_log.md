@@ -3240,3 +3240,36 @@ furado ou ligado.**
 #### Próximo passo
 - Mantém-se a ordem: OPEN-019 e o ensaio dos ESCs primeiro.
 - Medir a caixa (OPEN-021), decidir OPEN-020 e só depois encomendar.
+
+### 2026-12-25 (sessão 2 — juntar a eletrónica à madeira R7)
+
+O desenho da câmara e do rádio foi feito no PC, que ainda tinha a madeira de 11-12. A R7
+estava só no GitHub. Em vez de misturar as duas madeiras, ficou a R7 e o trabalho novo foi
+posto por cima e verificado outra vez.
+
+#### O que mudou
+- A caixa IP66 e tudo o que leva dentro descem 2 mm, porque os calços da R7 têm 4 mm. O
+  modelo passa a medir tudo a partir do fundo da caixa, para um calço diferente não obrigar
+  a mexer em mais nada. As peças a imprimir ficaram com as mesmas medidas.
+- A lista de compras da estrutura deixa de pedir ripas maciças e passa a contar com as 100
+  peças da R7, os parafusos das tampas do jato e o vedante.
+
+#### Verificado no modelo
+| Verificação | Resultado |
+|---|---|
+| Choques entre a eletrónica e o barco R7 | nenhum |
+| Folga do aro da janela sobre a T1 | 1 mm (eram 3) |
+| Imagem da câmara Wide tapada pelo barco | 21 % (eram 19 % com o mesmo cálculo), só em baixo |
+| Saída dos cabos por trás da caixa | livre do meio para bombordo; fusíveis e ADS1015 a estibordo |
+
+#### Decisões técnicas
+- **Não subir já a janela para recuperar os 2 mm.** Subir exige a junta da tampa a 82 mm do
+  fundo, e essa medida ainda não existe (OPEN-021). Decide-se com a caixa na mão.
+- **Os relés não mudam a regra dos cabos:** só passam mais dois fios finos por casco na
+  travessa. A reserva deixada na R7 foi usada dois dias depois.
+- **Uma só cópia de referência.** Duas conversas a trabalhar em cópias diferentes deram uma
+  lista de compras para uma madeira que já não existia. Antes de começar no PC, atualizar a
+  pasta a partir do GitHub.
+
+#### Em aberto
+- OPEN-020 e OPEN-021 continuam por fechar. Nada foi montado nem ensaiado.

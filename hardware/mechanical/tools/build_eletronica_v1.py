@@ -23,12 +23,13 @@ OUT = sys.argv[1] if len(sys.argv) > 1 else "eletronica_v1"
 # ----------------------------------------------------------- parâmetros ----
 # Caixa IP66 (cotas exteriores do v8). POR MEDIR na caixa real: PAREDE e
 # Z_JUNTA (altura a que a tampa fecha). A janela tem de caber toda abaixo dela.
-CX0, CX1, CY, CZ0, CZ1 = 252.0, 456.0, 77.5, 152.0, 252.0
+# Na madeira R7 os calços C1 têm 4 mm, por isso a caixa assenta a z = 150.
+CX0, CX1, CY, CZ0, CZ1 = 252.0, 456.0, 77.5, 150.0, 250.0
 PAREDE = 2.5
-Z_JUNTA = 232.0
+Z_JUNTA = CZ0 + 80
 
 # Janela
-ZL = 209.0                       # altura do centro da lente
+ZL = CZ0 + 57                    # centro da lente, a 57 mm do fundo (gabarito)
 LARG, ALT, R = 60.0, 40.0, 6.0   # aro, acrílico, junta e suporte
 VAO_L, VAO_A = 36.0, 22.0        # vão do aro
 PAR_Y, PAR_Z = 25.0, 15.0        # 4 parafusos M3 x 20
@@ -39,7 +40,7 @@ FOLGA_LENTE = 1.0                # lente ao acrílico
 AJUSTE = 2.0                     # curso das ranhuras, para cima e para baixo
 
 # Antena LoRa (passagem SMA de painel no costado de estibordo)
-ANT_X, ANT_Z, D_SMA = 444.0, 215.0, 6.5
+ANT_X, ANT_Z, D_SMA = 444.0, CZ0 + 63, 6.5
 
 COR = {
     "caixa": cq.Color(0.65, 0.65, 0.68, 0.35), "laranja": cq.Color(0.95, 0.47, 0.17),
@@ -54,6 +55,11 @@ pecas = {}
 
 def add(nome, s, cor):
     pecas[nome] = (s, cor)
+
+
+def dentro(nome, s, cor):
+    """peça dentro da caixa: cotas do v6.4, que tinha o fundo da caixa a z = 152"""
+    add(nome, s.translate((0, 0, CZ0 - 152)), cor)
 
 
 def box(x0, y0, z0, dx, dy, dz):
@@ -137,22 +143,22 @@ add("camara_sensor", plano(u_placa).rect(10.8, 10.8).extrude(5.8)
 add("camara_conector", plano(u_placa - 1.1 - 2.7).center(0, -6.4).rect(20, 5.5).extrude(2.7), "metal")
 
 # ------------------------------------------- eletrónica (posições do v6.4) --
-add("bateria_eletronica_3S_2200", box(257.5, -52.5, 155, 35, 105, 25), "amarelo")
+dentro("bateria_eletronica_3S_2200", box(257.5, -52.5, 155, 35, 105, 25), "amarelo")
 pi = (box(300, -72, 163, 85, 56, 1.4).union(box(307, -22.5, 164.4, 51, 5.1, 8.5))
       .union(box(369.7, -70, 164.4, 17.3, 31.7, 15.6)).union(box(365.7, -34, 164.4, 21.3, 16, 13.5))
       .union(box(345, -55, 164.4, 3, 22, 5.5)))
-add("raspberry_pi_4", pi, "pcb")
-add("esp32_motores", box(300, 5, 163, 55, 28, 1.6).union(box(312, 11, 164.6, 18, 16, 3.1)), "pcb_azul")
-add("bno055", box(400, -13.5, 215, 20, 27, 1.6).union(box(403, -7, 155, 14, 14, 60)), "pcb_roxo")
-add("gps_neo8m", box(260, 47, 240, 25, 25, 1.6).union(box(263.5, 50.5, 241.6, 18, 18, 4))
+dentro("raspberry_pi_4", pi, "pcb")
+dentro("esp32_motores", box(300, 5, 163, 55, 28, 1.6).union(box(312, 11, 164.6, 18, 16, 3.1)), "pcb_azul")
+dentro("bno055", box(400, -13.5, 215, 20, 27, 1.6).union(box(403, -7, 155, 14, 14, 60)), "pcb_roxo")
+dentro("gps_neo8m", box(260, 47, 240, 25, 25, 1.6).union(box(263.5, 50.5, 241.6, 18, 18, 4))
     .union(box(262, 55, 155, 15, 14, 85)), "pcb_azul")
-add("conversor_5V", box(300, 38, 155, 65, 35, 20), "cinza")
-add("fusiveis_eletronica", box(388, 30, 155, 60, 40, 30), "vermelho")
-add("ads1015", box(423, 10, 155, 25, 18, 4), "pcb_azul")
+dentro("conversor_5V", box(300, 38, 155, 65, 35, 20), "cinza")
+dentro("fusiveis_eletronica", box(388, 30, 155, 60, 40, 30), "vermelho")
+dentro("ads1015", box(423, 10, 155, 25, 18, 4), "pcb_azul")
 
 # --------------------------------------------------- placa de rádio + LoRa --
 # Placa só para rádio e corte, separada do Pi e do ESP32 dos motores.
-add("radio_LoRa32_868", box(335, 67.0, 196, 66, 1.6, 27).union(box(340, 60, 199, 28, 7, 20)), "pcb_azul")
+dentro("radio_LoRa32_868", box(335, 67.0, 196, 66, 1.6, 27).union(box(340, 60, 199, 28, 7, 20)), "pcb_azul")
 ant = (sma.circle(D_SMA / 2 - .15).extrude(PAREDE + 1 + 12)
        .union(cq.Workplane(cq.Plane(origin=(ANT_X, CY, ANT_Z), xDir=(1, 0, 0), normal=(0, 1, 0))).polygon(6, 9.2).extrude(2.5)))
 add("antena_passagem_SMA", ant, "metal")

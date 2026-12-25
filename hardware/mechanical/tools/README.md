@@ -40,6 +40,7 @@ Madeira de 4 mm (a geometria que está a ser construída):
 |---|---|---|
 | `lista_corte_4mm.py` | tabela única das peças; escreve o PDF do carpinteiro e o CSV | `reportlab` |
 | `build_madeira_v8.py` | modelo montado (STEP e GLB); lê as aberturas dessa tabela | `cadquery` |
+| `build_eletronica_v1.py` | câmara, rádio, antena e relés, nas coordenadas do barco | `cadquery` |
 | `ver_3d.py` + `ver_3d.html` | página 3D leve, num só ficheiro, a partir do modelo | `cadquery` |
 
 ```bash
