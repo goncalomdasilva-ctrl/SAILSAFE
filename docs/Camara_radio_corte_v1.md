@@ -11,6 +11,8 @@ Desenho 3D em `hardware/mechanical/eletronica_v1/`. Compras em `docs/Lista_compr
 | Sem comando RC. O barco recebe coordenadas ou direções de uma página no telemóvel | Decidido por Gonçalo, 25-12 |
 | Rádio LoRa de 868 MHz | Consequência da decisão anterior. Fecha OPEN-011 |
 | Um relé por casco para cortar os motores, no mínimo 40 A | Decidido. Escolhido um de 80 A (secção 3) |
+| Bateria de 2200 e o seu fusível em linha ficam dentro da caixa IP66 | Decidido por Gonçalo, 25-12 |
+| Bocais dos jatos fixos, sem servos; manobra só diferencial | Decidido por Gonçalo, 25-12 |
 | Câmara dentro da caixa IP66, com janela | Decidido. Posição dependente da altura da tampa (OPEN-021) |
 | Corte à distância feito por firmware do projeto, numa placa separada | **Por confirmar.** Altera a regra de OPEN-008 (secção 4, OPEN-020) |
 
@@ -115,10 +117,6 @@ Nenhuma peça nova choca com o barco v8 (madeira R7) nem com a eletrónica nas p
 
 A janela precisa de pelo menos **80 mm entre o fundo da caixa e a junta da tampa**. Esta medida não está em nenhum documento. Medir antes de furar. Com 82 mm ou mais, subir a janela 2 mm e recuperar a folga sobre a T1.
 
-### Passagem dos cabos (madeira R7)
-
-Os dois fios de comando de cada relé seguem com os outros fios finos: caixa → abertura de 90 × 24 na travessa do meio → casco. A potência continua dentro de cada casco. Na caixa, o furo de saída deve ficar do meio para bombordo, porque os fusíveis e o ADS1015 tapam o lado de estibordo.
-
 ## 7. Energia
 
 A autonomia da eletrónica é hoje de 2,7 h a 7,2 W. A câmara a gravar deve somar 1 a 2 W (estimativa, por medir), o que dá **2,1 a 2,4 h**. O gatilho de regresso deve ser ajustado com o consumo real.
@@ -146,3 +144,77 @@ O Pi passa a ter duas placas ESP32 por USB. Confirmar que o `by-id` as distingue
 | TEST-017 | Caixa vazia, com janela e SMA montados e papel lá dentro, 10 min de chuveiro ou mangueira de todos os lados | Papel seco. IP66 cobre jatos de água, não submersão: não mergulhar |
 
 Continuam primeiro na fila OPEN-019 (watchdog do ESP32 dos motores) e o ensaio dos ESCs. O corte à distância continua obrigatório antes de qualquer ensaio sem corda.
+
+## 10. Cabos, bucins e GND comum
+
+### Saída da caixa
+
+- **Na madeira, 3 furos de Ø20 na TR4** (lista R8, decisão de Gonçalo, 25-12), em vez da abertura de 90 × 24 da R7. Por eles só passa o cabo, de 4,5 mm, por isso há cerca de 7 mm de folga para cada lado.
+- **Na caixa, 3 furos de Ø15,5 para bucins PG9**, na face de trás, com os centros a 30 mm uns dos outros e a 16 mm do fundo da caixa, por fora. Ver a folha 2 do gabarito. Confirmar o diâmetro no bucim.
+- **Furar a caixa primeiro e confirmar a altura na madeira antes de mandar cortar.** As duas furações têm de ficar à mesma altura.
+- Os dos lados levam um cabo para cada casco. **O do meio é reserva** e fica tapado.
+- **Montam-se ao contrário:** corpo e aperto por dentro, O-ring entre o corpo e a parede, e só a porca por fora. Entre a caixa e a travessa há 6,5 mm.
+- O bucim escolhido tem 6,5 mm de rosca. Chega para uma parede até 3 mm; com mais, usar um de rosca comprida.
+- O ADS1015 passa para a frente do bucim da direita, para o corpo do bucim caber.
+
+### Um cabo de 6 fios para cada casco
+
+É **um cabo já feito**, vendido ao metro: 6 fios finos, cada um de sua cor, dentro de uma manga redonda. Não se entrançam fios soltos: o bucim só veda à volta de uma manga redonda, e entre fios soltos passa água.
+
+| Fio | Cor no desenho | Na caixa | No casco |
+| --- | --- | --- | --- |
+| 1 | Amarelo | ESP32, GPIO18 (esquerdo) ou GPIO19 (direito) | Sinal da ficha do ESC |
+| 2 | Preto | GND da eletrónica | Fio preto da ficha do ESC |
+| 3 | Azul | Placa LoRa, saída de corte | Entrada de sinal do módulo MOSFET |
+| 4 | Branco | GND da eletrónica | GND do lado do sinal do módulo MOSFET |
+| 5 | Vermelho | ADS1015, A0 (esquerdo) ou A1 (direito), com 2 kΩ para o GND | 10 kΩ ligados ao positivo, depois do relé |
+| 6 | Verde | Reserva, ponta isolada | Reserva, ponta isolada |
+
+As cores do cabo comprado podem ser outras. O que conta é usar a mesma cor nas duas pontas e escrever aqui qual é qual.
+
+Montagem, por cada cabo:
+
+1. Cortar cerca de 1 m, para sobrar folga dentro da caixa e do casco.
+2. Passar o cabo inteiro, ainda com a manga, pelo casco, pela travessa, pelo furo da TR4 e pelo bucim.
+3. Tirar a manga só nas pontas: cerca de 10 cm dentro da caixa e 15 cm no casco. A manga tem de passar o bucim por inteiro.
+4. Descarnar cada fio e ligá-lo segundo a tabela.
+5. Medir com o multímetro, fio a fio, antes de ligar as baterias.
+6. Apertar o bucim só no fim.
+
+- A resistência de 10 kΩ fica **no casco**, junto ao ponto de medida. Assim o fio fino nunca leva a bateria direta.
+- A tensão da bateria de 2200 mede-se dentro da caixa, com outro par de 10 kΩ e 2 kΩ, em A2. Não sai nenhum cabo.
+- **Não é precisa ficha de 6 pinos.** No casco, os fios 1 e 2 vão à ficha que o ESC já traz (com 2 pinos macho), o 3 e o 4 aos bornes do módulo e o 5 solda-se à resistência. Para tirar a caixa, desligam-se estes pontos e puxa-se o cabo.
+
+### Bocais dos jatos: fixos
+
+Sem servos, por agora (Gonçalo, 25-12): a manobra é só diferencial. Os bocais prendem-se a direito, os dois iguais, porque um desvio faz o barco puxar sempre para o mesmo lado. O esquema elétrico ainda mostra as saídas SRV_E e SRV_D.
+
+### GND comum
+
+Não é preciso um cabo à parte. O fio preto da ficha do ESC é a única ligação entre o negativo de cada casco e o GND da eletrónica (regra de 19-07, mantida).
+
+1. Com tudo desligado, confirmar com o multímetro que o fio preto da ficha tem continuidade com o fio preto grosso do ESC. Se não tiver, o ESC é isolado e esta secção não serve.
+2. Ligar o fio 2 dos dois cascos ao GND da eletrónica.
+3. Isolar o fio vermelho da ficha dos dois ESCs (saída de 5 V).
+4. Nunca juntar os positivos das baterias, nem ligar o GND do sinal ao GND da saída no módulo MOSFET.
+
+### Dentro do casco
+
+A espuma leva dois canais, abertos por cima e feitos à mão **antes de colar o convés**. As medidas partem da frente do bloco e da face virada para o meio do barco.
+
+| Canal | Largura × fundo | Onde |
+| --- | --- | --- |
+| Cabo de 6 fios | 26 × 24 mm | De 273 a 415 mm da frente, entre 11 e 37 mm da face de dentro |
+| Bateria do motor | 16 × 30 mm | De 227,5 a 415 mm da frente, entre 66 e 82 mm da face de dentro. Passa por baixo do rasgo da chave de corte |
+
+Vedar a abertura da P8 à volta dos cabos, para a água da zona do motor não entrar no alojamento da bateria.
+
+### O que falta medir na caixa
+
+1. Do fundo, por fora, até à junta da tampa (OPEN-021).
+2. Espessura da parede.
+3. Comprimento, largura e altura por fora, em baixo e em cima, porque muitas caixas são inclinadas.
+4. Largura e comprimento úteis por dentro, entre os pilares dos cantos.
+5. Onde estão fechos, charneiras e nervuras nas faces da frente, de trás e da direita.
+
+O interruptor estanque da eletrónica ainda não tem lugar no desenho.

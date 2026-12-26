@@ -1,33 +1,40 @@
 SAILSAFE  /  CÂMARA, RÁDIO E CORTE  /  v1  /  25.12.2026
 
-Desenhado sobre o modelo SAILSAFE_madeira_v8 e nas mesmas coordenadas.
+Desenhado sobre o modelo SAILSAFE_madeira_v8 (madeira R8) e nas mesmas coordenadas.
 Nada disto foi impresso, furado ou montado. A explicação está em
 docs/Camara_radio_corte_v1.md e as compras em docs/Lista_compras_2026-12-25.md.
 
 SAILSAFE_eletronica_v1.step / .glb   Caixa IP66 com janela, câmara, rádio e antena,
-                                     mais um relé e um módulo MOSFET por casco.
+                                     3 bucins, e em cada casco bateria, fusível, relé,
+                                     módulo MOSFET, ESC e um cabo de 6 fios.
                                      Abre por cima do SAILSAFE_madeira_v8.step.
-*_montado.png, _pormenor.png,        Imagens.
-_corte.png, _reles.png
+*_bucins.png                         Os 3 bucins vistos de dentro da caixa.
+*_bucim_corte.png                    Um bucim cortado ao meio: o que fica dentro e fora.
+*_cabos.png                          Caminho do cabo, da caixa ao casco.
+*_fios_na_caixa.png                  Os 6 fios do cabo, do lado da caixa.
+*_fios_no_casco.png                  Os 6 fios do cabo, do lado do casco.
+*_montado, _pormenor, _corte, _reles Outras imagens.
 imprimir/janela_aro_exterior.stl     PETG, 0,2 mm, 4 paredes, 40 %. Chanfro para cima.
 imprimir/janela_suporte_camara.stl   Igual. Os 4 apoios para cima.
 imprimir/janela_acrilico_3mm.dxf     60 x 40 mm, 4 furos de 3,5 mm.
 imprimir/janela_junta_EPDM_1_5mm.dxf Borracha de 1,5 mm.
-imprimir/gabarito_furacao_caixa_IP66_A4.pdf   Imprimir a 100 % e medir a régua.
+imprimir/gabarito_furacao_caixa_IP66_A4.pdf   2 folhas. Imprimir a 100 % e medir a régua.
 
 MEDIR NA CAIXA ANTES DE FURAR:
 - Altura do fundo da caixa até à junta da tampa. Tem de ser 80 mm ou mais.
   Se for menos, a janela não cabe nesta posição.
 - Espessura da parede (o modelo usa 2,5 mm).
-- Se a face curta que fica virada para a proa tem fecho, charneira ou nervuras.
+- Se as faces da frente, de trás e da direita têm fecho, charneira ou nervuras.
+- Medidas por fora em baixo e em cima, e por dentro entre os pilares dos cantos.
 
-ACERTO COM A MADEIRA R7 (25.12.2026):
-- A caixa assenta 2 mm mais abaixo (calços de 4 mm). O STEP e o GLB já estão nessa posição.
-  As imagens e o gabarito são anteriores ao acerto; as medidas do gabarito, tiradas do fundo
-  da caixa, continuam certas. A travessa T1 tapa até 36 mm do fundo, e não 34.
+ACERTO COM A MADEIRA R8 (25.12.2026):
+- A caixa assenta 2 mm mais abaixo (calços de 4 mm). O modelo, as imagens e o gabarito já
+  estão nessa posição. A travessa T1 tapa até 36 mm do fundo.
 - O aro da janela fica só 1 mm acima da T1 (eram 3). Se a junta da tampa estiver a 82 mm ou
   mais do fundo, furar tudo 2 mm mais acima.
-- A abertura para os cabos na travessa do meio fica entre 8 e 32 mm do fundo da caixa. Furar a
-  caixa do meio para bombordo: a estibordo estão os fusíveis e o ADS1015.
+- A travessa do meio tem 3 furos de 20 mm (na R7 era uma abertura de 90 x 24). Ficam em frente
+  aos furos dos bucins: a 16 mm do fundo da caixa, com os centros a 30 mm. O do meio é reserva.
+- Não há distribuidor de fusíveis: a 2200 tem um fusível em linha. O ADS1015 mudou de sítio
+  para o bucim da direita caber.
 
 O gerador é hardware/mechanical/tools/build_eletronica_v1.py (requer cadquery).

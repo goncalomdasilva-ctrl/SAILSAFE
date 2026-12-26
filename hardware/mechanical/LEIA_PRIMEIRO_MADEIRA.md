@@ -6,4 +6,4 @@ Tudo o que era para 3 mm passou para `archive/madeira_3mm/`: a madeira_corte_R1,
 
 O modelo montado atual é `SAILSAFE_madeira_v8.step`, gerado por `tools/build_madeira_v8.py` (requer `cadquery`). A lista de corte sai de `tools/lista_corte_4mm.py` (requer `reportlab`), e o modelo lê as aberturas da mesma tabela.
 
-A primeira lista de 4 mm (11-12-2026) está em `archive/madeira_4mm_R1/` e não deve ir para a oficina: não tem as passagens dos cabos nem da refrigeração. As imagens `SAILSAFE_madeira_v8_*.png` ainda são dessa versão.
+A primeira lista de 4 mm (11-12-2026) está em `archive/madeira_4mm_R1/` e não deve ir para a oficina: não tem as passagens dos cabos nem da refrigeração. A R7 (23-12-2026) está em `archive/madeira_4mm_R7/`: a única diferença para a R8 é uma TR4.

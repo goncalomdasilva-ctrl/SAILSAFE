@@ -5,7 +5,7 @@ SAILSAFE - modelo de construção em madeira v8 (contraplacado 4 mm; travessas T
 
 Cada peça da lista de corte é um sólido com nome próprio, dentro de cada
 casco ficam os núcleos de XPS e por cima as escotilhas e as travessas.
-Contornos iguais aos da lista de corte R7 (2026-12-23); as aberturas da P3, P4,
+Contornos iguais aos da lista de corte R8 (2026-12-25); as aberturas da P3, P4,
 P5, P8, TR4, TR5 e J4 são lidas de lista_corte_4mm.py. A espuma é só indicativa:
 corta-se à mão, à medida dos cabos, ESCs, baterias e motores.
 
@@ -115,6 +115,9 @@ def casco(lado):
     xps = xps.cut(box(615, 792, 89.5, 144.5, 20, 142))   # cavidade do motor + ESC
     xps = xps.cut(lon_proa).cut(lon_re)
     xps = hole_z(xps, 485, 85, 24)                       # passagem dos cabos
+    # dois canais abertos por cima, a fazer à mão antes de colar o convés
+    xps = xps.cut(box(473, 615, 74, 100, 118, 142))      # cabo de 6 fios: furo -> cavidade do motor
+    xps = xps.cut(box(427.5, 615, 129, 145, 112, 142))   # bateria -> chave de corte -> cavidade do motor
     p["XPS_nucleo"] = xps
 
     # proa X 0..200: cunha com 4 faces planas, pele de 4 mm por fora

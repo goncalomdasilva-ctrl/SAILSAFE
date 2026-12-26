@@ -4,8 +4,9 @@
 SAILSAFE - câmara, rádio e corte à distância v1 (gerado, não editar à mão).
 
 Janela da câmara na face de vante da caixa IP66, antena LoRa no costado da
-caixa e um relé por casco. Serve para ver onde cabe e para imprimir as duas
-peças da janela. As placas são envolventes simplificadas.
+caixa, um relé por casco, e os 3 bucins com um cabo de 6 fios para cada casco.
+Serve para ver onde cabe e para imprimir as duas peças da janela. As placas são
+envolventes simplificadas e os cabos são indicativos.
 
 Sistema de coordenadas igual ao build_madeira_v8.py (mm): X proa->popa,
 Y bombordo(-)/estibordo(+), Z quilha->cima. Convés a z = 146.
@@ -14,6 +15,7 @@ Posições dentro da caixa: as do build_concept_v6_4.py.
 Uso:  python3 build_eletronica_v1.py [pasta_de_saida]
 Requer: cadquery (pip install cadquery)
 """
+import math
 import os
 import sys
 import cadquery as cq
@@ -23,7 +25,7 @@ OUT = sys.argv[1] if len(sys.argv) > 1 else "eletronica_v1"
 # ----------------------------------------------------------- parâmetros ----
 # Caixa IP66 (cotas exteriores do v8). POR MEDIR na caixa real: PAREDE e
 # Z_JUNTA (altura a que a tampa fecha). A janela tem de caber toda abaixo dela.
-# Na madeira R7 os calços C1 têm 4 mm, por isso a caixa assenta a z = 150.
+# Desde a madeira R7 os calços C1 têm 4 mm, por isso a caixa assenta a z = 150.
 CX0, CX1, CY, CZ0, CZ1 = 252.0, 456.0, 77.5, 150.0, 250.0
 PAREDE = 2.5
 Z_JUNTA = CZ0 + 80
@@ -42,6 +44,10 @@ AJUSTE = 2.0                     # curso das ranhuras, para cima e para baixo
 # Antena LoRa (passagem SMA de painel no costado de estibordo)
 ANT_X, ANT_Z, D_SMA = 444.0, CZ0 + 63, 6.5
 
+# Bucins PG9 na face de ré, alinhados com os 3 furos da TR4 (madeira R8)
+BUC_Y, BUC_Z, D_BUC = (-30.0, 0.0, 30.0), CZ0 + 16, 15.5
+E_ORING, ROSCA = 1.5, 6.5        # O-ring e comprimento de rosca (confirmar no bucim)
+
 COR = {
     "caixa": cq.Color(0.65, 0.65, 0.68, 0.35), "laranja": cq.Color(0.95, 0.47, 0.17),
     "acrilico": cq.Color(0.62, 0.83, 0.92, 0.45), "borracha": cq.Color(0.10, 0.10, 0.11),
@@ -49,6 +55,8 @@ COR = {
     "pcb_roxo": cq.Color(0.36, 0.18, 0.56), "preto": cq.Color(0.16, 0.18, 0.20),
     "metal": cq.Color(0.79, 0.81, 0.83), "amarelo": cq.Color(0.90, 0.80, 0.20),
     "vermelho": cq.Color(0.80, 0.15, 0.15), "cinza": cq.Color(0.60, 0.60, 0.62),
+    "cabo": cq.Color(0.80, 0.82, 0.84), "branco": cq.Color(0.96, 0.96, 0.94),
+    "castanho": cq.Color(0.72, 0.52, 0.30), "azul": cq.Color(0.10, 0.40, 0.85), "verde": cq.Color(0.10, 0.60, 0.25),
 }
 pecas = {}
 
@@ -94,6 +102,8 @@ casca = casca.cut(plano(-PAREDE - 1).circle(D_FURO / 2).extrude(PAREDE + 2))
 casca = casca.cut(plano(-PAREDE - 1).pushPoints(CANTOS).circle(1.6).extrude(PAREDE + 2))
 sma = cq.Workplane(cq.Plane(origin=(ANT_X, CY - PAREDE - 1, ANT_Z), xDir=(1, 0, 0), normal=(0, 1, 0)))
 casca = casca.cut(sma.circle(D_SMA / 2).extrude(PAREDE + 2))
+tras = cq.Workplane(cq.Plane(origin=(CX1 - PAREDE - 1, 0, BUC_Z), xDir=(0, 1, 0), normal=(1, 0, 0)))
+casca = casca.cut(tras.pushPoints([(y, 0) for y in BUC_Y]).circle(D_BUC / 2).extrude(PAREDE + 2))
 corte = box(0, -200, Z_JUNTA, 900, 400, 200)
 add("caixa_IP66_corpo", casca.cut(corte), "caixa")
 add("caixa_IP66_tampa", casca.intersect(corte), "caixa")
@@ -153,8 +163,62 @@ dentro("bno055", box(400, -13.5, 215, 20, 27, 1.6).union(box(403, -7, 155, 14, 1
 dentro("gps_neo8m", box(260, 47, 240, 25, 25, 1.6).union(box(263.5, 50.5, 241.6, 18, 18, 4))
     .union(box(262, 55, 155, 15, 14, 85)), "pcb_azul")
 dentro("conversor_5V", box(300, 38, 155, 65, 35, 20), "cinza")
-dentro("fusiveis_eletronica", box(388, 30, 155, 60, 40, 30), "vermelho")
-dentro("ads1015", box(423, 10, 155, 25, 18, 4), "pcb_azul")
+dentro("condensador_5V", cq.Workplane("YZ").circle(5).extrude(20).translate((362, -5, 160)), "preto")
+# fusível em linha no positivo da 2200; não há distribuidor de fusíveis
+dentro("fusivel_eletronica_em_linha", box(372, 52, 155, 40, 14, 12), "vermelho")
+dentro("ads1015", box(392, 14, 155, 25, 18, 4), "pcb_azul")
+
+# ------------------------------------------------------- bucins e cabos ----
+# Montados ao contrário: corpo e aperto por dentro, só a contraporca por fora,
+# porque entre a caixa e a T2 há 6,5 mm. O do meio é reserva e fica tapado.
+for y, nome in zip(BUC_Y, ("cabo_BB", "reserva", "cabo_EB")):
+    f = cq.Workplane(cq.Plane(origin=(CX1 - PAREDE - E_ORING, y, BUC_Z), xDir=(0, 1, 0), normal=(1, 0, 0)))
+    b = (f.polygon(6, 21.9).circle(4.2).extrude(-6)
+         .union(f.workplane(offset=-20).circle(9.5).circle(4.2).extrude(14))
+         .union(f.circle(7.4).circle(4.2).extrude(ROSCA)))
+    if nome == "reserva":
+        b = b.union(f.workplane(offset=-22).circle(4.2).extrude(12))
+    add("bucim_PG9_%s" % nome, b, "preto")
+    add("bucim_PG9_%s_oring" % nome, f.circle(9.3).circle(7.4).extrude(E_ORING), "borracha")
+    add("bucim_PG9_%s_porca" % nome, f.workplane(offset=E_ORING + PAREDE).polygon(6, 21).circle(7.4).extrude(4.5), "cinza")
+
+
+def esp(s, sy):
+    return s if sy > 0 else s.mirror("XZ")
+
+
+def cabo(pontos, d):
+    c = None
+    for a, b in zip(pontos, pontos[1:]):
+        v = cq.Vector(*b) - cq.Vector(*a)
+        t = cq.Workplane(cq.Plane(origin=a, normal=v.toTuple())).circle(d / 2).extrude(v.Length)
+        t = t.union(cq.Workplane("XY").sphere(d / 2).translate(b))
+        c = t if c is None else c.union(t)
+    return c
+
+
+# caixa -> TR4 -> travessa oca -> TR5 e P3 -> canal na espuma -> cavidade do motor
+CAMINHO_SINAIS = [(424, 30, BUC_Z), (474, 30, BUC_Z), (485, 41, BUC_Z), (485, 74, BUC_Z), (485, 85, BUC_Z - 11),
+                  (485, 85, 141), (495, 86, 131), (596, 94, 131), (612, 95, 131)]
+
+# Os 6 fios que saem das pontas do cabo. Cores do desenho; o cabo real pode ter outras.
+FIOS = ("amarelo", "preto", "azul", "branco", "vermelho", "verde")
+
+
+def fio(pontos, d=1.4):
+    """fio que passa pelos pontos numa curva suave"""
+    p = [cq.Vector(*q) for q in pontos]
+    e = cq.Edge.makeSpline(p)
+    return cq.Workplane(cq.Plane(origin=p[0], normal=e.tangentAt(0))).circle(d / 2).sweep(cq.Workplane(cq.Wire.assembleEdges([e])))
+
+
+def roda(k, r=1.42):
+    """posição do fio k dentro do cabo: 6 em roda, à volta do meio"""
+    a = math.radians(60 * k + 30)
+    return r * math.cos(a), r * math.sin(a)
+
+
+dentro("borne_GND", box(374, 36, 155, 16, 12, 10), "verde")
 
 # --------------------------------------------------- placa de rádio + LoRa --
 # Placa só para rádio e corte, separada do Pi e do ESP32 dos motores.
@@ -176,6 +240,41 @@ for lado, sy in (("EB", 1), ("BB", -1)):
     add("rele_80A_%s" % lado, rele, "preto")
     add("modulo_MOSFET_opto_%s" % lado, box(661, yc - 9, 112, 30, 18, 12), "pcb")
     add("ESC_40A_%s" % lado, box(695, yc - 20, 104, 80, 40, 30), "cinza")
+    add("cabo_6_fios_%s" % lado, esp(cabo(CAMINHO_SINAIS, 5.5), sy), "cabo")
+    # ponta do cabo dentro da caixa
+    passo = [] if sy > 0 else [(400, -15, 165), (393, 4, 164)]
+    alvo = [(352, 31 - 3 * (sy < 0), 162), (379, 40 + 3 * (sy < 0), 162.5), (396, 66, 197 + 3 * (sy < 0)),
+            (385, 40 + 3 * (sy < 0), 162.5), (404, 24 - 4 * (sy < 0), 156.5), (408, 36 if sy > 0 else -36, 172)]
+    for k, (x, y, z) in enumerate(alvo):
+        dy, dz = roda(k)
+        q0 = (425, 30 * sy + dy, BUC_Z + dz)
+        q1 = (418, 30 * sy + 2.2 * dy, BUC_Z + 2.2 * dz)
+        if k == 5:
+            pts = [q0, q1, (x, y, z)]
+        else:
+            pts = [q0, q1] + [(a + dy, b + dz, c + dz) for a, b, c in passo] + [((x + (418 if sy > 0 else 393)) / 2, y * .8 + 3, z + 9 if z < 180 else z - 12), (x, y, z)]
+        add("fio%d_caixa_%s" % (k + 1, lado), fio(pts), FIOS[k])
+    # ponta do cabo no casco: ficha do ESC, bornes do módulo, resistência de 10k e reserva
+    casco = [[(640, 96, 132), (662, 95.5, 129), (676, 95.5, 127.5)],
+             [(640, 97.5, 131), (662, 98, 129), (676, 98, 127.5)],
+             [(630, 99, 135.5), (648, 107, 138), (659.5, 110.5, 135), (661.5, 111, 129)],
+             [(628, 101, 135.5), (646, 112, 138), (659.5, 114.5, 135), (661.5, 115, 129)],
+             [(622, 95, 122), (632, 96.5, 111), (640, 97, 110)],
+             [(618, 92.5, 134), (624, 91.5, 136)]]
+    for k, resto in enumerate(casco):
+        dy, dz = roda(k)
+        add("fio%d_casco_%s" % (k + 1, lado), esp(fio([(611, 95 + dy, 131 + dz)] + resto), sy), FIOS[k])
+    add("ficha_ESC_%s" % lado, esp(box(676, 94, 126, 12, 8, 3), sy), "preto")
+    for k, c in enumerate(("amarelo", "preto")):
+        add("ficha_ESC_fio%d_%s" % (k + 1, lado), esp(fio([(688, 95.5 + 2.5 * k, 127.5), (692, 97 + 2 * k, 124), (695, 99 + 2 * k, 120)]), sy), c)
+    add("borne_modulo_%s" % lado, esp(box(661, 109, 124, 8, 8, 8), sy), "verde")
+    res = cq.Workplane("YZ").circle(1.3).extrude(7).translate((640, 97, 110))
+    add("resistencia_10k_%s" % lado, esp(res.union(fio([(647, 97, 110), (651, 101, 107), (650, 107.9, 102)], .7)), sy), "castanho")
+    # bateria do motor e o seu fusível, no alojamento (interior X 258,5..423,5, |Y| 92..154)
+    add("LiPo_3S_5000_%s" % lado, esp(box(263.5, 99, 80, 155, 48, 35), sy), "amarelo")
+    add("fusivel_propulsao_%s" % lado, esp(box(372, 129, 117, 40, 14, 14), sy), "vermelho")
+    for y, cor, n in ((133, "vermelho", "mais"), (139.5, "preto", "menos")):
+        add("cabo_propulsao_%s_%s" % (n, lado), esp(cabo([(412, y, 118.5), (624, y, 118.5)], 5.5), sy), cor)
 
 if __name__ == "__main__":
     os.makedirs(os.path.join(OUT, "imprimir"), exist_ok=True)

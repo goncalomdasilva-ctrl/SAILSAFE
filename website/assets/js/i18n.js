@@ -32,8 +32,8 @@ export const T = {
   'b1.k': ['01 — Propulsão', '01 — Propulsion'],
   'b1.t': ['Dois jatos, sem leme', 'Two jets, no rudder'],
   'b1.b': [
-    'Cada casco leva o seu ESC e o seu conjunto motor-waterjet, uma só peça de 107 g. A viragem faz-se pela diferença de potência entre os dois lados, com o braço de 234 mm entre eixos a dar a autoridade de guinada, e por um bocal orientável por servo em cada unidade.',
-    'Each hull carries its own ESC and its own motor-waterjet unit, a single 107 g part. Turning comes from the power difference between the two sides, with the 234 mm arm between axes providing yaw authority, plus a servo-actuated steering nozzle on each unit.'
+    'Cada casco leva o seu ESC e o seu conjunto motor-waterjet, uma só peça de 107 g. A viragem faz-se pela diferença de potência entre os dois lados, com o braço de 234 mm entre eixos a dar a autoridade de guinada. Os bocais ficam fixos, a direito.',
+    'Each hull carries its own ESC and its own motor-waterjet unit, a single 107 g part. Turning comes from the power difference between the two sides, with the 234 mm arm between axes providing yaw authority. The nozzles are fixed, pointing straight aft.'
   ],
   'b2.k': ['02 — Flutuação', '02 — Flotation'],
   'b2.t': ['33 a 65 mm de calado', '33 to 65 mm of draft'],
@@ -127,8 +127,8 @@ export const T = {
   ],
   's.structure.t': ['Estrutura e flutuação', 'Structure and flotation'],
   's.structure.b': [
-    'Dois cascos com núcleo em XPS de célula fechada e pele híbrida — contraplacado marítimo de 3 mm nas zonas planas e fibra de vidro laminada na proa em cunha, onde nenhuma placa plana assenta sem facetagem. Três travessas unem os cascos e aparafusam a longarinas embutidas no convés, nunca à espuma. A configuração catamarã foi escolhida pela estabilidade, pela área útil e pela distribuição de massa.',
-    'Two hulls with a closed-cell XPS core and a hybrid skin — 3 mm marine plywood over the flat regions and laminated fibreglass over the wedge bow, where no flat sheet can sit without faceting. Three crossbeams tie the hulls together and bolt into stringers recessed in the deck, never into the foam. The catamaran configuration was chosen for stability, usable deck area and mass distribution.'
+    'Dois cascos com núcleo em XPS de célula fechada e pele em contraplacado marítimo de 4 mm, também na proa em cunha, desenhada com quatro faces planas. Três travessas unem os cascos e aparafusam a longarinas embutidas no convés, nunca à espuma. A configuração catamarã foi escolhida pela estabilidade, pela área útil e pela distribuição de massa.',
+    'Two hulls with a closed-cell XPS core and a 4 mm marine plywood skin, including the wedge bow, which is drawn with four flat faces. Three crossbeams tie the hulls together and bolt into stringers recessed in the deck, never into the foam. The catamaran configuration was chosen for stability, usable deck area and mass distribution.'
   ],
   's.power.t': ['Energia e distribuição', 'Power and distribution'],
   's.power.b': [
@@ -137,13 +137,13 @@ export const T = {
   ],
   's.propulsion.t': ['Propulsão', 'Propulsion'],
   's.propulsion.b': [
-    'Dois waterjets independentes, cada um com o seu motor brushless de 300 W e o seu ESC de 40 A instalado junto ao motor para manter curtos os cabos de fase. Não há leme. A manobra combina duas vias: empuxo diferencial entre os lados, com a autoridade de guinada a vir do braço de 234 mm entre os eixos, e um bocal orientável accionado por servo em cada unidade, comandado pelo ESP32. O regime é de deslocamento — o planeio está excluído tanto pela massa como pela forma dos cascos.',
-    'Two independent waterjets, each with its own 300 W brushless motor and its own 40 A ESC mounted next to the motor to keep the phase leads short. There is no rudder. Steering works two ways: differential thrust between the sides, with yaw authority from the 234 mm arm between the axes, and a servo-actuated steering nozzle on each unit, driven by the ESP32. The regime is displacement — planing is ruled out by both mass and hull form.'
+    'Dois waterjets independentes, cada um com o seu motor brushless de 300 W e o seu ESC de 40 A instalado junto ao motor para manter curtos os cabos de fase. Não há leme. A manobra faz-se só por empuxo diferencial entre os lados, com a autoridade de guinada a vir do braço de 234 mm entre os eixos. Os bocais ficam fixos nesta fase: o servo que os orientava foi posto de parte por não ser preciso. O regime é de deslocamento — o planeio está excluído tanto pela massa como pela forma dos cascos.',
+    'Two independent waterjets, each with its own 300 W brushless motor and its own 40 A ESC mounted next to the motor to keep the phase leads short. There is no rudder. Steering is by differential thrust alone, with yaw authority from the 234 mm arm between the axes. The nozzles stay fixed in this phase: the servo that would have steered them was dropped as unnecessary. The regime is displacement — planing is ruled out by both mass and hull form.'
   ],
   's.compute.t': ['Computação', 'Compute'],
   's.compute.b': [
-    'Um Raspberry Pi 4 como computador de bordo e um ESP32 como controlador de tempo real, ligados por USB-C, os dois dentro de uma caixa IP66 assente ao nível do convés. Todas as entradas de cabo passam por bucins e cada cabo forma um laço de gotejamento antes de entrar. A caixa não pode descer abaixo do convés: tem 155 mm de largura e o túnel entre cascos tem 118 mm.',
-    'A Raspberry Pi 4 as on-board computer and an ESP32 as real-time controller, linked over USB-C, both inside an IP66 enclosure seated at deck level. Every cable entry passes through a gland and each cable forms a drip loop before entering. The enclosure cannot sit below deck: it is 155 mm wide and the tunnel between hulls is 118 mm.'
+    'Um Raspberry Pi 4 como computador de bordo e um ESP32 como controlador de tempo real, ligados por USB-C, os dois dentro de uma caixa IP66 assente ao nível do convés. Os cabos saem por três bucins para dentro da travessa do meio, que é oca, e descem daí para cada casco: um cabo de seis fios por lado. A caixa não pode descer abaixo do convés: tem 155 mm de largura e o túnel entre cascos tem 118 mm.',
+    'A Raspberry Pi 4 as on-board computer and an ESP32 as real-time controller, linked over USB-C, both inside an IP66 enclosure seated at deck level. Cables leave through three glands into the hollow middle crossbeam and drop from there into each hull: one six-core cable per side. The enclosure cannot sit below deck: it is 155 mm wide and the tunnel between hulls is 118 mm.'
   ],
   's.sensing.t': ['Perceção', 'Sensing'],
   's.sensing.b': [
@@ -189,10 +189,10 @@ export const T = {
   'sf.8.b': ['O failsafe não se limita a parar os motores: tranca a propulsão, e a tranca só abre com um L: 0 R: 0 explícito. O sistema arranca trancado, e nenhum caminho leva de «parado por falha» a «a andar» sem passar por zero — um Raspberry Pi que reinicie e volte a falar não põe nada a girar.',
              'The failsafe does not merely stop the motors: it locks propulsion, and the lock only opens on an explicit L: 0 R: 0. The system boots locked, and no path leads from “stopped by failure” back to “running” without passing through zero — a Raspberry Pi that reboots and starts talking again spins nothing.'],
 
-  'sf.open.t': ['Kill-switch remoto: arquitetura fechada, por montar', 'Remote kill-switch: architecture closed, not yet built'],
+  'sf.open.t': ['Kill-switch remoto: em revisão, por montar', 'Remote kill-switch: under review, not yet built'],
   'sf.open.b': [
-    'O caminho de corte está decidido e não passa por software nenhum: um relé na linha positiva de cada casco, a jusante do fusível e da loop key, com a bobina alimentada pela bateria desse mesmo casco e comandada por um módulo RC-switch a partir de um canal PWM do recetor. Nem o Raspberry Pi nem o ESP32 estão nesse caminho, portanto cortar não depende de nenhum deles estar vivo. As loop keys XT90-S mantêm-se como corte manual. O que continua em aberto é só o sistema de rádio: FlySky FS-i6X com iA6B por orçamento, ou ELRS ER6 por alcance. Nada disto está montado, e continua a ser obrigatório antes de qualquer teste sem corda ou operação afastada da margem. Uma antena DVB foi avaliada e descartada — é de receção, não transmite.',
-    'The cut-off path is decided and no software sits on it: a relay in the positive line of each hull, downstream of the fuse and the loop key, its coil fed by that hull own battery and driven by an RC-switch module from a PWM channel of the receiver. Neither the Raspberry Pi nor the ESP32 is on that path, so cutting power does not depend on either of them being alive. The XT90-S loop keys remain as the manual cut. What is still open is only the radio system: FlySky FS-i6X with iA6B on budget, or ELRS ER6 on range. None of it is built yet, and it remains mandatory before any untethered test or operation away from the bank. A DVB antenna was evaluated and ruled out — it receives, it does not transmit.'
+    'O corte é um relé na linha positiva de cada casco, a jusante do fusível e da loop key, com a bobina alimentada pela bateria desse mesmo casco. Essa parte mantém-se. O que mudou foi o rádio: o barco deixa de ter comando RC e passa a receber coordenadas por LoRa de 868 MHz, e a proposta é que uma placa própria, separada do Raspberry Pi e do ESP32 dos motores, abra os relés quando deixa de ouvir a estação de terra. Isso põe firmware do projeto no caminho de corte, que a versão anterior evitava, e a decisão está em aberto. As compensações propostas são relés normalmente abertos, watchdog de hardware, um interruptor físico em terra e rearme só por ordem explícita. As loop keys XT90-S mantêm-se como corte manual. Nada disto está montado, e continua a ser obrigatório antes de qualquer teste sem corda ou operação afastada da margem.',
+    'The cut-off is a relay in the positive line of each hull, downstream of the fuse and the loop key, its coil fed by that hull own battery. That part stands. What changed is the radio: the boat no longer has an RC transmitter and will receive coordinates over 868 MHz LoRa, and the proposal is for a dedicated board, separate from the Raspberry Pi and the motor ESP32, to open the relays when it stops hearing the ground station. That puts project firmware on the cut-off path, which the previous version avoided, and the decision is still open. The proposed safeguards are normally-open relays, a hardware watchdog, a physical switch on the ground station and re-arming only on an explicit command. The XT90-S loop keys remain as the manual cut. None of it is built yet, and it remains mandatory before any untethered test or operation away from the bank.'
   ],
 
   /* ---------- software ---------- */
@@ -258,13 +258,13 @@ export const T = {
   'stt.w4': ['Motores e ESCs em mãos, ainda sem girar — o ensaio de bancada é o passo seguinte', 'Motors and ESCs in hand, not yet spun — the bench test is the next step'],
   'stt.w5': ['Rumo calibrado com a placa na mão: por refazer no barco, com declinação e offset de montagem por medir', 'Heading calibrated with the board in hand: to be redone on the boat, with declination and mounting offset still unmeasured'],
   'stt.w6': ['Sense de tensão: código e testes prontos, divisores por montar e calibrar', 'Voltage sensing: code and tests ready, dividers still to be built and calibrated'],
-  'stt.o1': ['Sistema de rádio do kill-switch: FlySky FS-i6X + iA6B ou ELRS ER6', 'Kill-switch radio system: FlySky FS-i6X + iA6B or ELRS ER6'],
+  'stt.o1': ['Corte remoto por LoRa: aceitar, ou não, firmware do projeto no caminho de corte', 'Remote cut-off over LoRa: whether to accept project firmware on the cut-off path'],
   'stt.o2': ['Posição dos alojamentos das baterias: depende da pesagem da estrutura, porque o caimento pode trocar de sinal', 'Battery bay position: depends on weighing the structure, because the trim may change sign'],
   'stt.o3': ['Trajeto de Return-To-Home — o gatilho já está decidido, o caminho não', 'Return-to-home path — the trigger is decided, the route is not'],
   'stt.o4': ['Telemetria em tempo real', 'Real-time telemetry'],
   'stt.o5': ['Watchdog de hardware no ESP32: hoje, um loop() encravado deixaria o último PWM a sair. A fechar antes do ensaio dos motores', 'Hardware watchdog on the ESP32: today a hung loop() would leave the last PWM running. To be closed before the motor bench test'],
   'stt.o6': ['Amarrar a calibração do magnetómetro à montagem: offsets de outra montagem dariam um rumo plausível e errado', 'Tying the magnetometer calibration to the mounting: offsets from another mounting would give a plausible, wrong heading'],
-  'stt.updated': ['Atualizado a 11 de novembro de 2026', 'Updated 11 November 2026'],
+  'stt.updated': ['Atualizado a 25 de dezembro de 2026', 'Updated 25 December 2026'],
 
   'stt.scope.t': ['Fora de âmbito, por decisão', 'Out of scope, by decision'],
   'stt.scope.b': [
@@ -276,7 +276,7 @@ export const T = {
   'f.project':  ['Projeto pessoal de engenharia', 'Personal engineering project'],
   'f.author':   ['Gonçalo Martins da Silva', 'Gonçalo Martins da Silva'],
   'f.school':   ['Engenharia Eletrotécnica e de Computadores · Instituto Superior Técnico', 'Electrical and Computer Engineering · Instituto Superior Técnico'],
-  'f.docs':     ['Arquitetura v1.13 · esquema elétrico v1.11 · CAD v6.4 (geometria do site: v6.3)', 'Architecture v1.13 · electrical schematic v1.11 · CAD v6.4 (site geometry: v6.3)'],
+  'f.docs':     ['Arquitetura v1.13 · esquema elétrico v1.11 · CAD v6.4 · madeira R8 (geometria do site: v6.3)', 'Architecture v1.13 · electrical schematic v1.11 · CAD v6.4 · woodwork R8 (site geometry: v6.3)'],
   'f.authorship': [
     'Desenho de sistema, hardware e ensaios de bancada do autor; código desenvolvido com assistência de IA e validado por testes automáticos e por medição em bancada. O log de engenharia e as mensagens de commit são também redigidos com assistência de IA, a partir das decisões e medições do autor. O log regista essas decisões e o seu porquê — incluindo as vezes em que uma ferramenta gerada estava errada e foi a bancada a prová-lo.',
     'System design, hardware and bench work by the author; code developed with AI assistance and validated by automated tests and bench measurement. The engineering log and the commit messages are also written with AI assistance, from decisions and measurements made by the author. The log records those decisions and their reasoning — including the times a generated tool was wrong and the bench proved it.'

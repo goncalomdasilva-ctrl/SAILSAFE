@@ -1,0 +1,101 @@
+﻿Peca;Comprimento mm;Largura max mm;Espessura mm;Detalhes
+P1_01;600;146;4;
+P1_02;600;146;4;
+P1_03;600;146;4;
+P1_04;600;146;4;
+P2_01;600;108;4;
+P2_02;600;108;4;
+P3_01;600;108;4;"escotilha da bateria, 155 × 55, centro (141 | 60); escotilha do motor, 155 × 55, centro (492,5 | 54); cabos para a caixa, 24 × 30, pontas redondas, centro (285 | 22); chave de corte (loop key), 16 × 30, pontas redondas, centro (326 | 82)"
+P3_02;600;108;4;"escotilha da bateria, 155 × 55, centro (141 | 60); escotilha do motor, 155 × 55, centro (492,5 | 54); cabos para a caixa, 24 × 30, pontas redondas, centro (285 | 22); chave de corte (loop key), 16 × 30, pontas redondas, centro (326 | 82)"
+P4_01;116;146;4;"ponta do motor, Ø25, centro (58 | 22); tubo de refrigeração, Ø8, centro (38 | 70); tubo de refrigeração, Ø8, centro (78 | 70)"
+P4_02;116;146;4;"ponta do motor, Ø25, centro (58 | 22); tubo de refrigeração, Ø8, centro (38 | 70); tubo de refrigeração, Ø8, centro (78 | 70)"
+P5_01;108;138;4;"camisa de água do motor, 36 × 46, topo redondo, centro (54 | 23); tubo de refrigeração, Ø8, centro (34 | 66); tubo de refrigeração, Ø8, centro (74 | 66); colar 2 a 2 = 8 mm"
+P5_02;108;138;4;"camisa de água do motor, 36 × 46, topo redondo, centro (54 | 23); tubo de refrigeração, Ø8, centro (34 | 66); tubo de refrigeração, Ø8, centro (74 | 66); colar 2 a 2 = 8 mm"
+P5_03;108;138;4;"camisa de água do motor, 36 × 46, topo redondo, centro (54 | 23); tubo de refrigeração, Ø8, centro (34 | 66); tubo de refrigeração, Ø8, centro (74 | 66); colar 2 a 2 = 8 mm"
+P5_04;108;138;4;"camisa de água do motor, 36 × 46, topo redondo, centro (54 | 23); tubo de refrigeração, Ø8, centro (34 | 66); tubo de refrigeração, Ø8, centro (74 | 66); colar 2 a 2 = 8 mm"
+P6_01;173;70;4;
+P6_02;173;70;4;
+P7_01;173;62;4;
+P7_02;173;62;4;
+P7_03;173;62;4;
+P7_04;173;62;4;
+P8_01;62;62;4;cabos da bateria, 40 × 26, pontas redondas, centro (31 | 38)
+P8_02;62;62;4;cabos da bateria, 40 × 26, pontas redondas, centro (31 | 38)
+P8_03;62;62;4;lisa
+P8_04;62;62;4;lisa
+P9_01;185;85;4;
+P9_02;185;85;4;
+P9_03;185;85;4;
+P9_04;185;85;4;
+P10_01;185;85;4;vazado ao centro, 155 × 55, centro (92,5 | 42,5)
+P10_02;185;85;4;vazado ao centro, 155 × 55, centro (92,5 | 42,5)
+P10_03;185;85;4;vazado ao centro, 155 × 55, centro (92,5 | 42,5)
+P10_04;185;85;4;vazado ao centro, 155 × 55, centro (92,5 | 42,5)
+P11_01;153;53;4;
+P11_02;153;53;4;
+P11_03;153;53;4;
+P11_04;153;53;4;
+P12_01;209;124;4;Trapézio 124 / 10, já com 3 mm a mais de cada lado
+P12_02;209;124;4;Trapézio 124 / 10, já com 3 mm a mais de cada lado
+P13_01;208;124;4;Trapézio 124 / 10, já com 3 mm a mais de cada lado
+P13_02;208;124;4;Trapézio 124 / 10, já com 3 mm a mais de cada lado
+P14_01;214;153;4;Trapézio 153 / 100, já com 3 mm a mais de cada lado
+P14_02;214;153;4;Trapézio 153 / 100, já com 3 mm a mais de cada lado
+P14_03;214;153;4;Trapézio 153 / 100, já com 3 mm a mais de cada lado
+P14_04;214;153;4;Trapézio 153 / 100, já com 3 mm a mais de cada lado
+TR1_01;334;40;4;colar 2 a 2 = 8 mm
+TR1_02;334;40;4;colar 2 a 2 = 8 mm
+TR1_03;334;40;4;colar 2 a 2 = 8 mm
+TR1_04;334;40;4;colar 2 a 2 = 8 mm
+TR1_05;334;40;4;colar 2 a 2 = 8 mm
+TR1_06;334;40;4;colar 2 a 2 = 8 mm
+TR1_07;334;40;4;colar 2 a 2 = 8 mm
+TR1_08;334;40;4;colar 2 a 2 = 8 mm
+TR2_01;334;29;4;colar 2 a 2 = 8 mm
+TR2_02;334;29;4;colar 2 a 2 = 8 mm
+TR2_03;334;29;4;colar 2 a 2 = 8 mm
+TR2_04;334;29;4;colar 2 a 2 = 8 mm
+TR2_05;334;29;4;colar 2 a 2 = 8 mm
+TR2_06;334;29;4;colar 2 a 2 = 8 mm
+TR2_07;334;29;4;colar 2 a 2 = 8 mm
+TR2_08;334;29;4;colar 2 a 2 = 8 mm
+TR3_01;45;40;4;colar 2 a 2 = 8 mm
+TR3_02;45;40;4;colar 2 a 2 = 8 mm
+TR3_03;45;40;4;colar 2 a 2 = 8 mm
+TR3_04;45;40;4;colar 2 a 2 = 8 mm
+TR3_05;45;40;4;colar 2 a 2 = 8 mm
+TR3_06;45;40;4;colar 2 a 2 = 8 mm
+TR3_07;45;40;4;colar 2 a 2 = 8 mm
+TR3_08;45;40;4;colar 2 a 2 = 8 mm
+TR4_01;342;40;4;cabos para a caixa estanque, 90 × 24, pontas redondas, centro (171 | 20)
+TR4_02;342;40;4;lisa
+TR5_01;342;37;4;"cabos do casco, 30 × 24, pontas redondas, centro (86 | 18,5); cabos do casco, 30 × 24, pontas redondas, centro (256 | 18,5)"
+TR5_02;342;37;4;lisa
+TR6_01;45;40;4;
+TR6_02;45;40;4;
+L1_01;170;28;4;colar 2 a 2 = 8 mm
+L1_02;170;28;4;colar 2 a 2 = 8 mm
+L1_03;170;28;4;colar 2 a 2 = 8 mm
+L1_04;170;28;4;colar 2 a 2 = 8 mm
+L2_01;45;28;4;colar 2 a 2 = 8 mm
+L2_02;45;28;4;colar 2 a 2 = 8 mm
+L2_03;45;28;4;colar 2 a 2 = 8 mm
+L2_04;45;28;4;colar 2 a 2 = 8 mm
+C1_01;45;20;4;
+C1_02;45;20;4;
+C1_03;45;20;4;
+C1_04;45;20;4;
+C1_05;45;20;4;
+C1_06;45;20;4;
+C1_07;45;20;4;
+C1_08;45;20;4;
+J1_01;40;32;4;
+J1_02;40;32;4;
+J1_03;40;32;4;
+J1_04;40;32;4;
+J2_01;40;42;4;
+J2_02;40;42;4;
+J3_01;34;32;4;
+J3_02;34;32;4;
+J4_01;66;48;4;"encaixe da tampa, 42 × 36, aberto em baixo, centro (33 | 18); parafuso, Ø3, centro (6 | 12); parafuso, Ø3, centro (6 | 36); parafuso, Ø3, centro (60 | 12); parafuso, Ø3, centro (60 | 36)"
+J4_02;66;48;4;"encaixe da tampa, 42 × 36, aberto em baixo, centro (33 | 18); parafuso, Ø3, centro (6 | 12); parafuso, Ø3, centro (6 | 36); parafuso, Ø3, centro (60 | 12); parafuso, Ø3, centro (60 | 36)"

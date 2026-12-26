@@ -9,10 +9,13 @@ Preços vistos a 25-12-2026 nas páginas das lojas, com IVA e **sem portes**. Al
 | [LilyGO LoRa32 V2.1_1.6.1, 868 MHz, antena incluída](https://www.botnroll.com/en/esp32/5058-lora32-v2-1-1-6-esp32-t3-s3-paxcounter-sx1276-version-866mhz-oled-0-96-sd-card-slot-lilygo-q168.html) | 2 | Botnroll | 28,20 € | 56,40 € |
 | [Relé Rayex AM3-12CF, 12 V, 80 A](https://mauser.pt/catalog/product_info.php?products_id=083-0025) | 2 | Mauser | 5,56 € | 11,12 € |
 | [Módulo MOSFET LR7843 com optoacoplador](https://www.botnroll.com/en/solid-state/3139-power-mosfet-module-lr7843-hexfet-30vdc-161a.html) | 2 | Botnroll | 1,95 € | 3,90 € |
-| **Subtotal rádio e corte** | | | | **71,42 €** |
-| Raspberry Pi Camera Module 3 Wide (SC0874) | 1 | ver abaixo | | |
+| [Bucim PG9 com porca e O-ring, para cabos de 4 a 6 mm](https://mauser.pt/302-4308/bucim-cinza-pg09-para-cabos-4-6mm-ip68-c-porca) | 3 | Mauser | 0,34 € | 1,02 € |
+| [Cabo de 6 fios de 0,22 mm², Ø4,5 mm, ao metro](https://mixtronica.com/cabos-em-rolo-audio-video-informatica/22290-cabo-6-condutores-0-22mm-metro.html) | 2 m | Mixtrónica | 0,49 € | 0,98 € |
+| **Subtotal rádio, corte, bucins e cabo** | | | | **73,42 €** |
 
-### Onde comprar a câmara
+O cabo da Mixtrónica é de alumínio cobreado (CCA), que parte com mais facilidade do que o cobre. Se encontrares igual em cobre, é melhor. Qualquer cabo de alarme de 6 × 0,22 com 4 a 6 mm de diâmetro serve.
+
+### Onde comprar a câmara (Raspberry Pi Camera Module 3 Wide, SC0874)
 
 | Loja | Preço | Nota |
 | --- | --- | --- |
@@ -20,7 +23,7 @@ Preços vistos a 25-12-2026 nas páginas das lojas, com IVA e **sem portes**. Al
 | [Botnroll](https://www.botnroll.com/en/cams/4930-raspberry-pi-camera-module-v3-12mp-120.html) | 42,70 € | É a Wide confirmada; vem na mesma encomenda dos LoRa |
 | [Fnac](https://www.fnac.pt/SearchResult/ResultList.aspx?Search=raspberry+pi+camera+module+3) | 51,08 €, portes grátis | Com o cartão de 50 € pagas 1,08 €. **O anúncio não diz se é a Wide** |
 
-**Total:** 111,41 € com a câmara da Mauser, ou 72,50 € do teu bolso com o cartão Fnac.
+**Total:** 113,41 € com a câmara da Mauser, ou 74,50 € do teu bolso com o cartão Fnac.
 
 ## 2. Miudezas, sem preço confirmado
 
@@ -30,6 +33,9 @@ Estimativa minha: 15 a 25 € no total.
 - 1 retalho de acrílico de 3 mm, 60 × 40 mm (loja de acrílicos ou reclamos; na Leroy Merlin não encontrei 3 mm em formato pequeno)
 - Borracha EPDM de 1,5 mm, 60 × 40 mm
 - 4 parafusos M3 × 20 inox, porcas e anilhas vedantes; 4 M2 × 6 e porcas
+- Pinos macho de 2,54 mm (2 por ESC), para encaixar na ficha do ESC
+- 1 tampão para o bucim de reserva, ou um bocado de varão de 5 mm
+- 3 resistências de 10 kΩ e 3 de 2 kΩ, se ainda não estiverem separadas
 - 2 díodos 1N4007
 - Terminais Faston de 9,5 mm e 6,3 mm, para o cabo que usares
 - 1 interruptor para o corte em terra e 1 powerbank pequena
@@ -43,7 +49,7 @@ Estimativa minha: 15 a 25 € no total.
 | 2 ESC ZTW Shark 40 A e 2 motores com jato | Em mãos | Nada |
 | GPS NEO-8M, BNO055, ADS1015 | Em mãos e a responder | Nada |
 | Caixa IP66 204 × 155 × 100 | Em mãos (306 g) | Medir a altura da tampa |
-| LiPo 3S 2200 | Em mãos | Nada |
+| LiPo 3S 2200 e fusível em linha | Em mãos (fusível confirmado a 25-12) | Nada |
 | LiPo 3S 5000 | O log de 25-09 diz que só há uma; hoje disseste que são duas | Confirmar |
 | Loop key XT90-S e fusível de 30 A | Em mãos, sem quantidade registada | São precisos dois conjuntos |
 | Relés, módulos de comando, rádio, câmara | Não existem | Secção 1 |

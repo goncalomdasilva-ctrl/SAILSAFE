@@ -3273,3 +3273,77 @@ posto por cima e verificado outra vez.
 
 #### Em aberto
 - OPEN-020 e OPEN-021 continuam por fechar. Nada foi montado nem ensaiado.
+
+### 2026-12-25 (sessão 3 — três bucins e um cabo de 6 fios por casco)
+
+Sessão de secretária, com assistência de IA, em cima da R7. **Nada foi comprado, furado ou
+ligado.**
+
+#### Decisões técnicas
+- **A bateria de 2200 e o seu fusível em linha ficam na caixa IP66** (Gonçalo). Saiu do modelo
+  o distribuidor de fusíveis, que não existe.
+- **O rasgo de 90 × 24 na TR4 fica como está.** A alternativa era fazer na madeira só três furos
+  para os bucins. Quem veda é a caixa; três furos obrigavam a alinhar madeira e caixa ao
+  milímetro e não deixavam passar fichas.
+- **Três bucins PG9 na face de trás da caixa**, a 16 mm do fundo e a 30 mm uns dos outros. Os
+  dos lados levam um cabo de 6 fios por casco; o do meio é reserva.
+- **Montados ao contrário**, só com a porca por fora: entre a caixa e a travessa há 6,5 mm e a
+  rosca sai 5 mm no modelo.
+- **GND comum sem cabo próprio:** pelo fio preto da ficha de cada ESC, como decidido a 19-07.
+- **A resistência de 10 kΩ do sense fica no casco** e a de 2 kΩ na caixa, para o fio fino não
+  levar a bateria direta.
+
+#### Trabalho realizado
+- `build_eletronica_v1.py`: bucins, cabos, fusível em linha, condensador, baterias dos motores e
+  fichas. `build_madeira_v8.py`: dois canais na espuma; nenhuma peça de madeira mudou (comparado
+  sólido a sólido com o modelo anterior).
+- Gabarito com a face de trás, imagens novas, página 3D com a eletrónica e os cabos, e imagens
+  do `SAILSAFE_madeira_v8` refeitas para a R7.
+- Secção 10 de `docs/Camara_radio_corte_v1.md`: ligação fio a fio, GND, canais e medidas em
+  falta. Site atualizado: madeira de 4 mm, saída dos cabos, GND e estado do corte remoto.
+
+#### Verificado no modelo
+- Sem choques entre a eletrónica, os cabos e a madeira R7. Os três bucins cabem na abertura de
+  90 × 24 (ocupam 82 mm).
+
+#### Problemas / limitações
+- As medidas dos bucins são típicas de PG9, não da peça comprada.
+- Os canais na espuma e as posições dentro da caixa são indicativos.
+- **Os servos dos bocais continuam por decidir** (estão no esquema, não no firmware). Se
+  existirem, o cabo tem de ser de 8 fios.
+- O interruptor estanque da eletrónica ainda não tem lugar no desenho.
+- OPEN-020 e OPEN-021 continuam por fechar.
+
+#### Próximo passo
+- Medir a caixa, confirmar a continuidade do fio preto dos ESCs e decidir os servos antes de
+  comprar cabo.
+
+### 2026-12-25 (sessão 4 — três furos na TR4, bocais fixos e cabo desenhado fio a fio)
+
+Sessão de secretária, com assistência de IA. **Nada foi comprado, furado ou ligado.**
+
+#### Decisões técnicas
+- **Lista de corte R8: a TR4 leva 3 furos de Ø20** em vez da abertura de 90 × 24 (Gonçalo). Na
+  sessão 3 tinha ficado a abertura, com o argumento de que os furos tinham de acertar ao
+  milímetro. O argumento era fraco: pela madeira só passa o cabo, com cerca de 7 mm de folga
+  para cada lado, porque a porca do bucim fica no espaço entre a caixa e a travessa.
+- **Bocais dos jatos fixos, sem servos, por agora** (Gonçalo). A manobra é só diferencial. O
+  cabo fica com 6 fios e a divergência entre o esquema (SRV_E/SRV_D) e o firmware resolve-se a
+  favor do firmware.
+- **Cabo de alarme de 6 × 0,22 mm², com manga**, e não fios soltos entrançados: o bucim só veda
+  à volta de uma manga redonda.
+- **Sem ficha de 6 pinos.** O ESC já traz ficha e o módulo do relé tem bornes.
+
+#### Trabalho realizado
+- `lista_corte_4mm.py` em R8, PDF e CSV novos; R7 arquivada em `archive/madeira_4mm_R7/`.
+- Modelo e página 3D com os 6 fios nas duas pontas de cada cabo; duas imagens novas.
+- Secção 10 de `docs/Camara_radio_corte_v1.md` com cores, montagem passo a passo e bocais.
+- Site: a manobra passa a ser descrita como só diferencial.
+
+#### Verificado no modelo
+- Só a TR4 com furos mudou na madeira. Sem choques com os cabos nem com os bucins.
+
+#### Em aberto
+- **A altura dos furos na madeira depende da caixa real** (OPEN-021). Confirmar antes de mandar
+  cortar a TR4.
+- Lugar do interruptor da eletrónica. OPEN-020 continua por decidir.

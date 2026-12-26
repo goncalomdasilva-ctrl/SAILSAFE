@@ -28,8 +28,8 @@ except ImportError:            # o modelo 3D só precisa da tabela, não do PDF
     def HexColor(_):
         return None
 
-DATA = "23.12.2026"
-REVISAO = "R7"
+DATA = "25.12.2026"
+REVISAO = "R8"
 
 ESP_FUNDO = 4.0            # contraplacado do fundo
 MOTOR = 24.0               # diâmetro da ponta do motor, que tem 5 mm livres
@@ -94,9 +94,9 @@ PECAS = [
     peca("TR1", "Travessa da frente e de trás, face", 8, 334, 40, notas=[COLAR]),
     peca("TR2", "Travessa da frente e de trás, cima / baixo", 8, 334, 29, notas=[COLAR]),
     peca("TR3", "Travessa da frente e de trás, topo", 8, 45, 40, notas=[COLAR]),
-    peca("TR4", "Travessa do meio, face", 2, 342, 40, sub=(1, "com abertura", "lisa"),
-         abre=[("rasgo", 171, 20, 90, 24, "cabos para a caixa estanque")],
-         notas=["1 peça com a abertura e 1 lisa."]),
+    peca("TR4", "Travessa do meio, face", 2, 342, 40, sub=(1, "com furos", "lisa"),
+         abre=[("furo", x, 20, 20, "cabo para a caixa estanque") for x in (141, 171, 201)],
+         notas=["1 peça com os 3 furos e 1 lisa."]),
     peca("TR5", "Travessa do meio, cima / baixo", 2, 342, 37, sub=(1, "com aberturas", "lisa"),
          abre=[("rasgo", 86, 18.5, 30, 24, "cabos do casco"),
                ("rasgo", 256, 18.5, 30, 24, "cabos do casco")],
@@ -379,7 +379,7 @@ def desenho(c, p, topo):
             k = min(3, r * 0.6)
             c.line(cx - k, cy, cx + k, cy)
             c.line(cx, cy - k, cx, cy + k)
-        if p["ref"] == "J4":
+        if p["ref"] in ("J4", "TR4"):                  # furos juntos: nome por cima
             rotulo(c, cx - larg(t, 7.5, True) / 2, cy + r + 4, t, 7.5)
         elif 2 * r > larg(t, 9, True) + 6 and alto > 24:
             txt(c, cx, cy + 4, t, 9, VERM, True, "c")
@@ -491,7 +491,10 @@ def pagina_plano(c, arr, sobra):
                 abertura(c, a, px, py, esc)
             for a in p["abre"]:
                 r = a[3] / 2 * esc
-                if a[0] == "furo" and a[3] > 5:
+                if p["ref"] == "TR4":
+                    if a is p["abre"][-1]:
+                        txt(c, px(a[1]) + r + 1.5, py(a[2]) - 1.6, "%d × Ø%s" % (len(p["abre"]), n(a[3])), 4.8, VERM, True)
+                elif a[0] == "furo" and a[3] > 5:
                     txt(c, px(a[1]) + r + 1, py(a[2]) - 1.6, "Ø%s" % n(a[3]), 4.8, VERM, True)
                 elif a[0] == "arco":
                     txt(c, px(a[1]), py(8), "%s×%s" % (n(a[3]), n(a[4])), 3.6, VERM, True, "c")

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>SAILSAFE em 3D</title>
-<meta name="claude:search" content="Modelo 3D do catamarã SAILSAFE em contraplacado de 4 mm. Roda-se com o dedo ou o rato, abre-se por dentro, separam-se as peças e vê-se o caminho dos cabos. Tocar numa peça mostra o nome e as medidas. Visualizador 3D, vista explodida, modelo CAD.">
+<meta name="claude:search" content="Modelo 3D do catamarã SAILSAFE em contraplacado de 4 mm. Roda-se com o dedo ou o rato, abre-se por dentro, vê-se a eletrónica, a câmara, a antena, os bucins e o caminho dos cabos, e separam-se as peças. Tocar numa peça mostra o nome e as medidas. Visualizador 3D, vista explodida, modelo CAD.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 :root{color-scheme:light}
@@ -135,7 +135,8 @@ function mostra(m) {
     if (m === 'dentro') v = v && !casco && !(p.grupo === 'tampa_jato_EB' && /lado_b|cima/.test(p.nome));
     if (m === 'espuma') v = !casco && !/^P12/.test(p.nome) || p.grupo !== 'casco_EB';
     if (m === 'cabos') v = v && !casco && p.grupo !== 'T3' && !/TR5_cima|TR4_face_re/.test(p.nome) && !(p.grupo === 'casco_EB' && p.ref[0] === 'L');
-    if (p.tipo === 'cabo') v = m === 'cabos';
+    if (p.tipo === 'cabo') v = m === 'cabos' || m === 'dentro';
+    if (p.tipo === 'elet' && m === 'espuma' || p.nome.startsWith('antena') && m === 'cabos') v = false;
     p.ver = v;
   }
   for (const b of document.querySelectorAll('[data-m]')) b.setAttribute('aria-pressed', b.dataset.m === m);
@@ -143,14 +144,20 @@ function mostra(m) {
 }
 function marca(p) {
   sel = p;
-  const outros = {motor: 'Motor', camisa: 'Camisa de água', jato: 'Jato (forma simplificada)', acoplador: 'Peça prateada que liga os veios', caixa: 'Caixa estanque', cabo: 'Cabo entre a caixa e o casco', bucim: 'Bucim: aperta e veda o cabo no furo da caixa'};
-  info.textContent = !p ? AJUDA : p.tipo === 'espuma' ? 'Espuma (corta-se à mão)' : p.tipo === 'junta' ? 'Junta de neopreno, 3 mm' : NOMES[p.ref] || outros[p.nome.split('_')[0]] || p.nome;
+  const outros = {motor: 'Motor', camisa: 'Camisa de água', jato: 'Jato (forma simplificada)', acoplador: 'Peça prateada que liga os veios', caixa: 'Caixa estanque', bucim: 'Bucim PG9: aperta e veda o cabo no furo da caixa',
+    cabo_6_fios: 'Cabo com 6 fios lá dentro, de cores diferentes', fio1: 'Fio 1, amarelo: sinal do ESP32 para o ESC', fio2: 'Fio 2, preto: GND do ESC', fio3: 'Fio 3, azul: sinal da placa LoRa para o relé', fio4: 'Fio 4, branco: GND do módulo do relé', fio5: 'Fio 5, vermelho: tensão da bateria, para o ADC', fio6: 'Fio 6, verde: reserva',
+    resistencia: 'Resistência de 10k', borne_GND: 'Ligador do GND comum', borne_modulo: 'Entrada do módulo do relé', cabo_propulsao: 'Cabo da bateria do motor', bucim_PG9_reserva: 'Bucim de reserva, tapado', ficha_ESC: 'Ficha do ESC',
+    janela: 'Janela da câmara', camara: 'Câmara', bateria: 'Bateria da eletrónica, 3S 2200', raspberry: 'Raspberry Pi 4', esp32: 'ESP32 dos motores', bno055: 'BNO055 (rumo)', gps: 'GPS',
+    conversor: 'Conversor DC-DC de 5 V', condensador: 'Condensador dos 5 V', fusivel: 'Fusível de 40 A do casco', fusivel_eletronica: 'Fusível da bateria de 2200', ads1015: 'ADC ADS1015 (mede as tensões)',
+    radio: 'Placa de rádio LoRa', antena: 'Antena LoRa 868 MHz', rele: 'Relé de 80 A', modulo: 'Módulo que liga o relé', ESC: 'ESC de 40 A', LiPo: 'Bateria do motor, 3S 5000'};
+  const outro = p && (Object.keys(outros).filter(k => p.nome.startsWith(k)).sort((a, b) => b.length - a.length)[0]);
+  info.textContent = !p ? AJUDA : p.tipo === 'espuma' ? 'Espuma (corta-se à mão)' : p.tipo === 'junta' ? 'Junta de neopreno, 3 mm' : NOMES[p.ref] || outros[outro] || p.nome;
   pede();
 }
 
 // ---------------------------------------------------------- etiquetas
-const etiquetas = [['Caixa estanque', [290, 0, 250]], ['Bucins no furo da caixa', [405, 0, 200]], ['Abertura de 90 × 24 (TR4)', [512, 0, 140]],
-  ['Travessa do meio, oca', [500, -135, 186]], ['Desce para o casco, 30 × 24', [455, 150, 186]], ['Chave de corte (rasgo D)', [526, -145, 146]]].map(([t, q]) => {
+const etiquetas = [['Caixa estanque', [290, 0, 250]], ['3 bucins PG9', [440, 0, 178]], ['3 furos de 20 (TR4)', [512, 0, 140]],
+  ['Travessa do meio, oca', [485, -140, 186]], ['Desce para o casco, 30 × 24', [540, 90, 125]], ['Chave de corte (rasgo D)', [526, -145, 146]], ['Relé e ESC', [690, 117, 134]]].map(([t, q]) => {
   const e = document.createElement('div'); e.className = 'et'; e.textContent = t; caixa.appendChild(e); return [e, q];
 });
 function etiqueta() {
@@ -213,7 +220,7 @@ tela.addEventListener('wheel', e => { e.preventDefault(); dist = Math.max(60, Ma
 function toca(e) {
   const r = tela.getBoundingClientRect(), a = ((e.clientX - r.left) / r.width * 2 - 1) * FOV * r.width / r.height, b = (1 - (e.clientY - r.top) / r.height * 2) * FOV;
   const dir = uni(soma(soma(soma([0, 0, 0], eixos.x, a), eixos.y, b), eixos.z, -1));
-  let perto = 1e9, quem = null;
+  let perto = 1e9, quem = null, vidro = null;          // a caixa é transparente: conta o que está lá dentro
   for (const p of pecas) {
     if (!p.ver) continue;
     const o = soma(eixos.o, p.d, -abre);
@@ -222,10 +229,11 @@ function toca(e) {
       if (Math.abs(k) < 1e-9) continue;
       const s = sub(o, A), m = esc(s, h) / k; if (m < 0 || m > 1) continue;
       const q = vet(s, u), n = esc(dir, q) / k; if (n < 0 || m + n > 1) continue;
-      const t = esc(v, q) / k; if (t > 0 && t < perto) { perto = t; quem = p; }
+      const t = esc(v, q) / k; if (t <= 0) continue;
+      if (p.nome === 'caixa_IP66') vidro = p; else if (t < perto) { perto = t; quem = p; }
     }
   }
-  marca(quem);
+  marca(quem || vidro);
 }
 
 // -------------------------------------------------------------- arranque

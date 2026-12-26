@@ -20,8 +20,8 @@ export const PARTS = {
   casco_direito: {
     sub: 'structure', qty: 2,
     name: P('Casco de estibordo', 'Starboard hull'),
-    desc: P('Núcleo em XPS de célula fechada com pele híbrida: contraplacado marítimo de 3 mm nas zonas planas (X 200–800) e laminação em fibra de vidro 200 g/m² + epóxi na proa em cunha (X 0–200). Arestas e fundo com fita de fibra e selagem epóxi.',
-            'Closed-cell XPS core with a hybrid skin: 3 mm marine plywood over the flat prismatic region (X 200–800) and 200 g/m² fibreglass + epoxy lamination over the wedge bow (X 0–200). Edges and bottom taped with fibreglass and epoxy-sealed.'),
+    desc: P('Núcleo em XPS de célula fechada com pele em contraplacado marítimo de okoumé de 4 mm, incluindo as quatro faces planas da proa em cunha (X 0–200). Arestas com fibra de vidro e selagem epóxi.',
+            'Closed-cell XPS core with a 4 mm okoume marine plywood skin, including the four flat faces of the wedge bow (X 0–200). Edges reinforced with fibreglass and epoxy-sealed.'),
     specs: [P('800 × 116 × 146 mm', '800 × 116 × 146 mm'),
             P('Zona prismática: X 200–800 mm', 'Prismatic region: X 200–800 mm'),
             P('Semiângulo de entrada: 15,5°', 'Entry half-angle: 15.5°'),
@@ -71,9 +71,9 @@ export const PARTS = {
   transom_insert_dir: {
     sub: 'structure', qty: 2,
     name: P('Reforço de espelho de popa', 'Transom insert'),
-    desc: P('Placa de contraplacado de 9–10 mm integrada na popa e laminada à estrutura, para que os parafusos do waterjet nunca apertem contra XPS. Os furos são selados com epóxi antes da montagem final.',
-            'A 9–10 mm plywood plate built into the transom and laminated to the structure, so waterjet fasteners never clamp against XPS. Holes are epoxy-sealed before final assembly.'),
-    specs: [P('110 × 140 mm · 9 mm', '110 × 140 mm · 9 mm')],
+    desc: P('Duas camadas de contraplacado de 4 mm coladas por dentro da popa, para que os parafusos do waterjet nunca apertem contra XPS. Os furos são selados com epóxi antes da montagem final.',
+            'Two 4 mm plywood layers bonded inside the transom, so waterjet fasteners never clamp against XPS. Holes are epoxy-sealed before final assembly.'),
+    specs: [P('108 × 138 mm · 8 mm', '108 × 138 mm · 8 mm')],
     status: 'validated'
   },
   transom_insert_esq: { alias: 'transom_insert_dir' },
@@ -104,11 +104,11 @@ export const PARTS = {
   caixa_IP66: {
     sub: 'compute', qty: 1,
     name: P('Caixa de eletrónica IP66', 'IP66 electronics enclosure'),
-    desc: P('Caixa comercial IP66 com tampa articulada, assente ao nível do convés. Todas as entradas de cabo passam por bucins PG7/PG9 — um furo sem bucim anula a classificação IP. Cada cabo forma um laço de gotejamento antes de entrar. A caixa não pode descer abaixo do convés: o túnel entre cascos tem 118 mm e a caixa tem 155 mm de largura.',
-            'Commercial IP66 enclosure with a hinged lid, seated at deck level. Every cable entry goes through a PG7/PG9 gland — an unglanded hole voids the IP rating. Each cable forms a drip loop before entering. It cannot sit below deck: the tunnel between hulls is 118 mm and the enclosure is 155 mm wide.'),
+    desc: P('Caixa comercial IP66 com tampa articulada, assente ao nível do convés. Os cabos saem por três bucins PG9 na face de trás, um por casco e um de reserva — um furo sem bucim anula a classificação IP. Daí passam por dentro da travessa do meio, que é oca, e descem para cada casco. A caixa não pode descer abaixo do convés: o túnel entre cascos tem 118 mm e a caixa tem 155 mm de largura.',
+            'Commercial IP66 enclosure with a hinged lid, seated at deck level. Cables leave through three PG9 glands on the rear face, one per hull and one spare — an unglanded hole voids the IP rating. From there they run inside the hollow middle crossbeam and drop into each hull. It cannot sit below deck: the tunnel between hulls is 118 mm and the enclosure is 155 mm wide.'),
     specs: [P('204 × 155 × 100 mm', '204 × 155 × 100 mm'),
             P('Fundo z = 152 · topo z = 252 mm', 'Base z = 152 · top z = 252 mm'),
-            P('Bucins PG7 / PG9', 'PG7 / PG9 glands')],
+            P('3 bucins PG9', '3 × PG9 glands')],
     status: 'validated'
   },
   raspberry_pi_4: {
@@ -186,8 +186,8 @@ export const PARTS = {
   bateria_5000_dir: {
     sub: 'power', qty: 2,
     name: P('LiPo 3S 5000 mAh — propulsão', 'LiPo 3S 5000 mAh — propulsion'),
-    desc: P('Uma bateria de propulsão por casco, alojada abaixo do convés com forro interior em contraplacado de 3 mm selado a epóxi — o LiPo nunca contacta o XPS. Foi esta decisão que baixou o centro de gravidade de ≈142 para ≈107 mm. O carregamento é sempre feito fora do barco, em saco ou superfície ignífuga.',
-            'One propulsion battery per hull, housed below deck in an epoxy-sealed 3 mm plywood liner — the LiPo never touches the XPS. This decision is what dropped the centre of gravity from ≈142 to ≈107 mm. Charging is always done outside the boat, in a fireproof bag or on a fireproof surface.'),
+    desc: P('Uma bateria de propulsão por casco, alojada abaixo do convés com forro interior em contraplacado de 4 mm selado a epóxi — o LiPo nunca contacta o XPS. Foi esta decisão que baixou o centro de gravidade de ≈142 para ≈107 mm. O carregamento é sempre feito fora do barco, em saco ou superfície ignífuga.',
+            'One propulsion battery per hull, housed below deck in an epoxy-sealed 4 mm plywood liner — the LiPo never touches the XPS. This decision is what dropped the centre of gravity from ≈142 to ≈107 mm. Charging is always done outside the boat, in a fireproof bag or on a fireproof surface.'),
     specs: [P('155 × 48 × 35 mm · 11,1 V', '155 × 48 × 35 mm · 11.1 V'),
             P('Fundo a z = 45 mm no CAD; decidido subir para z = 80 mm', 'Floor at z = 45 mm in the CAD; decision taken to raise it to z = 80 mm'),
             P('Posição em X por fechar após pesar a estrutura', 'X position to be settled once the structure is weighed'),
@@ -200,8 +200,8 @@ export const PARTS = {
   bateria_pi_2200: {
     sub: 'power', qty: 1,
     name: P('LiPo 3S 2200 mAh — eletrónica', 'LiPo 3S 2200 mAh — electronics'),
-    desc: P('Bateria dedicada à eletrónica, através do conversor DC-DC de 5 V. Os positivos das duas redes permanecem separados e as baterias nunca são ligadas em paralelo; existe uma única ligação de referência, em estrela, entre o GND da eletrónica e o barramento negativo de potência.',
-            'Dedicated electronics battery feeding the 5 V DC-DC converter. The two positive rails stay separate and the batteries are never paralleled; a single star reference bonds electronics ground to the power negative bus.'),
+    desc: P('Bateria dedicada à eletrónica, através do conversor DC-DC de 5 V. Os positivos das duas redes permanecem separados e as baterias nunca são ligadas em paralelo; a única referência comum é o fio preto da ficha de cada ESC, que chega ao GND da eletrónica dentro da caixa.',
+            'Dedicated electronics battery feeding the 5 V DC-DC converter. The two positive rails stay separate and the batteries are never paralleled; the only common reference is the black wire of each ESC lead, which reaches electronics ground inside the enclosure.'),
     specs: [P('35 × 105 × 25 mm · 11,1 V (3S)', '35 × 105 × 25 mm · 11.1 V (3S)'),
             P('Fusível 10 A + interruptor estanque', '10 A fuse + sealed switch')],
     status: 'validated'
@@ -262,11 +262,11 @@ export const PARTS = {
   waterjet_dir: {
     sub: 'propulsion', qty: 2,
     name: P('Unidade waterjet', 'Waterjet unit'),
-    desc: P('Propulsão por jato de água, uma unidade por casco. A manobra combina empuxo diferencial entre os dois lados com um bocal orientável accionado por servo, comandado pelo ESP32 (sinais SRV_E e SRV_D do esquema elétrico). Não existe leme. A autoridade de guinada por diferencial vem do braço de 234 mm entre os dois eixos. As unidades estão em mãos e formam uma só peça com o motor; a geometria aqui representada é anterior à chegada delas — um volume de referência, não o componente real. O firmware ainda só comanda os dois ESCs: as saídas de servo dos bocais estão por escrever.',
-            'Waterjet propulsion, one unit per hull. Steering combines differential thrust between the two sides with a servo-actuated steering nozzle driven by the ESP32 (signals SRV_E and SRV_D in the electrical schematic). There is no rudder. Differential yaw authority comes from the 234 mm arm between the two axes. The units are in hand and form a single part with the motor; the geometry shown predates their arrival — a reference envelope, not the real component. The firmware still drives only the two ESCs: the nozzle servo outputs are yet to be written.'),
+    desc: P('Propulsão por jato de água, uma unidade por casco. A manobra faz-se só por empuxo diferencial entre os dois lados, com os bocais fixos a direito. Não existe leme. A autoridade de guinada vem do braço de 234 mm entre os dois eixos. As unidades estão em mãos e formam uma só peça com o motor; a geometria aqui representada é anterior à chegada delas — um volume de referência, não o componente real. O esquema elétrico ainda prevê servos nos bocais (sinais SRV_E e SRV_D), que ficaram de fora desta fase.',
+            'Waterjet propulsion, one unit per hull. Steering is by differential thrust alone, with the nozzles fixed straight aft. There is no rudder. Yaw authority comes from the 234 mm arm between the two axes. The units are in hand and form a single part with the motor; the geometry shown predates their arrival — a reference envelope, not the real component. The electrical schematic still shows nozzle servos (signals SRV_E and SRV_D), which are left out of this phase.'),
     specs: [P('Ø24 × 95 mm (volume de referência)', 'Ø24 × 95 mm (reference envelope)'),
             P('Ultrapassa o espelho em 15 mm', 'Extends 15 mm past the transom'),
-            P('Bocal orientável por servo', 'Servo-actuated steering nozzle'),
+            P('Bocal fixo, a direito', 'Fixed nozzle, straight aft'),
             P('Em mãos; por ensaiar em bancada', 'In hand; bench test pending')],
     status: 'open'
   },
@@ -311,7 +311,7 @@ export const SPECS = [
   { g:'prop', k:P('Configuração','Configuration'), v:'2 × waterjet', s:'validated' },
   { g:'prop', k:P('Motores','Motors'), v:'2 × 2440 KV4500 · 300 W', s:'validated' },
   { g:'prop', k:P('ESCs','ESCs'), v:'2 × 40 A', s:'validated' },
-  { g:'prop', k:P('Manobra','Steering'), v:P('Diferencial + bocal por servo','Differential + servo nozzle'), s:'open' },
+  { g:'prop', k:P('Manobra','Steering'), v:P('Só diferencial, bocais fixos','Differential only, fixed nozzles'), s:'validated' },
   { g:'prop', k:P('Potência combinada','Combined power'), v:'600 W', s:'validated' },
   { g:'prop', k:P('Conjunto motor + waterjet','Motor + waterjet unit'), v:P('107 g cada (pesado)','107 g each (weighed)'), s:'validated' },
   { g:'prop', k:P('Rácio potência/peso','Power-to-weight'), v:'≈58–113 W/kg', s:'estimated' },
@@ -337,7 +337,7 @@ export const SPECS = [
   { g:'ctrl', k:P('Computador de bordo','On-board computer'), v:'Raspberry Pi 4 (2 GB)', s:'validated' },
   { g:'ctrl', k:P('Controlador de tempo real','Real-time controller'), v:'ESP32 DevKit', s:'validated' },
   { g:'ctrl', k:P('Ligação Pi ↔ ESP32','Pi ↔ ESP32 link'), v:'USB-C serial', s:'validated' },
-  { g:'ctrl', k:P('Saídas do ESP32','ESP32 outputs'), v:P('2 × PWM + 2 × servo','2 × PWM + 2 × servo'), s:'validated' },
+  { g:'ctrl', k:P('Saídas do ESP32','ESP32 outputs'), v:P('2 × PWM (um por ESC)','2 × PWM (one per ESC)'), s:'validated' },
   { g:'ctrl', k:P('Protocolo de comando','Command protocol'), v:'L:&lt;%&gt; R:&lt;%&gt;', s:'validated' },
   { g:'ctrl', k:P('Heartbeat','Heartbeat'), v:'5 Hz (200 ms)', s:'validated' },
   { g:'ctrl', k:P('Timeout de failsafe','Failsafe timeout'), v:P('≈1,1 s','≈1.1 s'), s:'validated' },

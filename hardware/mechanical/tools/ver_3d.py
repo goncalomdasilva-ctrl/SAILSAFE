@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """Barco em 3D numa só página, para abrir no telemóvel ou no browser, mesmo sem internet.
 
-Lê o modelo de build_madeira_v8.py e as medidas de lista_corte_4mm.py. A página é leve de
+Lê os modelos de build_madeira_v8.py e build_eletronica_v1.py e as medidas de lista_corte_4mm.py. A página é leve de
 propósito: malha simplificada, coordenadas a 0,1 mm, nenhuma biblioteca, e só desenha
 quando alguma coisa muda.
 
@@ -61,31 +61,6 @@ def malha(pontos, tris):
             lados.setdefault((min(u, v), max(u, v)), []).append(nrm)
     linhas = [k for k, ns in lados.items() if len(ns) != 2 or esc(*ns) < ARESTA]
     return vs, ts, linhas
-
-
-def tubo(pts, raio, lados=8, passo=6):
-    """tubo ao longo de uma curva suave que passa pelos pontos."""
-    q = [pts[0]] + list(pts) + [pts[-1]]
-    eixo = []
-    for i in range(1, len(q) - 2):
-        for s in range(passo):
-            t = s / passo
-            eixo.append(tuple(0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3)
-                              for a, b, c, d in zip(*q[i - 1:i + 3])))
-    eixo.append(tuple(pts[-1]))
-    vs, ts, lado = [], [], (0, 0, 1)
-    for i, p in enumerate(eixo):
-        tg = uni(menos(eixo[min(i + 1, len(eixo) - 1)], eixo[max(i - 1, 0)]))
-        lado = uni(menos(lado, tuple(c * esc(lado, tg) for c in tg)))
-        outro = vet(tg, lado)
-        for k in range(lados):
-            a = 2 * math.pi * k / lados
-            vs.append(tuple(p[j] + raio * (math.cos(a) * lado[j] + math.sin(a) * outro[j]) for j in range(3)))
-    for i in range(len(eixo) - 1):
-        for k in range(lados):
-            a, b = i * lados + k, i * lados + (k + 1) % lados
-            ts += [(a, b, b + lados), (a, b + lados, a + lados)]
-    return vs, ts
 
 
 def afasta(grupo, nome, y, ref):
@@ -166,24 +141,29 @@ def modelo():
               afasta(grupo, nome, (min(ys) + max(ys)) / 2, ref))
 
 
-def cabos():
-    """caminho dos cabos: caixa -> abertura da TR4 -> travessa oca -> rasgo da TR5 e da P3 -> casco."""
-    for l in (1, -1):
-        for k, c in enumerate(("d62828", "1d4ed8")):
-            y0, yy = l * (14 + k * 20), l * (80 + k * 10)
-            vs, ts = tubo([(405, y0, 178), (440, y0, 166), (470, y0, 166), (483, y0 + l * 14, 164 + k * 5),
-                           (485, yy - l * 22, 163 + k * 6), (485, yy, 152), (486, yy, 120), (520, l * (92 + k * 6), 95),
-                           (600, l * (108 + k * 8), 70), (690, l * (112 + k * 8), 50)], 2.6)
-            junta("cabos", "cabo", "", "cabo", c, *malha(vs, ts), [0, 0, 0])
-            hexa = [(x, y0 + 9.5 * math.cos(math.pi * i / 3), 166 + 9.5 * math.sin(math.pi * i / 3)) for x in (440, 462) for i in range(6)]
-            tr = [(i, (i + 1) % 6, (i + 1) % 6 + 6) for i in range(6)] + [(i, (i + 1) % 6 + 6, i + 6) for i in range(6)]
-            tr += [(0, i + 1, i) for i in range(1, 5)] + [(6, i + 6, i + 7) for i in range(1, 5)]
-            junta("cabos", "bucim", "", "cabo", "3a3f46", *malha(hexa, tr), [0, 0, 0])
+def eletronica():
+    """caixa por dentro, bucins, cabos e o que vai em cada casco, de build_eletronica_v1.py."""
+    sys.argv = ["build_eletronica_v1.py"]
+    lib = runpy.run_path(os.path.join(AQUI, "build_eletronica_v1.py"), run_name="lib")
+    for nome, (forma, c) in lib["pecas"].items():
+        if nome.startswith("caixa_IP66"):
+            continue                                     # já vem do modelo de madeira
+        pts, tris = [], []
+        for s in forma.solids().vals():
+            v, t = s.tessellate(0.4, 0.7)
+            tris += [tuple(i + len(pts) for i in x) for x in t]
+            pts += [(p.x, p.y, p.z) for p in v]
+        rgb = "".join("%02x" % round(255 * x) for x in lib["COR"][c].toTuple()[:3])
+        tipo = "cabo" if nome.startswith(("cabo", "bucim", "ficha", "fio", "resistencia")) else "elet"
+        ys = [p[1] for p in pts]
+        lado = 1 if sum(ys) > 0 else -1
+        no_casco = nome.endswith(("_EB", "_BB"))
+        junta("eletronica", nome, "", tipo, rgb, *malha(pts, tris), [0, lado * 170, 90] if no_casco else [0, 0, 640])
 
 
 if __name__ == "__main__":
     modelo()
-    cabos()
+    eletronica()
     nomes = {p["ref"]: "%s · %s · %s mm · %d no total" % (p["ref"], p["nome"], lista.medidas(p), p["qtd"]) for p in lista.PECAS}
     nomes["P12"] = "Proa (P12, P13 e P14)"
     html = open(os.path.join(AQUI, "ver_3d.html"), encoding="utf-8").read()
