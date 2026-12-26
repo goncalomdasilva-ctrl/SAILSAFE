@@ -1,6 +1,6 @@
 # SAILSAFE · Câmara, rádio LoRa e corte à distância
 
-Versão 1.1 · 26 de dezembro de 2026 · Trabalho de secretária, com assistência de IA. **Nada disto está comprado, montado ou ensaiado.**
+Versão 1.2 · 26 de dezembro de 2026 · Trabalho de secretária, com assistência de IA. **Nada disto está comprado, montado ou ensaiado.**
 
 Desenho 3D em `hardware/mechanical/eletronica_v1/` e na página `hardware/mechanical/madeira_corte_4mm/05_Barco_em_3D.html`. Compras em `docs/Lista_compras_2026-12-25.md`. O que fazer a seguir em `docs/Tarefas_2026-12-26.md`.
 
@@ -13,9 +13,10 @@ Desenho 3D em `hardware/mechanical/eletronica_v1/` e na página `hardware/mechan
 | Um relé por casco para cortar os motores, no mínimo 40 A | Decidido. Escolhido um de 80 A (secção 3) |
 | Bateria de 2200 e o seu fusível em linha ficam dentro da caixa IP66 | Decidido por Gonçalo, 25-12 |
 | Bocais dos jatos fixos, sem servos; manobra só diferencial | Decidido por Gonçalo, 25-12 |
-| Câmara dentro da caixa IP66, com janela | Decidido. Posição dependente da altura da tampa (OPEN-021) |
+| Câmara dentro da caixa IP66, com janela | Decidido. Caixa medida a 26-12, OPEN-021 fechada: lente a 50 mm do fundo (secção 6) |
 | Corte à distância feito por firmware do projeto, numa placa separada | **Aceite pelo Gonçalo a 26-12-2026.** Altera a regra de OPEN-008 (secção 4, OPEN-020) |
-| Arrumação da caixa, painel do motor e base da chave de corte | **Proposta** de 26-12, desenhada no 3D (secção 11). As ligações elétricas não mudaram |
+| Arrumação da caixa, peças impressas, painel do motor e base da chave de corte | Pedido pelo Gonçalo a 26-12 e refeito à medida da caixa real (secção 11). As ligações elétricas não mudaram |
+| Cintas que seguram a caixa ao barco | **Proposta** de 26-12 (secção 11) |
 
 ## 2. Como fica ligado
 
@@ -88,8 +89,8 @@ Regras:
 - **Batimento de terra:** uma mensagem de 16 bytes por segundo, SF7 e 125 kHz, ocupa 51,5 ms, ou seja 5,2 %. Cabe na primeira faixa e **não cabe** na segunda.
 - **Conteúdo:** identificador, número de sequência, seguir ou cortar, comando pendente e código de autenticação. O LoRa simples não é cifrado e qualquer pessoa pode emitir.
 - **Do barco para terra**, de 2 em 2 s: posição, estado e tensões.
-- **Antena:** passagem SMA no costado de estibordo, junto à popa da caixa, com a antena na vertical. Fica a cerca de 17 cm do GPS. Nunca ligar a placa sem antena.
-- O GPS fica onde o modelo v6.4 já o tinha, por dentro da tampa. A secção 18.2 da arquitetura põe a antena por fora. Com tampa de plástico não é preciso furar; confirmar com `gps_bench`, tampa aberta e fechada.
+- **Antena:** passagem SMA na face de trás da caixa, ao centro, a 52 mm do fundo (furo de 6,5 mm), com a antena na vertical. Fica a cerca de 13 cm do GPS. Nunca ligar a placa sem antena.
+- O GPS fica por dentro da tampa, com a antena numa mesa impressa, a cerca de 1 cm dela. A secção 18.2 da arquitetura põe a antena por fora. Com tampa de plástico não é preciso furar; confirmar com `gps_bench`, tampa aberta e fechada.
 - O BNO055 deve ser calibrado depois de montar rádio, antena e relés.
 
 ## 6. Câmara
@@ -101,22 +102,33 @@ Regras:
 
 ### Janela
 
-A travessa T1 tapa os primeiros 36 mm da face de vante (madeira R7) e fica a 7 mm da caixa. Por isso a janela é baixa (60 × 40 mm) e fica toda acima da travessa, com a lente a 57 mm do fundo da caixa.
+A travessa T1 tapa os primeiros 36 mm da face da frente e a aba da caixa começa aos 65 mm. A janela tem de caber entre as duas: aro de 64 × 32,5 mm, abertura de 36 × 19 mm e lente a 50 mm do fundo da caixa. A parede leva só um furo de 20 mm para a lente e 4 de 3,2 mm para os parafusos.
 
-De fora para dentro: 4 parafusos M3 × 20 com anilha vedante, aro impresso, acrílico de 3 mm, junta de 1,5 mm, parede da caixa, suporte impresso com a câmara e porcas. A câmara prende com 4 M2 × 6 em ranhuras, com 2 mm de ajuste para cima e para baixo.
+De fora para dentro: 4 parafusos M3 × 20 com anilha vedante, aro impresso, acrílico de 3 mm, junta de 1,5 mm, parede da caixa, suporte impresso e porcas M3 metidas no suporte. A câmara prende ao suporte com 4 parafusos M2 × 8 de cabeça de embeber e porcas.
 
-Verificado no modelo, por traçado de raios:
+O suporte conta com uma parede de 4 mm, para a lente ficar a 1 mm do acrílico. Se a parede for mais fina, meter anilhas M3 entre ela e o suporte até dar 4 mm.
+
+Verificado no modelo com a caixa real, por traçado de raios:
 
 | Câmara | Tapado pelo aro | Tapado pelo barco |
 | --- | --- | --- |
-| Wide (102° × 67°) | 0 % | cerca de 21 %, só na parte de baixo da imagem |
-| Normal (66° × 41°) | 0 % | praticamente nada |
+| Wide (102° × 67°) | 0 % | cerca de 37 %, só na parte de baixo da imagem |
+| Normal (66° × 41°) | 0 % | cerca de 27 %, só na parte de baixo da imagem |
 
-Nenhuma peça nova choca com o barco v8 (madeira R7) nem com a eletrónica nas posições do v6.4. O aro passa só 1 mm acima da T1.
+É mais do que na versão anterior (21 %), porque a aba da caixa obrigou a baixar a lente 7 mm. Quem tapa é a travessa da frente. A primeira água que se vê fica a cerca de 40 cm à frente da proa, e o horizonte fica livre.
 
-### OPEN-021 · Altura da tampa
+### OPEN-021 · Medidas da caixa (fechada a 26-12-2026)
 
-A janela precisa de pelo menos **80 mm entre o fundo da caixa e a junta da tampa**. Esta medida não está em nenhum documento. Medir antes de furar. Com 82 mm ou mais, subir a janela 2 mm e recuperar a folga sobre a T1.
+| Medida | Valor usado |
+| --- | --- |
+| Base, por fora | 189 × 139 mm |
+| Aba, por fora | 200 × 156 mm; começa a 65 mm do fundo |
+| Altura com a tampa | 100 mm |
+| Paredes | 4 mm; abrem para cima (3,4° à frente e atrás, 4,3° dos lados) |
+| Pinos do fundo | 8 mm de altura; 12 têm furo para parafuso |
+| Fechos e dobradiças | Fechos do lado direito do barco, dobradiças do lado esquerdo |
+
+Vêm de fotografias com régua e de medidas do Gonçalo. O erro esperado é de 2 a 3 mm no total. O tabuleiro tem 4 a 5 mm de folga para cada lado e os furos que o prendem são rasgos. As medidas estão num só ficheiro, `tools/caixa_ip66.py`, que o modelo 3D e o gabarito leem.
 
 ## 7. Energia
 
@@ -150,13 +162,14 @@ Continuam primeiro na fila OPEN-019 (watchdog do ESP32 dos motores) e o ensaio d
 
 ### Saída da caixa
 
-- **Na madeira, 3 furos de Ø20 na TR4** (lista R8, decisão de Gonçalo, 25-12), em vez da abertura de 90 × 24 da R7. Por eles só passa o cabo, de 4,5 mm, por isso há cerca de 7 mm de folga para cada lado.
-- **Na caixa, 3 furos de Ø15,5 para bucins PG9**, na face de trás, com os centros a 30 mm uns dos outros e a 16 mm do fundo da caixa, por fora. Ver a folha 2 do gabarito. Confirmar o diâmetro no bucim.
-- **Furar a caixa primeiro e confirmar a altura na madeira antes de mandar cortar.** As duas furações têm de ficar à mesma altura.
-- Os dos lados levam um cabo para cada casco. **O do meio é reserva** e fica tapado.
-- **Montam-se ao contrário:** corpo e aperto por dentro, O-ring entre o corpo e a parede, e só a porca por fora. Entre a caixa e a travessa há 6,5 mm.
-- O bucim escolhido tem 6,5 mm de rosca. Chega para uma parede até 3 mm; com mais, usar um de rosca comprida.
-- O ADS1015 fica na placa de ligações, à frente do bucim da direita, para o corpo do bucim caber.
+- **Na madeira, 2 furos de Ø14 na TR4** (lista R9), a 33 mm um do outro e a 28 mm da borda de baixo da peça. Por eles só passa o cabo, de 4,5 mm: a folga serve para acertar com a caixa.
+- **Na caixa, 2 furos de Ø12,7 para os bucins PG7 que já há**, na face de trás, a 16,5 mm para cada lado do meio e a 24 mm do fundo da caixa, por fora. Ver a folha 2 do gabarito.
+- **Primeiro a madeira, depois a caixa.** Põe-se a caixa no lugar e marca-se com um lápis através dos 2 furos da TR4. Se o lápis e o gabarito não baterem certo, vale o lápis.
+- PG7: broca escalonada até 12 mm e depois lima redonda, até o bucim entrar.
+- **Montam-se ao contrário:** corpo e aperto por dentro, anel entre o corpo e a parede, e só a contraporca por fora. Entre a caixa e a travessa há 13 mm.
+- A rosca tem de atravessar o anel e a parede de 4 mm e ainda agarrar a contraporca. Ver isso no bucim antes de furar.
+- Cada bucim leva o cabo de um casco. Deixou de haver bucim de reserva: se um dia for preciso outro cabo, há espaço na face de trás, acima da travessa.
+- No fim, vedar os cabos na madeira com silicone, para a água do convés não entrar na travessa, que é oca.
 
 ### Um cabo de 6 fios para cada casco
 
@@ -218,24 +231,43 @@ A folga da chave e o corte do motor são novos (26-12): sem eles, a tomada XT90-
 
 Vedar a abertura da P8 à volta dos cabos, para a água da zona do motor não entrar no alojamento da bateria.
 
-### O que falta medir na caixa
+## 11. Arrumação
 
-1. Do fundo, por fora, até à junta da tampa (OPEN-021).
-2. Espessura da parede.
-3. Comprimento, largura e altura por fora, em baixo e em cima, porque muitas caixas são inclinadas.
-4. Largura e comprimento úteis por dentro, entre os pilares dos cantos.
-5. Onde estão fechos, charneiras e nervuras nas faces da frente, de trás e da direita.
-
-## 11. Arrumação proposta
-
-Proposta de 26-12, feita no modelo 3D para os fios ficarem curtos, com as duas pontas à vista e desmontáveis. **Nada foi montado.** O programa `tools/confere_eletronica.py` confirma que cada fio toca numa peça em cada ponta, que nenhum atravessa outro, a madeira ou a espuma, e que nenhuma curva é apertada de mais: 113 fios, 72 componentes, 0 erros. As medidas dos componentes são de anúncio ou de catálogo; confirmar com os reais.
+Refeita a 26-12 à medida da caixa real e das fotografias, para os fios ficarem curtos, com as duas pontas à vista e desmontáveis. **Nada foi impresso nem montado.** O programa `tools/confere_eletronica.py` confirma que cada fio toca numa peça em cada ponta, que nenhum atravessa outro, a madeira ou a espuma, e que nenhuma curva é apertada de mais: 114 fios, 79 componentes, 0 erros.
 
 | Conjunto | O que leva | Porquê |
 | --- | --- | --- |
-| Tabuleiro, chapa de 3 mm, 171 × 146 | Tudo o que vai na caixa, menos janela, antena, interruptor e bucins | Monta-se e ensaia-se fora da caixa, e o fundo não se fura |
+| Tabuleiro impresso | Tudo o que vai na caixa, menos janela, antena, interruptor e bucins. Aparafusa em 6 dos pinos do fundo | Monta-se e ensaia-se fora da caixa, e o fundo não se fura |
+| Ponte dos sensores, impressa | Placa de rádio, GPS e BNO055, por cima do Raspberry Pi | A bússola fica longe dos fios de potência, e o GPS perto da tampa |
 | Placa de ligações, 90 × 70 | ESP32 em suportes, bornes dos dois cascos, ADS1015, resistências, fichas da rádio e dos sensores | Um só sítio para soldar e medir |
 | Painel do motor, 150 × 80 × 4, um por casco | Módulo, relé, ESC, díodo e resistência de 10 kΩ | Sai inteiro pela escotilha |
 | Base impressa da chave de corte, uma por casco | A tomada XT90-S | Tapa o rasgo do convés, e a força de puxar vai para a madeira |
+
+### Peças para imprimir
+
+PETG, camadas de 0,2 mm, 4 paredes, 40 % de enchimento, sem suportes. Os ficheiros já estão na posição de imprimir, em `hardware/mechanical/eletronica_v1/imprimir/`.
+
+| Ficheiro | Qtd | Tamanho (mm) | Peso |
+| --- | --- | --- | --- |
+| `tabuleiro.stl` | 1 | 174 × 122 × 28 | 55 g |
+| `ponte_dos_sensores.stl` | 1 | 79 × 62 × 9 | 11 g |
+| `suporte_antena_gps.stl` | 1 | 38 × 29 × 12 | 3 g |
+| `janela_aro_exterior.stl` | 1 | 64 × 32,5 × 4 | 5 g |
+| `janela_suporte_camara.stl` | 1 | 64 × 32,5 × 3,8 | 6 g |
+| `chave_corte_base.stl` | 2 | 26 × 44 × 10 | 4 g cada |
+
+São cerca de 90 g ao todo. O aro e o suporte de versões anteriores já não servem.
+
+- O Raspberry Pi aperta-se ao tabuleiro com 4 espaçadores de latão M2,5 × 20, macho-fêmea. A ponte aparafusa por cima deles. **Latão e não ferro**, porque o ferro baralha a bússola.
+- O Pi recebe os 5 V pelos pinos 4 (com ponte para o 2) e 6 (GND), a partir dos dois WAGO com o condensador. **Nunca ligar o USB-C do Pi ao mesmo tempo.**
+- No casco de bombordo, o ESC monta-se com a etiqueta virada para a placa, para o positivo ficar também em cima. No módulo MOSFET contam os nomes dos terminais, e não o sítio onde estão.
+
+### O que segura a caixa (proposta)
+
+- Duas cintas de 20 mm com fivela passam por cima da tampa, a 60 mm para cada lado do meio. Não deixam a caixa levantar nem a tampa abrir.
+- As pontas aparafusam ao cimo das travessas T1 e T2, com os 4 parafusos compridos e as anilhas que vieram com a caixa. Antes de fechar a T2, colar por dentro 2 peças C1 onde esses parafusos entram.
+- Para os lados, encosta a 4 batentes de 2 peças C1 cada, com cerca de 5 mm de neopreno.
+- As 4 patilhas cinzentas que vieram no saco devem ser os pés da caixa para a aparafusar a uma parede. Não são precisas.
 
 ### Placa de ligações
 
@@ -253,8 +285,8 @@ A numeração dos bornes é a do cabo de 6 fios (secção 10). A lista completa,
 
 ### Interruptor da eletrónica
 
-Lugar proposto: face de trás da caixa, 34 mm para estibordo do centro e 65 mm acima do fundo, por fora, com um furo de 12,2 mm. Fica por cima da travessa, à mão com a caixa fechada. **Ainda não está no gabarito de furação**: juntar depois de medir a caixa e de escolher o interruptor.
+Face de trás da caixa, 36 mm para estibordo do centro e 50 mm acima do fundo, por fora, com um furo de 12,2 mm. Fica por cima da travessa, à mão com a caixa fechada, e já está no gabarito. Se o interruptor comprado pedir outro furo, vale o dele.
 
 ### Tubos de água
 
-O percurso desenhado é jato → ESC → camisa do motor → fora, e está por confirmar em bancada. O cotovelo de entrada da camisa vem virado para trás e, pela fotografia, acaba a cerca de 1,6 mm da P5: o tubo não cabe. No modelo está rodado para cima.
+O percurso é o da bancada: jato → ESC → camisa do motor → fora. Ainda não se viu água a sair no fim. O cotovelo de entrada da camisa vem virado para trás e, pela fotografia, acaba a cerca de 1,6 mm da P5: o tubo não cabe. No modelo está rodado para cima.

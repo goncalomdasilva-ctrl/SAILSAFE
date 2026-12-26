@@ -1,7 +1,7 @@
 # SAILSAFE
 
 > **26 Dec 2026 · Where to look**
-> What to do next: [docs/Tarefas_2026-12-26.md](docs/Tarefas_2026-12-26.md). For the carpenter, only [the R8 cutting list](hardware/mechanical/madeira_corte_4mm/01_Corte_para_o_carpinteiro_R8.pdf). The boat in 3D, down to each wire, is one offline page: [05_Barco_em_3D.html](hardware/mechanical/madeira_corte_4mm/05_Barco_em_3D.html) (download it and open it in a browser). Earlier timber drawings are historical.
+> What to do next: [docs/Tarefas_2026-12-26.md](docs/Tarefas_2026-12-26.md). For the carpenter, only [the R9 cutting list](hardware/mechanical/madeira_corte_4mm/01_Corte_para_o_carpinteiro_R9.pdf); R8 is void. Parts to 3D print: [`eletronica_v1/imprimir/`](hardware/mechanical/eletronica_v1/imprimir). The boat in 3D, down to each wire, is one offline page: [05_Barco_em_3D.html](hardware/mechanical/madeira_corte_4mm/05_Barco_em_3D.html) (download it and open it in a browser). Earlier timber drawings are historical.
 >
 > **12 Dec 2026 · GPS update**
 > The [GPS simulation report](docs/GPS_Simulacao.md) supersedes previous fix-counting notes. In GPS mode the main process now requires quality-checked GGA measurements. The changes were tested against virtual devices only.
@@ -26,7 +26,7 @@ SAILSAFE is a personal engineering project focused on building an autonomous sur
 > a generated tool was wrong and the bench proved it.
 
 ## Current Phase
-Phase 1 — software MVP validated in simulation, GPS integrated and validated on hardware, motors and ESCs run on the bench at 30 %. The 4 mm timber is ready to be cut (model v8, cutting list R8) and the electronics layout is drawn in 3D, but nothing of either is built yet. **Where things stand and what comes next: see [Next steps](#next-steps) below and the latest entries of `Engineering_log.md`.**
+Phase 1 — software MVP validated in simulation, GPS integrated and validated on hardware, motors and ESCs run on the bench at 30 %. The 4 mm timber is ready to be cut (model v8, cutting list R9) and the electronics are laid out in 3D inside the real, measured box, with the printed parts ready to print, but nothing of either is built yet. **Where things stand and what comes next: see [Next steps](#next-steps) below and the latest entries of `Engineering_log.md`.**
 
 ## Current Status
 - Raspberry Pi ↔ ESP32 command chain validated on the bench (USB serial, text protocol `L: x R: y`)
@@ -77,8 +77,9 @@ Phase 1 — software MVP validated in simulation, GPS integrated and validated o
 [docs/Tarefas_2026-12-26.md](docs/Tarefas_2026-12-26.md); the reasoning behind each item is
 in `Engineering_log.md`.*
 
-1. **Measure the IP66 box (OPEN-021)** — floor to lid seal, wall thickness, tapers. It sets
-   the height of the three holes in crossbeam part TR4, so it comes before the timber is cut.
+1. **Print the seven parts and order the radio boards and relays.** The box was measured on
+   26 Dec (OPEN-021 closed): the tray, sensor bridge, camera window and key-plug bases are
+   drawn to it. Fit the tray in the box before wiring anything to it.
 2. **Close the ESP32 hang hole (OPEN-019)** before any test on water. The ESC pulses come
    from the LEDC hardware peripheral, which keeps emitting the last pulse if the CPU hangs;
    the failsafe lives in `loop()` and would hang with it, and no hardware watchdog is
@@ -93,8 +94,9 @@ in `Engineering_log.md`.*
    and logs them; no run against the real board is on record yet.
 5. **Bench the electronics tray** — remote cut, fuses and relays, without motors (TEST-012 to
    TEST-016 in `docs/Camara_radio_corte_v1.md`).
-6. **Timber, after New Year:** board to the carpenter with the R8 list, check the 100 pieces,
-   weigh them, then dry fit, glue, cut the foam pockets and close the decks.
+6. **Timber, after New Year:** board to the carpenter with the R9 list, check the 108 pieces,
+   weigh them, mark the box through the crossbeam holes, then dry fit, glue, cut the foam
+   pockets and close the decks.
 
 In parallel: run `main.py --gps --sim` on the Pi with the real receiver, and bring the real
 heading into `main.py` (calibrate on the mounted tray, measure the mounting offset and
@@ -104,7 +106,7 @@ Open items: OPEN-014 (dead reckoning as observer, never actuator), OPEN-015 (bil
 sensor per hull — the cooling loop puts pressurised water inside the hull), OPEN-017 (tying
 the BNO055 calibration file to the mounting), OPEN-018 (helm flipping sides at ±180° —
 hysteresis written and tested on 11 Nov, 15° band unmeasured, to be confirmed on the bench
-with the real sensor), OPEN-019 and OPEN-021 (above). OPEN-016 (the v6.1 blueprint
+with the real sensor), OPEN-019 (above). OPEN-016 (the v6.1 blueprint
 has no generator in the repo) no longer blocks anything: the timber now comes from
 `hardware/mechanical/tools/`.
 

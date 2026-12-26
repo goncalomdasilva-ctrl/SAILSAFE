@@ -3424,3 +3424,79 @@ placa de contraplacado só está acessível depois do Ano Novo; o que fazer até
   normalmente abertos, corte após 3 s sem rádio e watchdog de hardware. Só vale depois de TEST-012 a
   TEST-016 passarem; até lá nada anda solto na água.
 - Câmara pela Fnac, com cartão-oferta; o resto pela Mauser. Compra por confirmar.
+
+### 2026-12-26 (sessão 2 — caixa medida, peças para imprimir, lista R9 e site novo)
+
+Sessão de secretária, com assistência de IA, a partir de 21 fotografias e das medidas do Gonçalo.
+**Nada foi impresso, furado ou cortado.** O Gonçalo pediu todas as melhorias propostas na sessão
+anterior; as cintas da caixa são a única que continua como proposta.
+
+#### Decisões técnicas: caixa e madeira
+- **OPEN-021 fechada: a caixa mediu-se por fotografia.** O fundo tem moldada uma grelha de 19 × 27
+  quadrados. Serviu de régua para endireitar uma fotografia e tirar dela a posição dos 18 pinos, com
+  menos de 1 mm de erro. A parede (4 mm) e a altura dos pinos (8 mm) são do Gonçalo. No total conta-se
+  com um erro de 2 a 3 mm.
+- **A caixa real não era uma caixa direita.** As paredes abrem 3 a 4 graus e há uma aba saliente a
+  65 mm do fundo. A janela desenhada antes, de 60 × 40, batia na aba. Foi esta a razão de não se
+  mandar cortar nem imprimir antes de medir.
+- **A janela encolheu, e o preço está à vista.** Na parede fica um furo de 20 mm em vez de uma
+  abertura de 60 × 40, o que é mais fácil de fazer e de vedar. Mas a lente desceu 7 mm e a travessa da
+  frente passou a tapar 37 % da imagem em vez de 21 %, sempre em baixo. O horizonte fica livre e a
+  água vê-se a partir de cerca de 40 cm à frente da proa.
+- **Cada furo existe num só ficheiro** (`tools/caixa_ip66.py`). O modelo 3D e o gabarito de furação
+  leem dali. Mudar um furo num sítio e esquecer o outro deixou de ser possível.
+- **A ordem do trabalho absorve o erro das medidas.** Primeiro corta-se a travessa; depois a caixa
+  marca-se a lápis através dela. Os furos na madeira têm 14 mm para um cabo de 4,5, os do tabuleiro são
+  rasgos, e há 4 a 5 mm de folga à volta. É mais barato do que medir melhor.
+- **Lista R9.** Dois furos de 14 mm na TR4 em vez de três de 20, para os dois bucins PG7 que já havia
+  (não se compram os PG9), e mais 8 peças C1. São 108 peças, da mesma placa.
+- **A caixa prende-se com cintas, e não com parafusos (proposta).** Cada furo na caixa é um sítio por
+  onde a água pode entrar. Duas cintas de 20 mm por cima da tampa seguram a caixa e mantêm a tampa
+  fechada, e tiram-se à mão.
+
+#### Decisões técnicas: dentro da caixa
+- **Tabuleiro, e uma ponte só para os sensores.** O conversor vai por baixo do Raspberry Pi; a rádio, o
+  GPS e a bússola por cima. Os espaçadores são de latão, porque o ferro perto do BNO055 desvia o rumo.
+- **Peças impressas sem suportes e reguladas pela parede.** A espessura do suporte da câmara calcula-se
+  a partir da espessura da parede, para a lente ficar a 1 mm do acrílico. São 7 peças, cerca de 90 g.
+- **O casco de bombordo é o espelho do outro, mas as peças compradas não.** O ESC monta-se ao contrário
+  a bombordo, para o positivo ficar em cima nos dois lados, e no módulo MOSFET contam os nomes dos
+  terminais e não a posição. É o tipo de erro que só aparece com a bateria ligada.
+
+#### Decisões técnicas: site
+- **Uma só fonte para o 3D.** O site mostrava ainda o modelo v6.3. Agora o `sailsafe.glb` sai do mesmo
+  CAD que faz os desenhos do carpinteiro e a lista de fios (`website/build_model.py`).
+- **O mar deixou de ser uma fotografia.** Ondas com a velocidade que a física lhes dá
+  (ω² = gk + σk³/ρ), esteira de Kelvin para dois cascos, reflexo do barco e espuma dos jatos, tudo
+  calculado na placa gráfica. O site passou de 8,6 para 2,9 MB, porque saíram os panoramas.
+- **Mediu-se o custo antes de publicar.** A primeira versão da água era 6 vezes mais pesada do que a
+  cena antiga. Ficou 2,4 vezes mais leve sem mudar o aspeto: céu lido de um mapa em vez de recalculado
+  em cada ponto, ondas numa passagem só, e resolução que baixa sozinha se o computador não acompanhar.
+- **"Projetado" é um estado à parte de "Validado".** O que está desenhado e por montar aparece assim, para
+  o site não prometer mais do que existe.
+
+#### Verificado
+| Verificação | Resultado |
+|---|---|
+| Ligações da eletrónica | 114 fios, 79 componentes, 0 erros; com erros metidos de propósito, apanha-os |
+| Peças para imprimir | os 6 ficheiros são sólidos fechados, sem suportes |
+| Gabarito de furação | escala 1:1 confirmada no PDF |
+| Lista R9 contra a R8 | 27 referências, 108 peças; só mudaram a TR4 e a quantidade de C1 |
+| Campo de visão da câmara | traçado de raios contra o modelo: 37 % tapado com a Wide |
+| Site em computador e telemóvel | cinco capítulos e todas as vistas do modelo, sem erros |
+| Site num só ficheiro | abre sem internet e não pede nada a ninguém |
+
+#### Problemas / limitações
+- As medidas têm 2 a 3 mm de erro. A primeira peça a imprimir deve ser pequena, e o tabuleiro
+  experimenta-se na caixa antes de se aparafusar alguma coisa.
+- **A bateria de 5000 continua por medir.** No modelo tem um tamanho estimado pelo peso, e é a única
+  medida da madeira nessas condições: a escotilha tem 155 × 55 mm. Experimentar com um cartão recortado
+  antes de o carpinteiro cortar.
+- Falta ver se a rosca dos bucins passa a parede de 4 mm e ainda agarra a contraporca.
+- O GPS por baixo da tampa está por confirmar com `gps_bench`, com a tampa aberta e fechada.
+- O site só foi visto num computador sem placa gráfica. Falta vê-lo num telemóvel e num portátil reais.
+- O borne de 5,0 mm já está no modelo 3D (era a nota pendente da sessão anterior).
+
+#### Próximo passo
+- Encomendar a rádio e os relés, imprimir as peças e mandar a R9 ao carpinteiro.
+- OPEN-019 (reinício do ESP32 encravado) foi adiada pelo Gonçalo. Continua obrigatória antes da água.
