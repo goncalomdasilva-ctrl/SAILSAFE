@@ -8,7 +8,7 @@ Atualizada a 26-12-2026, depois de medida a caixa. Preços vistos a 25-12 nas p�
 | --- | --- | --- | --- | --- |
 | [LilyGO LoRa32 V2.1_1.6.1, 868 MHz, antena incluída](https://www.botnroll.com/en/esp32/5058-lora32-v2-1-1-6-esp32-t3-s3-paxcounter-sx1276-version-866mhz-oled-0-96-sd-card-slot-lilygo-q168.html) | 2 | Botnroll | 28,20 € | 56,40 € |
 | [Relé Rayex AM3-12CF, 12 V, 80 A](https://mauser.pt/catalog/product_info.php?products_id=083-0025) | 2 | Mauser | 5,56 € | 11,12 € |
-| [Módulo MOSFET LR7843 com optoacoplador](https://www.botnroll.com/en/solid-state/3139-power-mosfet-module-lr7843-hexfet-30vdc-161a.html) | 2 | Botnroll | 1,95 € | 3,90 € |
+| [Módulo MOSFET LR7843 com optoacoplador](https://www.botnroll.com/en/solid-state/3139-power-mosfet-module-lr7843-hexfet-30vdc-161a.html) | 2 | ~~Botnroll~~ feito por nós, secção 5 | 1,95 € | 3,90 € |
 | [Cabo de 6 fios de 0,22 mm², Ø4,5 mm, ao metro](https://mixtronica.com/cabos-em-rolo-audio-video-informatica/22290-cabo-6-condutores-0-22mm-metro.html) | 2 m | Mixtrónica | 0,49 € | 0,98 € |
 | **Subtotal rádio, corte e cabo** | | | | **72,40 €** |
 
@@ -120,10 +120,19 @@ Levantar numa loja Mauser é grátis; envio grátis a partir de cerca de 50 €.
 | Terminal Faston 9,5 mm, 4 a 6 mm² (relé, 30 e 87) | 011-0614 | 6 | ver |
 | Terminal Faston 6,3 mm, 1,5 a 2,5 mm² (relé, 85 e 86) | 011-0387 | 6 | ver |
 
+**Peças para os dois interruptores do relé** (desenho em `Interruptor_do_rele.png`):
+
+| Peça | Ref. Mauser | Qtd | Preço un. |
+| --- | --- | --- | --- |
+| Optoacoplador PC817, DIP-4 | 001-0558 | 3 (1 de reserva) | 0,21 € |
+| MOSFET IRFZ44N, TO-220 | 002-0738 | 3 (1 de reserva) | 1,19 € |
+| Díodo 1N4007 (vende-se em múltiplos de 10) | 007-0209 | 10 | 0,098 € |
+| Resistências de ¼ W: 330 Ω, 1 kΩ e 10 kΩ | ver | 2 de cada | ver |
+
 **Câmara: compra-se na Fnac**, com o cartão de 50 € (decidido pelo Gonçalo a 26-12). Antes de pagar, confirmar que é a Module 3 **Wide** (SC0874, 120°): o anúncio não o diz.
 
 Não encontrado na Mauser:
 
-- **Módulo MOSFET com optoacoplador.** Perguntar ao balcão. O IRF520 que lá aparece não serve: não abre bem com os 3,3 V da placa de rádio.
+- **Módulo MOSFET com optoacoplador.** Já não se compra: faz-se com peças soltas da Mauser (abaixo), para não pagar portes de outra loja.
 - **Cabo de 6 × 0,22 ao metro**: só rolos de 100 m. Alternativa por aprovar: cabo de rede redondo, flexível e de cobre, com 4 a 6 mm de diâmetro. Tem 8 fios, usam-se 6.
 - **Interruptor estanque para 5 A.** O de 12 mm IP65 só aguenta 2 A. Em bancada basta ligar e desligar a ficha XT60.

@@ -3527,3 +3527,22 @@ anterior; as cintas da caixa são a única que continua como proposta.
   3. **O visualizador "Modelo 3D" nunca teve jatos**, só o espelho de água por baixo. Passa a tê-los com a
      linha de água ligada.
 - No telemóvel, o enquadramento abre para trás, para os jatos caberem na imagem.
+
+---
+
+### 2026-12-26 (sessão 4 — interruptor do relé feito por nós)
+
+#### Decisão (Gonçalo)
+- Não pagar cerca de 5 € de portes por um módulo LR7843 de 2 €. O circuito faz-se com peças da Mauser.
+
+#### Desenho
+- Rádio → 330 Ω → PC817 → porta do IRFZ44N → bobina do relé de 80 A, com 1N4007 em paralelo.
+- O optoacoplador é alimentado pelos 12 V do casco, por isso a porta recebe cerca de 11 V. Com 3,3 V diretos, um
+  MOSFET comum como o IRFZ44N não abria de forma segura.
+- Contas no pior caso do PC817 (transferência de 50 %): 6,4 mA no LED dão pelo menos 3,2 mA; são precisos 1,1 mA.
+- Na bobina passam 167 mA: o MOSFET não aquece nem precisa de dissipador.
+- 10 kΩ da porta ao negativo: sem sinal, sem rádio ou com o fio partido, o relé abre.
+- **O que não cobre:** um MOSFET em curto deixa o relé fechado. Fica a chave de corte de cada casco.
+
+#### Por verificar
+- Nada foi montado. O ensaio está na secção 2 de `docs/Camara_radio_corte_v1.md`.

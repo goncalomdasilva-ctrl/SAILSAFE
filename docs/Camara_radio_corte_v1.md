@@ -48,6 +48,11 @@ LiPo 3S (+) ─ fusível ─ loop key ─┬─ contacto do relé (30→87, NA) 
 - Tirar a loop key também desliga a bobina.
 - O terminal 87a fica sem ligação e isolado.
 - O módulo MOSFET tem optoacoplador, por isso a corrente da bobina não atravessa a ponte.
+- **O módulo é feito por nós** (26-12): PC817, IRFZ44N, 1N4007 e três resistências por casco, segundo
+  `hardware/mechanical/eletronica_v1/Interruptor_do_rele.png`. Onde este documento diz "módulo MOSFET", é esta placa.
+  O 3D ainda mostra o módulo LR7843, de 30 × 18 mm. Falta conferir o espaço quando a placa estiver feita.
+- Ensaio em bancada, antes de ligar ao barco: só o relé, sem ESC. Com 3,3 V no fio 3 o relé fecha; sem fio, ou com
+  0 V, tem de abrir. Medir entre G e S: perto de 11 V ligado e 0 V desligado.
 
 ## 3. Porque é que o relé é de 80 A e não de 40 A
 
