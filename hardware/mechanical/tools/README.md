@@ -2,7 +2,8 @@
 
 Scripts que geram e verificam o modelo de implantação. O corrente é
 `SAILSAFE_concept_v6_4.step`; o `v6_3` mantém-se porque é a geometria de que foi
-feito o `sailsafe.glb` do site publicado.
+feito o `sailsafe.glb` do site até 26-12-2026. O site novo sai da madeira e da eletrónica de baixo
+(`website/build_model.py`).
 O modelo **de referência** continua a ser o Fusion 360 (`.f3d`); isto é um modelo de
 **layout**, para decidir onde vai cada componente, verificar folgas e estimar o CG.
 
@@ -11,8 +12,8 @@ As versões anteriores à v6_2 estão em `../archive/` (ver o README de lá). **
 dois scripts de build e não pode ser arquivado nem apagado.
 
 Sistema de coordenadas (mm): X proa→popa, Y bombordo(−)/estibordo(+), Z quilha→cima.
-Casco 800 × 350, convés a z = 146, interior útil da caixa IP66
-X 254,5..453,5 · Y ±75 · Z 154,5..252.
+Casco 800 × 350, convés a z = 146. A caixa IP66 assenta a z = 150; as suas medidas reais estão
+em `caixa_ip66.py` (o modelo de conceito ainda usa X 254,5..453,5 · Y ±75 · Z 154,5..252).
 
 ## Scripts
 
@@ -40,18 +41,23 @@ Madeira de 4 mm (a geometria que está a ser construída):
 |---|---|---|
 | `lista_corte_4mm.py` | tabela única das peças; escreve o PDF do carpinteiro e o CSV | `reportlab` |
 | `build_madeira_v8.py` | modelo montado (STEP e GLB); lê as aberturas dessa tabela | `cadquery` |
+| `caixa_ip66.py` | medidas e forma da caixa estanque real, e a posição de todos os furos | `cadquery` |
+| `pecas_impressas.py` | peças para imprimir em 3D e o lugar de cada coisa dentro da caixa | `cadquery` |
 | `build_eletronica_v1.py` | componentes e cabos da eletrónica, nas coordenadas do barco; escreve STEP, GLB, `Lista_de_fios.csv` e as peças a imprimir | `cadquery` |
 | `pecas_eletronica.py` | biblioteca usada pelo anterior: desenho de cada componente, com portas onde os fios ligam, e dos cabos | `cadquery` |
+| `gabarito_furacao.py` | gabarito em tamanho real para furar a caixa, com os mesmos furos do modelo | `cadquery`, `reportlab` |
 | `confere_eletronica.py` | cada fio toca numa peça em cada ponta, nenhum atravessa outro, a madeira ou a espuma, nenhuma curva é apertada de mais | `cadquery` |
 | `ver_3d.py` + `ver_3d.html` | página 3D leve, num só ficheiro, a partir dos dois modelos | `cadquery` |
 
-Depois de mexer na madeira ou na eletrónica, correr por esta ordem (cerca de um minuto ao todo):
+Depois de mexer na madeira ou na eletrónica, correr por esta ordem (cerca de dois minutos ao todo):
 
 ```bash
 cd hardware/mechanical
 python3 tools/build_madeira_v8.py        # só se a madeira mudou
 cp SAILSAFE_madeira_v8.step madeira_corte_4mm/02_Modelo_montado_v8.step
-python3 tools/build_eletronica_v1.py
+python3 tools/build_eletronica_v1.py     # escreve também as peças para imprimir
+python3 tools/gabarito_furacao.py        # só se mudou algum furo da caixa
+python3 tools/lista_corte_4mm.py         # só se a madeira mudou: PDF e CSV do carpinteiro
 python3 tools/confere_eletronica.py      # tem de acabar em "0 erros"
 python3 tools/ver_3d.py                  # escreve madeira_corte_4mm/05_Barco_em_3D.html
 ```

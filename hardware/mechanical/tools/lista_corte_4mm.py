@@ -28,8 +28,8 @@ except ImportError:            # o modelo 3D só precisa da tabela, não do PDF
     def HexColor(_):
         return None
 
-DATA = "25.12.2026"
-REVISAO = "R8"
+DATA = "26.12.2026"
+REVISAO = "R9"
 
 ESP_FUNDO = 4.0            # contraplacado do fundo
 MOTOR = 24.0               # diâmetro da ponta do motor, que tem 5 mm livres
@@ -95,8 +95,8 @@ PECAS = [
     peca("TR2", "Travessa da frente e de trás, cima / baixo", 8, 334, 29, notas=[COLAR]),
     peca("TR3", "Travessa da frente e de trás, topo", 8, 45, 40, notas=[COLAR]),
     peca("TR4", "Travessa do meio, face", 2, 342, 40, sub=(1, "com furos", "lisa"),
-         abre=[("furo", x, 20, 20, "cabo para a caixa estanque") for x in (141, 171, 201)],
-         notas=["1 peça com os 3 furos e 1 lisa."]),
+         abre=[("furo", x, 28, 14, "cabo para a caixa estanque") for x in (154.5, 187.5)],
+         notas=["1 peça com os 2 furos e 1 lisa."]),
     peca("TR5", "Travessa do meio, cima / baixo", 2, 342, 37, sub=(1, "com aberturas", "lisa"),
          abre=[("rasgo", 86, 18.5, 30, 24, "cabos do casco"),
                ("rasgo", 256, 18.5, 30, 24, "cabos do casco")],
@@ -104,7 +104,7 @@ PECAS = [
     peca("TR6", "Travessa do meio, topo", 2, 45, 40),
     peca("L1", "Longarina do convés, trás", 4, 170, 28, notas=[COLAR]),
     peca("L2", "Longarina do convés, frente", 4, 45, 28, notas=[COLAR]),
-    peca("C1", "Calço da caixa estanque", 8, 45, 20),
+    peca("C1", "Calço da caixa estanque", 16, 45, 20),
     peca("J1", "Tampa do jato, lado", 4, T_COMP, T_ALT),
     peca("J2", "Tampa do jato, cima", 2, T_COMP, T_LARG + 8),
     peca("J3", "Tampa do jato, trás", 2, T_LARG, T_ALT,
@@ -192,7 +192,7 @@ TIRAS = [
     (40, [("TR1", 7), ("TR3", 2)]),
     (40, [("TR1", 1), ("TR4", 2), ("TR3", 6), ("TR6", 2), ("TR5", 2), ("J1", 4), ("J3", 2)]),
     (29, [("TR2", 7)]),
-    (28, [("L1", 4), ("L2", 4), ("C1", 8)]),
+    (28, [("L1", 4), ("L2", 4), ("C1", 16)]),
 ]
 
 
@@ -379,7 +379,9 @@ def desenho(c, p, topo):
             k = min(3, r * 0.6)
             c.line(cx - k, cy, cx + k, cy)
             c.line(cx, cy - k, cx, cy + k)
-        if p["ref"] in ("J4", "TR4"):                  # furos juntos: nome por cima
+        if p["ref"] == "TR4":                          # dois furos juntos: um nome de cada lado
+            rotulo(c, cx + r + 5 if i else cx - r - 5 - larg(t, 9, True), cy + 4, t, 9)
+        elif p["ref"] == "J4":                         # furos juntos: nome por cima
             rotulo(c, cx - larg(t, 7.5, True) / 2, cy + r + 4, t, 7.5)
         elif 2 * r > larg(t, 9, True) + 6 and alto > 24:
             txt(c, cx, cy + 4, t, 9, VERM, True, "c")

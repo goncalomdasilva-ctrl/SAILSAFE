@@ -67,7 +67,7 @@ TR3_05;45;40;4;colar 2 a 2 = 8 mm
 TR3_06;45;40;4;colar 2 a 2 = 8 mm
 TR3_07;45;40;4;colar 2 a 2 = 8 mm
 TR3_08;45;40;4;colar 2 a 2 = 8 mm
-TR4_01;342;40;4;"cabo para a caixa estanque, Ø20, centro (141 | 20); cabo para a caixa estanque, Ø20, centro (171 | 20); cabo para a caixa estanque, Ø20, centro (201 | 20)"
+TR4_01;342;40;4;"cabo para a caixa estanque, Ø14, centro (154,5 | 28); cabo para a caixa estanque, Ø14, centro (187,5 | 28)"
 TR4_02;342;40;4;lisa
 TR5_01;342;37;4;"cabos do casco, 30 × 24, pontas redondas, centro (86 | 18,5); cabos do casco, 30 × 24, pontas redondas, centro (256 | 18,5)"
 TR5_02;342;37;4;lisa
@@ -89,6 +89,14 @@ C1_05;45;20;4;
 C1_06;45;20;4;
 C1_07;45;20;4;
 C1_08;45;20;4;
+C1_09;45;20;4;
+C1_10;45;20;4;
+C1_11;45;20;4;
+C1_12;45;20;4;
+C1_13;45;20;4;
+C1_14;45;20;4;
+C1_15;45;20;4;
+C1_16;45;20;4;
 J1_01;40;32;4;
 J1_02;40;32;4;
 J1_03;40;32;4;

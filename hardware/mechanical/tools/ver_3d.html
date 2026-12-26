@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>SAILSAFE em 3D</title>
-<meta name="claude:search" content="Modelo 3D do catamarã autónomo SAILSAFE, com madeira, metal e sombras realistas. Roda-se com o dedo ou o rato e abre-se a caixa estanque, a chave de corte e o motor. Cada fio vai de ficha a ficha e, ao tocar-lhe, diz de onde vem, para onde vai, a secção e o comprimento. Visualizador 3D, vista explodida, modelo CAD.">
+<meta name="claude:search" content="Modelo 3D do catamarã autónomo SAILSAFE, com madeira, metal e sombras realistas. Roda-se com o dedo ou o rato e abre-se a caixa estanque, a chave de corte e o motor. Mostra também as peças para imprimir em 3D. Cada fio vai de ficha a ficha e, ao tocar-lhe, diz de onde vem, para onde vai, a secção e o comprimento. Visualizador 3D, vista explodida, modelo CAD.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 :root{color-scheme:light dark;--fundo:light-dark(#f1efeb,#1d1d1c);--tinta:light-dark(#161615,#f2f1ed);--fraco:light-dark(#5d5b56,#aeaca6);--risco:light-dark(#d3d0ca,#3d3c3a);--placa:light-dark(#fff,#2a2a28);--marca:#ffe100}
@@ -26,13 +26,13 @@ svg circle{fill:var(--marca);stroke:var(--tinta);stroke-width:1}
 .anda #nomes,.anda svg{opacity:0;pointer-events:none}
 #info{flex:none;height:76px;padding:8px 16px 0;border-top:1px solid var(--risco);overflow:auto;font-size:14px;line-height:1.35;color:var(--fraco)}
 #info b{display:block;font-size:16px;color:var(--tinta)}
-nav{flex:none;display:flex;flex-wrap:wrap;gap:6px;padding:8px 16px 14px}
-nav span{flex-basis:100%;height:0}
+nav{flex:none;display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;padding:8px 16px 14px}
+nav div{display:flex;flex-wrap:wrap;gap:6px}
 button{font:inherit;font-size:15px;min-height:44px;padding:0 13px;border:1px solid var(--risco);border-radius:4px;background:var(--placa);color:var(--tinta);cursor:pointer}
 button[aria-pressed=true]{background:var(--marca);border-color:#161615;color:#161615;font-weight:600}
 button:focus-visible{outline:3px solid var(--tinta);outline-offset:2px}
-@media(min-width:1000px){button{font-size:14px;padding:0 11px}nav{align-items:center}nav span{flex:1;height:auto}#info{height:64px}}
-@media(max-width:480px){button{padding:0 10px}nav{gap:5px}h1{font-size:19px}}
+@media(min-width:1000px){button{font-size:14px;padding:0 11px}#info{height:64px}}
+@media(max-width:700px){nav{padding:8px 0 12px}nav div{flex:none;width:100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:3px 12px}nav button{flex:none}h1{font-size:19px}}
 @media(prefers-reduced-motion:reduce){#nomes,svg{transition:none}}
 </style>
 </head>
@@ -44,8 +44,8 @@ button:focus-visible{outline:3px solid var(--tinta);outline-offset:2px}
 </main>
 <div id="info" role="status"></div>
 <nav aria-label="O que ver e de onde">
-<button data-m="fora">Montado</button><button data-m="dentro">Por dentro</button><button data-m="caixa">Caixa</button><button data-m="chave">Chave</button><button data-m="motor">Motor</button><button data-m="cabos">Cabos</button><button data-m="espuma">Espuma</button><button data-m="pecas">Peças</button><span></span>
-<button data-v="tras">Trás</button><button data-v="frente">Frente</button><button data-v="cima">Cima</button><button data-v="jato">Jato</button><button id="bn" aria-pressed="false">Nomes</button>
+<div><button data-m="fora">Montado</button><button data-m="dentro">Por dentro</button><button data-m="caixa">Caixa</button><button data-m="andares">Andares</button><button data-m="imprimir">Imprimir 3D</button><button data-m="chave">Chave</button><button data-m="motor">Motor</button><button data-m="cabos">Cabos</button><button data-m="espuma">Espuma</button><button data-m="pecas">Peças</button></div>
+<div><button data-v="tras">Trás</button><button data-v="frente">Frente</button><button data-v="cima">Cima</button><button data-v="jato">Jato</button><button id="bn" aria-pressed="false">Nomes</button></div>
 </nav>
 <script>
 {
@@ -147,7 +147,7 @@ function fio(d, q) {                                   // tubo ao longo da linha
 const bin = Uint8Array.from(atob(MALHAS), c => c.charCodeAt(0)).buffer, onde = new Map();
 let pos = 0;
 for (const p of D.partes) if (Array.isArray(p[5])) for (const f of p[5]) if (f[0] === 2) { onde.set(f, pos); pos += f[2] * 6 + f[3] * 6 + f[4] * 4; }
-function forma(f) {                                    // madeira e peças de forma livre: vêm com a malha feita
+function forma(f, dx = 0, dy = 0, dz = 0) {             // madeira e peças de forma livre: vêm com a malha feita
   const o = onde.get(f), v = new Int16Array(bin, o, f[2] * 3), t = new Uint16Array(bin, o + f[2] * 6, f[3] * 3), l = new Uint16Array(bin, o + f[2] * 6 + f[3] * 6, f[4] * 2);
   const nt = f[3], N = new Float32Array(nt * 3), U = new Float32Array(nt * 3), de = new Int32Array(f[2] + 1), em = new Int32Array(nt * 3);
   for (let i = 0; i < nt; i++) {
@@ -167,26 +167,27 @@ function forma(f) {                                    // madeira e peças de fo
       const j = t[i * 3 + k], n = [0, 0, 0];           // arredonda só as dobras suaves (tubos, furos, cantos)
       for (let e = de[j]; e < de[j + 1]; e++) {
         const g = em[e] * 3;
-        if (U[g] * U[i * 3] + U[g + 1] * U[i * 3 + 1] + U[g + 2] * U[i * 3 + 2] > .64) { n[0] += N[g]; n[1] += N[g + 1]; n[2] += N[g + 2]; }
+        if (U[g] * U[i * 3] + U[g + 1] * U[i * 3 + 1] + U[g + 2] * U[i * 3 + 2] > .8) { n[0] += N[g]; n[1] += N[g + 1]; n[2] += N[g + 2]; }
       }
       const u = uni(n), h = feitos[j].find(h => Math.abs(h[0] - u[0]) + Math.abs(h[1] - u[1]) + Math.abs(h[2] - u[2]) < .02);
       if (h) id[k] = h[3];
-      else { id[k] = ponto(v[j * 3] / 20, v[j * 3 + 1] / 20, v[j * 3 + 2] / 20, ...u, fino >= 0 ? Math.min(127, (v[j * 3 + fino] - m0) / 2) : 0); feitos[j].push([...u, id[k]]); }
+      else { id[k] = ponto(v[j * 3] / 20 + dx, v[j * 3 + 1] / 20 + dy, v[j * 3 + 2] / 20 + dz, ...u, fino >= 0 ? Math.min(127, (v[j * 3 + fino] - m0) / 2) : 0); feitos[j].push([...u, id[k]]); }
     }
     tri(id[0], id[1], id[2]);
   }
-  for (const i of l) riscos.push(v[i * 3] / 20, v[i * 3 + 1] / 20 * sy, v[i * 3 + 2] / 20, peca);
+  if (!dx) for (const i of l) riscos.push(v[i * 3] / 20, v[i * 3 + 1] / 20 * sy, v[i * 3 + 2] / 20, peca);
 }
 const FAZ = [
   f => bloco([f[2], f[3], f[4]], D.eixos[f[5]], D.eixos[f[6]], [f[7], f[8], f[9]], f[10]),
   f => rolo([f[2], f[3], f[4]], D.eixos[f[5]], f[6], f[7], f[8]),
   f => forma(f),
   f => { const u = D.eixos[f[5]], v = D.eixos[f[6]].slice(), n = vet(u, v); v[1] *= sy; n[1] *= sy; textos.push({t: f[1], c: [f[2], f[3] * sy, f[4]], u: vet(v, n), v, n, l: f[7], a: f[8], tinta: f[9], fundo: f[10], peca}); },
-  f => fio(f[2], f[3])];
-const pecas = D.partes.map(([nome, tipo, titulo, nota, d, formas], i) => {
+  f => fio(f[2], f[3]),
+  f => forma(D.partes[f[2]][5][0], f[3], f[4], f[5])];        // a malha de outra peça, noutro sítio
+const pecas = D.partes.map(([nome, tipo, titulo, nota, d, formas, d2], i) => {
   const igual = typeof formas === 'number';
   peca = i; sy = igual ? -1 : 1;
-  const p = {i, nome, tipo, titulo, nota, d, v0: nv, o0: opaco.n, g0: vidro.n, min: [1e9, 1e9, 1e9], max: [-1e9, -1e9, -1e9], est: 1};
+  const p = {i, nome, tipo, titulo, nota, d, d1: d, d2, v0: nv, o0: opaco.n, g0: vidro.n, min: [1e9, 1e9, 1e9], max: [-1e9, -1e9, -1e9], est: 1};
   for (const f of igual ? D.partes[formas][5] : formas) { if (f[0] !== 3) cor = D.cores[f[1]]; FAZ[f[0]](f); }
   p.o1 = opaco.n; p.g1 = vidro.n;
   for (let v = p.v0; v < nv; v++) for (let k = 0; k < 3; k++) { const x = vf[v * 6 + k]; if (x < p.min[k]) p.min[k] = x; if (x > p.max[k]) p.max[k] = x; }
@@ -259,7 +260,7 @@ void main(){
   int m=int(C.w*255.+.5);
   if(camada>.5&&camada<1.5){                           // madeira transparente
     float f=pow(1.-abs(dot(n,V)),2.);
-    cor=vec4(pow(vec3(.80,.58,.40),vec3(2.2))*1.5,.07+.16*f);
+    cor=vec4(pow(m>=8?vec3(.80,.58,.40):C.rgb,vec3(2.2))*(m>=8?1.5:1.1),.07+.16*f);
     if(direto>.5)cor.rgb=tom(cor.rgb);return;
   }
   if(camada>1.5){                                      // plástico transparente
@@ -391,7 +392,7 @@ function ruido() {                                     // textura de ruído que 
   return t;
 }
 function letreiros() {                                 // os letreiros das peças, todos numa só imagem
-  const n = 1024, k = document.createElement('canvas'), c = k.getContext('2d'); k.width = k.height = n;
+  const n = 1024, nh = 2048, k = document.createElement('canvas'), c = k.getContext('2d'); k.width = n; k.height = nh;
   const feitos = new Map(), v = [];
   let x = 2, y = 2, alto = 0;
   for (const t of textos) {
@@ -406,7 +407,7 @@ function letreiros() {                                 // os letreiros das peça
         c.font = `700 ${q}px "Helvetica Neue",Arial,sans-serif`; q *= Math.min(1, w * .9 / c.measureText(s).width);
         c.font = `700 ${q}px "Helvetica Neue",Arial,sans-serif`; c.fillText(s, x + w / 2, y + h * (i + .62) / (L.length + .2));
       });
-      feitos.set(chave, [x / n, y / n, w / n, h / n]); x += w + 4; alto = Math.max(alto, h);
+      feitos.set(chave, [x / n, y / nh, w / n, h / nh]); x += w + 4; alto = Math.max(alto, h);
     }
     const [a, b, w, h] = feitos.get(chave), i = v.length / 9;
     for (const [p, q] of [[-1, 1], [1, 1], [1, -1], [-1, -1]]) v.push(...soma(soma(t.c, t.u, p * t.l / 2), t.v, q * t.a / 2), ...t.n, a + w * (p + 1) / 2, b + h * (1 - q) / 2, t.peca);
@@ -460,9 +461,9 @@ function preparaCheio() {                              // o resto só se compila
 
 // ================================================================ câmara
 const FOV = Math.tan(15 * Math.PI / 180), ALTO = 28;           // ALTO: altura de cada nome, em píxeis
-const VISTAS = {tras: [1, .78, .62], frente: [-1, .8, .6], cima: [.02, 0, 1], jato: [1, .55, .4], lado: [.42, 1, .55], cabos: [.62, .55, 1], espuma: [.36, .74, 1], caixa: [.62, .30, 1], chave: [.20, 1, .82], motor: [.10, 1, .62]};
+const VISTAS = {tras: [1, .78, .62], frente: [-1, .8, .6], cima: [.02, 0, 1], jato: [1, .55, .4], lado: [.42, 1, .55], cabos: [.62, .55, 1], espuma: [.36, .74, 1], caixa: [.55, .42, 1.25], andares: [.62, 1, .52], imprimir: [.10, -1, 1.15], chave: [.20, 1, .82], motor: [.10, 1, .62]};
 // zona que cada botão enquadra: [mínimo, máximo]; sem zona, enquadra tudo o que se vê
-const ZONAS = {caixa: [[248, -80, 158], [472, 82, 236]], chave: [[262, 62, 86], [566, 172, 196]], motor: [[612, 86, 14], [908, 146, 138]], jato: [[790, 78, 0], [912, 158, 82]], cabos: [[258, -150, 4], [905, 150, 236]]};
+const ZONAS = {caixa: [[250, -86, 172], [472, 92, 238]], chave: [[262, 62, 86], [566, 172, 196]], motor: [[612, 86, 14], [908, 146, 138]], jato: [[790, 78, 0], [912, 158, 82]], cabos: [[258, -150, 4], [905, 150, 236]]};
 let larg = 0, alt = 0, az = 0, el = 0, dist = 1000, alvo = [0, 0, 0], foco = '', modo = 'fora', abre = 0, abreAlvo = 0, sel = null, eixos, mat, LK = [0, 0, 1];
 let cenaC = [400, 0, 100], cenaR = 700, chaoZ = 0;
 const mul = (A, B) => { const M = new Float32Array(16); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) for (let k = 0; k < 4; k++) M[i * 4 + j] += A[k * 4 + j] * B[i * 4 + k]; return M; };
@@ -500,28 +501,33 @@ function enquadra(zona) {                              // aproxima e centra até
 }
 
 // ============================================== o que se vê em cada botão
-const DIZ = {fora: 'O barco montado, com a caixa estanque transparente.', dentro: 'Casco de estibordo aberto, da bateria ao jato.',
-  caixa: 'A caixa estanque sem tampa.', chave: 'Da bateria do motor ao fusível e à chave de corte.', motor: 'Relé, ESC, motor e as três fases.',
+const DIZ = {fora: 'O barco montado.', dentro: 'Casco de estibordo aberto, da bateria ao jato.',
+  caixa: 'A caixa estanque sem tampa.', andares: 'A caixa aberta em andares. O que está a laranja imprime-se em 3D.', imprimir: 'As peças para imprimir em 3D, como saem da impressora.', chave: 'Da bateria do motor ao fusível e à chave de corte.', motor: 'Relé, ESC, motor e as três fases.',
   cabos: 'Madeira transparente, para seguir cada fio.', espuma: 'O que se escava na espuma. Toca num nome para ver as medidas.', pecas: 'As peças do plano de corte, separadas.'};
 const TAPA = /^casco_EB\/(P1_pele_lateral_ext|P3|P9|P10|P11|junta)|^tampa_jato_EB\/(J1_lado_b|J2)/;
 const AJUDA = 'Toca numa peça ou num fio para saber o que é. Dois toques aproximam.';
 let nomes = false;
 function mostra(m) {
-  modo = m; foco = ZONAS[m] ? m : ''; abreAlvo = m === 'pecas' ? 1 : 0;
+  modo = m; foco = ZONAS[m] ? m : ''; abreAlvo = /pecas|andares/.test(m) ? 1 : 0;
   if (REDUZ) abre = abreAlvo;
   for (const p of pecas) {
     const mad = p.tipo === 'madeira' || p.tipo === 'junta', ele = p.tipo === 'elet' || p.tipo === 'cabo';
     let e = p.tipo === 'espuma' ? 0 : 1;
     if (/dentro|chave|motor|espuma/.test(m) && TAPA.test(p.nome)) e = 0;
-    if (m === 'caixa' && /^caixa_IP66_tampa|^T2\/TR5_cima/.test(p.nome)) e = 0;
+    if (m === 'caixa' && /^caixa_IP66_tampa|^cintas|^T2\/TR5_cima/.test(p.nome)) e = 0;
     if (m === 'chave' && /^casco_EB\/P7_parede_comprida_b/.test(p.nome)) e = 0;
     if (/caixa|chave|motor/.test(m) && p.nome === 'antena_LoRa_868') e = 0;
-    if (m === 'cabos' && mad) e = /^caixa_IP66_apoio/.test(p.nome) ? 0 : 3;
+    if (m === 'cabos' && (mad || /^caixa_IP66|^cintas/.test(p.nome))) e = /^caixa_IP66_apoio|^cintas|^T2\/C1/.test(p.nome) ? 0 : 3;
     if (m === 'espuma') e = /^casco_EB\/(XPS|P1_pele_lateral_int|P2|P4|P5)/.test(p.nome) ? 1 : 0;      // só o bloco de um casco e a madeira que lhe toca
     if (m === 'pecas' && p.tipo === 'cabo') e = 0;
-    p.est = e;
+    if (m === 'andares') e = p.d2 ? 1 : 0;
+    if (m === 'imprimir' || p.tipo === 'imp') e = m === 'imprimir' && p.tipo === 'imp' ? 1 : 0;
+    p.est = e; p.d = m === 'andares' ? p.d2 || p.d1 : p.d1;
   }
-  for (const b of document.querySelectorAll('[data-m]')) b.setAttribute('aria-pressed', b.dataset.m === m);
+  for (const b of document.querySelectorAll('[data-m]')) {
+    b.setAttribute('aria-pressed', b.dataset.m === m);
+    if (b.dataset.m === m) b.parentNode.scrollTo({left: b.offsetLeft - (b.parentNode.clientWidth - b.offsetWidth) / 2, behavior: REDUZ ? 'auto' : 'smooth'});
+  }
   const [a, b] = limites();
   cenaC = [0, 1, 2].map(k => (a[k] + b[k]) / 2); cenaR = Math.hypot(...sub(b, a)) / 2; chaoZ = a[2] - .4;
   legenda.textContent = DIZ[m];
@@ -677,12 +683,12 @@ function poeNomes() {
     if (p && !p.est) continue;
     const b = document.createElement('button'); b.textContent = t;
     b.onclick = () => typeof x === 'string' ? marca(null, t, x) : marca(p || pecas[x]);
-    $('nomes').append(b); marcas.push({b, p, q: p ? meio(p) : q});
+    $('nomes').append(b); marcas.push({b, p: p || pecas[x], q: p ? meio(p) : q});
   }
 }
 function meio(p) {                                     // meio da peça; se aí houver um buraco, o ponto da peça mais perto
   const c = [0, 1, 2].map(k => (p.min[k] + p.max[k]) / 2);
-  if (p.tipo !== 'madeira') return c;
+  if (!/madeira|imp/.test(p.tipo)) return c;
   let d = 1e9, r = c;
   for (let i = p.o0; i < p.o1; i += 3) { const v = [0, 1, 2].map(k => (vf[opaco.a[i] * 6 + k] + vf[opaco.a[i + 1] * 6 + k] + vf[opaco.a[i + 2] * 6 + k]) / 3), e = Math.hypot(...sub(v, c)); if (e < d) { d = e; r = v; } }
   return r;
@@ -786,9 +792,9 @@ function toca(e) {                                     // que peça está por ba
 }
 
 // =============================================================== arranque
-const VEM = {dentro: 'lado', espuma: 'espuma', caixa: 'caixa', chave: 'chave', motor: 'motor', cabos: 'cabos'};
+const VEM = {dentro: 'lado', espuma: 'espuma', caixa: 'caixa', andares: 'andares', imprimir: 'imprimir', chave: 'chave', motor: 'motor', cabos: 'cabos'};
 let escolheu = false;                                  // enquanto não se mexe no botão, os nomes aparecem onde fazem falta
-for (const b of document.querySelectorAll('[data-m]')) b.onclick = () => { const m = b.dataset.m; if (!escolheu) poeBotao((caixa.clientWidth < 600 ? /caixa|chave|motor/ : /caixa|chave|motor|cabos|espuma|pecas/).test(m)); vista(VEM[m] || 'tras'); mostra(m); };
+for (const b of document.querySelectorAll('[data-m]')) b.onclick = () => { const m = b.dataset.m; if (!escolheu) poeBotao((caixa.clientWidth < 600 ? /caixa|andares|imprimir|chave|motor/ : /caixa|andares|imprimir|chave|motor|cabos|espuma|pecas/).test(m)); vista(VEM[m] || 'tras'); mostra(m); };
 for (const b of document.querySelectorAll('[data-v]')) b.onclick = () => { const v = b.dataset.v; vista(v); foco = v === 'jato' ? 'jato' : ZONAS[modo] ? modo : ''; enquadra(); };
 function poeBotao(v) { nomes = v; $('bn').setAttribute('aria-pressed', v); }
 $('bn').onclick = () => { escolheu = true; poeBotao(!nomes); poeNomes(); enquadra(); };

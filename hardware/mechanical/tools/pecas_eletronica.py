@@ -26,8 +26,11 @@ COR = {
     "resistencia": (.20, .50, .72, "plastico"), "fita": (.90, .91, .92, "plastico"), "ceramica": (.86, .78, .62, "plastico"),
     "condensador": (.10, .14, .33, "plastico"), "lipo": (.10, .11, .13, "plastico"), "tabuleiro": (.80, .82, .84, "plastico"),
     "borracha": (.10, .10, .11, "borracha"), "tubo": (.62, .78, .86, "tubo"), "manga": (.74, .76, .78, "borracha"),
+    "aluminio": (.66, .68, .70, "metal"), "roxo": (.36, .16, .62, "plastico"), "latao_novo": (.83, .62, .24, "metal"),
+    "wago": (.80, .84, .86, "vidro"), "salmao": (.90, .62, .50, "plastico"), "prata": (.80, .78, .73, "metal"),
+    "etiqueta": (.95, .95, .94, "plastico"), "azul_esc": (.05, .38, .70, "plastico"),
     "metal": (.80, .81, .83, "metal"), "ouro": (.90, .70, .28, "metal"), "latao": (.72, .56, .26, "metal"),
-    "blindagem": (.74, .75, .76, "metal"), "acrilico": (.62, .83, .92, "vidro"), "caixa": (.70, .73, .76, "vidro"),
+    "blindagem": (.74, .75, .76, "metal"), "acrilico": (.62, .83, .92, "vidro"), "caixa": (.70, .71, .73, "plastico"),
 }
 
 COMPS, CABOS = {}, {}
@@ -270,18 +273,30 @@ def resistencia(c, sub, p, eixo, valor, pe=None, passo=12.7):
             c.cil(sub, (ponta.x, ponta.y, pe), "z", .6, ponta.z - pe + .3, "metal", fino=True)
 
 
-def borne(c, sub, x, y0, n, passo, z, cor="borne", prof=8.0, alt=9.0, lado=1, nomes=None):
-    """bloco de n bornes de parafuso em fila ao longo de y; os fios entram pela face virada para x*lado"""
-    larg = n * passo + .5
-    c.caixa(sub, x, x + prof, y0 - larg / 2, y0 + larg / 2, z, z + alt, cor, r=.5)
-    for k in range(n):
-        y = y0 + (k - (n - 1) / 2) * passo
-        c.cil(sub, (x + prof / 2 - lado * .8, y, z + alt - .3), "z", passo * .68, .45, "metal", fino=True)
-        c.caixa(sub, x + prof / 2 - lado * .8 - passo * .3, x + prof / 2 - lado * .8 + passo * .3, y - .22, y + .22,
-                z + alt + .1, z + alt + .2, "preto", r=0, fino=True)
+def borne(c, sub, x, y0, n, passo, z, cor="borne", prof=8.0, alt=10.0, lado=1, nomes=None, grupo=3):
+    """bornes de parafuso em fila ao longo de y, em blocos de `grupo` encostados; os fios entram pela face virada para x*lado"""
+    ys = [y0 + (k - (n - 1) / 2) * passo for k in range(n)]
+    for k in range(0, n, grupo):
+        g = ys[k:k + grupo]
+        c.caixa(sub, x, x + prof, g[0] - passo / 2 + .08, g[-1] + passo / 2 - .08, z, z + alt, cor, r=.5)
+    for k, y in enumerate(ys):
+        xp = x + prof / 2 - lado * .8
+        c.cil(sub, (xp, y, z + alt - .3), "z", passo * .7, .45, "metal", fino=True)
+        c.caixa(sub, xp - passo * .3, xp + passo * .3, y - .3, y + .3, z + alt + .1, z + alt + .2, "preto", r=0, fino=True)
         xf = x + prof if lado > 0 else x
-        c.caixa(sub, xf - .1, xf + .1, y - passo * .32, y + passo * .32, z + 1.6, z + 5, "preto", r=0, fino=True)
+        c.caixa(sub, xf - .1, xf + .1, y - passo * .32, y + passo * .32, z + 1.4, z + 5.2, "preto", r=0, fino=True)
         c.porta(nomes[k] if nomes else "%s%d" % (sub, k + 1), (xf - lado * 1.5, y, z + 3.3))
+
+
+def wago3(c, sub, x, y, z):
+    """ligador WAGO 221 de 3 fios, 18,6 x 18,8 x 8,3: os fios entram por +x, as patilhas estão por cima"""
+    c.caixa(sub, x, x + 18.6, y - 9.4, y + 9.4, z, z + 6.6, "wago", r=.6)
+    c.caixa(sub, x + 5, x + 14, y - 8.6, y + 8.6, z + 1.2, z + 2.4, "latao", r=.2, fino=True)
+    for k in range(3):
+        yk = y + (k - 1) * 5.6
+        c.caixa(sub, x + 1.6, x + 15.6, yk - 2.5, yk + 2.5, z + 6.7, z + 8.3, "laranja", r=.5)
+        c.caixa(sub, x + 18.5, x + 18.7, yk - 1.7, yk + 1.7, z + 1.8, z + 5.2, "preto", r=0, fino=True)
+        c.porta("%s%d" % (sub, k + 1), (x + 17.4, yk, z + 3.5))
 
 
 def pinos(c, sub, x0, y0, nx, ny, z, alt=6.0, base=2.5, passo=2.54, cor_base="preto"):
@@ -313,6 +328,14 @@ def ficha_micro(c):
     c.caixa("ficha micro-USB", 0, 15, -5.2, 5.2, -3.2, 3.2, "preto", r=1.2)
     c.cil("ficha micro-USB", (15, 0, 0), "x", 5.6, 6.5, "preto", d2=4)
     c.porta("cabo", (19, 0, 0))
+
+
+def ficha_usb_c(c):
+    """ficha USB-C ao longo de x, com o corpo mais comprido dos cabos correntes"""
+    c.caixa("ficha USB-C", -6, 0, -4.15, 4.15, -1.2, 1.2, "metal", r=1.1)
+    c.caixa("ficha USB-C", 0, 17, -5.6, 5.6, -3.1, 3.1, "preto", r=1.6)
+    c.cil("ficha USB-C", (17, 0, 0), "x", 5.6, 7, "preto", d2=4)
+    c.porta("cabo", (21, 0, 0))
 
 
 def parafuso(c, p, eixo="z", d=5.4, h=1.6, sub="parafusos", cor="metal"):
@@ -375,7 +398,7 @@ def esp32_devkit(c):
     c.texto("ESP32", (38, 0, 3.16), (1, 0, 0), (0, 0, 1), 12, 4.6, "33383c", "bcbec0")
     for k in range(5):                                   # antena impressa
         c.caixa("módulo ESP32", 48.4 + 1.2 * k, 48.9 + 1.2 * k, -7, 7, .8, .9, "ouro", r=0, fino=True)
-    c.caixa("USB", -1, 5, -3.8, 3.8, 0, 2.9, "metal", r=.6)
+    c.caixa("USB-C", -1, 6.4, -4.5, 4.5, 0, 3.2, "metal", r=1.3)
     for y in (-9, 9):
         c.caixa("botões", 2, 6, y - 2, y + 2, 0, 1.6, "metal", r=.2)
         c.cil("botões", (4, y, 1.6), "z", 2, .5, "preto", fino=True)
@@ -402,26 +425,21 @@ def lora32(c):
 
 
 def conversor_5v(c):
-    """conversor DC-DC 65 x 35 x 20 ao longo de x: entrada em x = 65, saída em x = 0"""
-    c.caixa("placa", 0, 65, 0, 35, -1.6, 0, "pcb_azul", r=.4)
-    c.cil("bobina", (33, 17.5, 0), "z", 21, 11, "ceramica")
-    c.cil("bobina", (33, 17.5, 11), "z", 9, .2, "preto", fino=True)
-    for k in range(18):                                  # espiras de cobre
-        a = 2 * math.pi * k / 18
-        c.cil("bobina", (33 + 9.8 * math.cos(a), 17.5 + 9.8 * math.sin(a), -.1), "z", 1.7, 11.3, "latao", fino=True)
-    for x in (14.5, 52):
-        c.cil("condensadores", (x, 9.5, 0), "z", 10, 14, "condensador")
-        c.cil("condensadores", (x, 9.5, 14), "z", 9.2, .3, "metal", fino=True)
-    c.caixa("circuito", 11, 21, 19, 29, 0, 4.4, "preto", r=.3)
-    c.caixa("circuito", 11, 21, 29, 30.5, 0, 9, "metal", r=.2)
-    c.caixa("afinação", 47, 56.5, 24, 29, 0, 10, "azul", r=.4)
-    c.cil("afinação", (49.2, 26.5, 10), "z", 2.4, .6, "latao", fino=True)
-    for x, n in ((3, "saída"), (62, "entrada")):
-        for y, s in ((6, "-"), (29, "+")):
-            c.cil(n, (x, y, 0), "z", 5, .5, "metal")
-            c.cil(n, (x, y, .5), "z", 3.4, 1.6, "metal", d2=2)
-            c.porta(("in" if x > 30 else "out") + s, (x, y, 1.2))
-    c.texto("5,1 V", (33, 3.2, .05), (1, 0, 0), (0, 0, 1), 12, 4, "ffffff", "0f3073")
+    """conversor fechado de 63 x 30 x 20, em alumínio com frisos: saída em x = 0, entrada em x = 63"""
+    c.caixa("corpo", 2.5, 60.5, .8, 29.2, 0, 19.4, "aluminio", r=1.2)
+    for k in range(5):                                   # frisos dos lados
+        for y in (.55, 29.05):
+            c.caixa("frisos", 2.6, 60.4, y - .3, y + .7, 2.2 + 3.4 * k, 4 + 3.4 * k, "aluminio", r=.3, fino=True)
+    for x in (0, 60):
+        c.caixa("tampas", x, x + 3, 0, 30, 0, 20, "preto", r=1)
+        for y in (3, 27):
+            c.cil("parafusos", (x + (0 if x < 30 else 3), y, 10), "-x" if x < 30 else "x", 4, .4, "metal", fino=True)
+    c.texto("DC-DC CONVERTER", (31.5, 25.2, 19.5), (1, 0, 0), (0, 0, 1), 50, 5.2, "ffffff", "17181a")
+    c.texto("Input 8-32V   Output 5V 5A\nred + black - / yellow + black -", (31.5, 13.4, 19.5), (1, 0, 0), (0, 0, 1), 54, 17, "1c1d1f", "eceded")
+    for x, n, cor in ((0, "out", "amarelo"), (63, "in", "vermelho")):
+        for y, s, co in ((10.5, "-", "preto"), (19.5, "+", cor)):
+            c.cil("saída dos fios", (x, y, 10), "-x" if x < 30 else "x", 4.6, 1.6, "preto")
+            c.porta(n + s, (x + (.5 if x < 30 else -.5), y, 10))
 
 
 def ads1015(c):
@@ -436,25 +454,48 @@ def ads1015(c):
 
 
 def bno055(c):
-    """placa 20 x 27, z = 0 no topo; os 4 fios soldam-se ao bordo de y = 27"""
+    """placa 20 x 27, z = 0 no topo; os 4 fios soldam-se por cima, no bordo de y = 27"""
     c.caixa("placa", 0, 20, 0, 27, -1.6, 0, "pcb_roxa", r=.4)
     c.caixa("sensor", 7.4, 12.6, 9, 12.8, 0, 1.1, "blindagem", r=.1)
     c.caixa("circuitos", 4, 8, 17, 20.4, 0, 1, "preto", r=.1)
     for k in range(4):
-        c.cil("pinos", (6.2 + 2.54 * k, 25, -1.9), "z", 1.9, 2.2, "metal", fino=True)
-        c.porta("p%d" % (k + 1), (6.2 + 2.54 * k, 25, -1.7))
+        c.cil("pinos", (6.2 + 2.54 * k, 25, -.1), "z", 1.9, .7, "metal")
+        c.porta("p%d" % (k + 1), (6.2 + 2.54 * k, 25, .5))
     c.texto("BNO055", (14.3, 14.5, .05), (0, 1, 0), (0, 0, 1), 13, 3, "ffffff", "45216b")
 
 
 def gps_neo8m(c):
-    """placa 25 x 25 com antena de cerâmica, z = 0 no topo da placa; ligador de 4 fios em x = 25"""
-    c.caixa("placa", 0, 25, 0, 25, -1.6, 0, "pcb_azul", r=.4)
-    c.caixa("antena de cerâmica", 2, 20, 3.5, 21.5, 0, 4, "ceramica", r=.3)
-    c.caixa("antena de cerâmica", 4.5, 17.5, 6, 19, 4, 4.15, "metal", r=0, fino=True)
-    c.cil("antena de cerâmica", (11, 12.5, 4.1), "z", 1.8, .5, "metal", fino=True)
-    c.caixa("ligador", 20.6, 24.6, 13.8, 24.2, 0, 4.2, "branco", r=.3)
-    for k in range(4):
-        c.porta("p%d" % (k + 1), (23.6, 15.2 + 2.54 * k, 2.1))
+    """placa GY-GPSU3-NEO de 36 x 25, z = 0 no topo: os 4 fios saem em x = 0, a antena liga em x = 36"""
+    c.caixa("placa", 0, 36, 0, 25, -1.6, 0, "pcb_azul", r=.4)
+    for x in (3, 33):
+        for y in (3, 22):
+            c.cil("placa", (x, y, -.02), "z", 4.6, .06, "metal", fino=True)
+    c.caixa("recetor", 14.6, 27, 4.6, 20.6, 0, 2.4, "latao", r=.2)
+    c.caixa("recetor", 15.1, 26.5, 5.1, 20.1, 2.35, 2.45, "blindagem", r=0, fino=True)
+    c.texto("u-blox NEO-M8N", (20.8, 12.6, 2.52), (0, 1, 0), (0, 0, 1), 14.4, 10.6, "20242a", "f1f1ee")
+    c.cil("circuitos", (9.4, 3.6, 0), "z", 4.8, 2.2, "metal")
+    c.caixa("circuitos", 18.6, 23.8, 1, 3.6, 0, 1.6, "preto", r=.1)
+    c.caixa("circuitos", 13.4, 16.6, 1.2, 2.8, 0, 1.4, "laranja", r=.1, fino=True)
+    for k in range(5):
+        c.caixa("circuitos", 6, 7.6, 8.4 + 2.5 * k, 9.6 + 2.5 * k, 0, .8, "preto" if k % 2 else "ceramica", r=0, fino=True)
+    for y in (8.6, 11, 13.4):
+        c.caixa("contactos", 31.4, 35.8, y - .8, y + .8, 0, .08, "ouro", r=0, fino=True)
+    c.caixa("ficha da antena", 30.6, 33.6, 16, 19, 0, 1.2, "ouro", r=.2)
+    c.caixa("ligador", 0, 2.6, 7.3, 17.7, 0, 2.5, "preto", r=.2)
+    c.caixa("ligador", -9.6, -.2, 7.3, 17.7, .1, 2.6, "preto", r=.2)
+    for k, n in enumerate(("VCC", "RX", "TX", "GND")):
+        c.porta(n, (-8.6, 8.7 + 2.54 * k, 1.35))
+    c.porta("antena", (32.1, 17.5, 1))
+
+
+def antena_gps(c):
+    """antena de cerâmica em placa de 28 x 28, centrada na origem, com o cabo a sair por baixo em -y"""
+    c.caixa("placa", -14, 14, -14, 14, 0, 1.2, "pcb_verde", r=.4)
+    c.caixa("cerâmica", -12.5, 12.5, -12.5, 12.5, 1.2, 5.2, "salmao", r=1.4)
+    c.caixa("contacto", -10.5, 10.5, -10.5, 10.5, 5.2, 5.32, "prata", r=0, fino=True)
+    c.cil("contacto", (1, 1, 5.3), "z", 3, .7, "metal", fino=True)
+    c.texto("MP510 GPS", (0, -6.4, 5.36), (1, 0, 0), (0, 0, 1), 12, 2.6, "8a867e", "ccc7ba")
+    c.porta("cabo", (0, -13.6, .6))
 
 
 def modulo_mosfet(c):
@@ -493,21 +534,29 @@ def rele_80a(c):
     c.caixa("87a, sem ligação", -4.2, 4.2, -1.4, 1.4, -11.5, -1, "branco", r=.6)
 
 
-def esc_40a(c):
-    """ESC 69 x 33 x 9: motor em x = 0, bateria, água e sinal em x = 69; y ao longo dos 33"""
-    c.caixa("corpo", 0, 69, 0, 33, 0, 9, "preto", r=1.6)
-    for k in range(9):
-        c.caixa("corpo", 6 + 2.1 * k, 7 + 2.1 * k, 3, 30, 9, 9.7, "preto", r=.2, fino=True)
-    c.texto("ESC 40 A · 3S\narrefecido a água", (45, 16.5, 9.07), (-1, 0, 0), (0, 0, 1), 34, 17, "ffffff", "8f1d1d")
-    for y, n in ((7, "A"), (17, "B"), (27, "C")):
-        c.cil("saídas do motor", (0, y, 4.5), "-x", 5, 1.6, "preto")
+def esc_40a(c, etiqueta=True):
+    """ZTW Shark G2 40 A, 69 x 33 x 9: motor em x = 0, bateria em x = 69; y ao longo dos 33.
+    Um bico de água em cada ponta, os dois do lado do positivo (y = 0)."""
+    c.caixa("corpo", 0, 69, 0, 33, 0, 9, "preto", r=2.4)
+    for x in (4.5, 60):
+        c.caixa("corpo", x, x + 4.5, .8, 32.2, .4, 9.25, "preto", r=1.6, fino=True)      # a manga aperta nas pontas
+    if etiqueta:
+        c.texto("SHARK G2", (34.5, 9.6, 9.08), (-1, 0, 0), (0, 0, 1), 42, 12.4, "0d5fae", "f0f2f3")
+        c.texto("40A  SBEC 5V 4A\n2-4S LiPo   CE   RoHS", (34.5, 21.6, 9.08), (-1, 0, 0), (0, 0, 1), 42, 11.6, "ffffff", "0d5fae")
+    for y, n in ((9.5, "A"), (18, "B"), (26.5, "C")):
+        c.cil("saídas do motor", (0, y, 4.5), "-x", 5.2, 1.6, "preto")
         c.porta(n, (.5, y, 4.5))
-    for y, n in ((5, "+"), (14, "-")):
+    for y, n in ((8.6, "+"), (28.6, "-")):
         c.cil("entradas da bateria", (69, y, 4.5), "x", 6, 1.6, "preto")
         c.porta(n, (68.5, y, 4.5))
-    for y, n in ((23, "água entra"), (31, "água sai")):
-        c.cil("bicos de água", (68.5, y, 4.5), "x", 3.6, 9, "latao")
-        for x in (72.4, 74.8):
-            c.cil("bicos de água", (x, y, 4.5), "x", 3.6, 1.8, "latao", d2=4.4, fino=True)
-        c.porta(n, (70.5, y, 4.5))
-    c.porta("sinal", (64, 3, 8.5))
+    for y in (15.6, 23.2):
+        c.cil("condensadores", (68, y, 4.7), "x", 7.2, 11, "preto")
+        c.cil("condensadores", (75.2, y, 4.7), "x", 7.3, 1.1, "amarelo", fino=True)
+        c.cil("condensadores", (78.9, y, 4.7), "x", 6.4, .25, "metal", fino=True)
+    for x, e, n in ((.5, "-x", "água motor"), (68.5, "x", "água bateria")):
+        s = 1 if e == "x" else -1
+        c.cil("bicos de água", (x, 2.9, 4.5), e, 3.6, 9.4, "metal")
+        for k in (3.2, 5.6, 8):
+            c.cil("bicos de água", (x + s * k, 2.9, 4.5), e, 4.5, 1.5, "metal", d2=3.7, fino=True)
+        c.porta(n, (x + s * 2, 2.9, 4.5))
+    c.porta("sinal", (68.4, 19.4, 9.2))

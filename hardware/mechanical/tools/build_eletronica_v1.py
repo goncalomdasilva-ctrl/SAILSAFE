@@ -8,12 +8,14 @@ rádio, sensores e a janela da câmara. Em cada casco: bateria do motor, fusíve
 relé, módulo do relé, ESC e motor. Cada fio começa e acaba num terminal, e tools/confere_eletronica.py
 confirma-o, com os choques e os raios de curvatura.
 
+A caixa é a real (caixa_ip66.py, medida em fotografias a 26.12.2026) e o que se imprime em 3D
+está em pecas_impressas.py, que também decide onde fica cada coisa dentro da caixa.
+
 Sistema de coordenadas igual ao build_madeira_v8.py (mm): X proa->popa, Y bombordo(-)/estibordo(+),
 Z quilha->cima. Convés a z = 146. O casco desenha-se a estibordo e espelha-se para bombordo.
 
-SÃO PROPOSTAS, para o Gonçalo aprovar (não mudam nenhuma ligação elétrica): o tabuleiro que
-prende tudo dentro da caixa, a placa de ligações, o painel do motor, o sítio do interruptor e a
-base da chave de corte. O percurso dos tubos de água também está por confirmar.
+SÃO PROPOSTAS, para o Gonçalo aprovar (não mudam nenhuma ligação elétrica): a arrumação da caixa, a
+placa de ligações, o painel do motor, o sítio do interruptor e a base da chave de corte.
 
 Uso:  python3 build_eletronica_v1.py [pasta_de_saida]
 Requer: cadquery (pip install cadquery)
@@ -25,47 +27,26 @@ import sys
 import cadquery as cq
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from pecas_eletronica import (CABOS, COMPS, COR, XT60, XT90, Cabo, Comp, ads1015, bno055, borne, conversor_5v,  # noqa: E402
-                              dupont, esc_40a, esp32_devkit, espacadores, ficha_micro, ficha_usb_a, ficha_xt, forma_cq,
-                              fusivel_linha, gps_neo8m, lipo, lora32, modulo_mosfet, paralelo, parafuso, raspberry_pi_4,
-                              rele_80a, resistencia)
+import caixa_ip66 as cx  # noqa: E402
+import pecas_impressas as im  # noqa: E402
+from caixa_ip66 import ANTENA, BUCINS, D_LENTE, INTERRUPTOR  # noqa: E402
+from pecas_eletronica import (CABOS, COMPS, COR, XT60, XT90, Cabo, Comp, ads1015, antena_gps, bno055, borne,  # noqa: E402
+                              conversor_5v, dupont, esc_40a, esp32_devkit, espacadores, ficha_micro, ficha_usb_a, ficha_usb_c,
+                              ficha_xt, forma_cq, fusivel_linha, gps_neo8m, lipo, lora32, modulo_mosfet, paralelo, parafuso,
+                              raspberry_pi_4, rele_80a, resistencia, wago3)
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "eletronica_v1")
 
 # ----------------------------------------------------------- parâmetros ----
-# Caixa IP66 (cotas exteriores do v8). POR MEDIR na caixa real: PAREDE e
-# Z_JUNTA (altura a que a tampa fecha). A janela tem de caber toda abaixo dela.
-# Desde a madeira R7 os calços C1 têm 4 mm, por isso a caixa assenta a z = 150.
-CX0, CX1, CY, CZ0, CZ1 = 252.0, 456.0, 77.5, 150.0, 250.0
-PAREDE = 2.5
-Z_JUNTA = CZ0 + 80
+CZ0 = cx.Z0                                        # fundo da caixa, por fora; as alturas "h" contam daqui
+T = CZ0 + im.T_H                                   # topo do tabuleiro
+ZP = CZ0 + im.PI_H                                 # topo da placa do Raspberry Pi
+ZB = T + im.PILAR_PLACA + 1.6                      # topo da placa de ligações
+ZT = CZ0 + im.PONTE_H + im.E_PONTE                 # topo da ponte dos sensores
+AFIM = cq.Vector(0, 0, 1)
 
-# Janela
-ZL = CZ0 + 57                    # centro da lente, a 57 mm do fundo (gabarito)
-LARG, ALT, R = 60.0, 40.0, 6.0   # aro, acrílico, junta e suporte
-VAO_L, VAO_A = 36.0, 22.0        # vão do aro
-PAR_Y, PAR_Z = 25.0, 15.0        # 4 parafusos M3 x 20
-E_JUNTA, E_ACR, E_ARO, E_SUP = 1.5, 3.0, 4.0, 3.0
-D_FURO = 20.0                    # furo da lente na caixa
-LENTE_H = 8.3                    # frente da lente à placa (aprox., confirmar)
-FOLGA_LENTE = 1.0                # lente ao acrílico
-AJUSTE = 2.0                     # curso das ranhuras, para cima e para baixo
-
-# Antena LoRa (passagem SMA de painel no costado de estibordo)
-ANT_X, ANT_Z, D_SMA = 444.0, CZ0 + 63, 6.5
-
-# Bucins PG9 na face de ré, alinhados com os 3 furos da TR4 (madeira R8)
-BUC_Y, BUC_Z, D_BUC = (-30.0, 0.0, 30.0), CZ0 + 16, 15.5
-E_ORING, ROSCA = 1.5, 6.5        # O-ring e comprimento de rosca (confirmar no bucim)
-
-# PROPOSTA: interruptor estanque da eletrónica na face de ré, por cima da travessa do meio.
-# Ainda não está no gabarito de furação.
-INT_Y, INT_Z, D_INT = 34.0, CZ0 + 65, 12.2
-
-# PROPOSTA: base impressa da chave de corte, no rasgo D do convés (centro do rasgo).
-# Feita para uma XT90-S de 21,2 x 10,5 mm: MEDIR a ficha antes de imprimir.
+# Base impressa da chave de corte, no rasgo D do convés (centro do rasgo).
 CHAVE_X, CHAVE_Y = 526.0, 145.0
-CHAVE_FURO = (11.0, 21.7)
 
 # Secções e diâmetros por fora dos fios
 S6, D6 = "12 AWG (3,3 mm²) ou mais grosso", 4.5
@@ -78,228 +59,224 @@ def box(x0, y0, z0, dx, dy, dz):
     return cq.Workplane("XY").box(dx, dy, dz, centered=False).translate((x0, y0, z0))
 
 
-# Plano da janela: origem no centro da lente, na face exterior da caixa.
-# x local = Y do barco, y local = Z do barco, normal = para vante (-X).
-def plano(u=0.0):
-    """u = distância à face da caixa, positiva para fora"""
-    return cq.Workplane(cq.Plane(origin=(CX0 - u, 0, ZL), xDir=(0, -1, 0), normal=(-1, 0, 0)))
+def furo(face, y, h, d, fora=20, dentro=20):
+    return cq.Workplane(cx.parede(face, y, h)).workplane(offset=-dentro).circle(d / 2).extrude(fora + dentro)
 
 
-CANTOS = [(i * PAR_Y, j * PAR_Z) for i in (-1, 1) for j in (-1, 1)]
-
-
-def chapa(u0, esp, d_par):
-    return (plano(u0).rect(LARG, ALT).extrude(esp).edges("|X").fillet(R)
-            .cut(plano(u0 - 1).pushPoints(CANTOS).circle(d_par / 2).extrude(esp + 2)))
-
-
-def janela(u0, esp, larg, alt, r):
-    return plano(u0 - 1).rect(larg, alt).extrude(esp + 2).edges("|X").fillet(r)
+def na_parede(nome, titulo, nota, face, y, h):
+    """componente preso à parede: x local aponta para fora da caixa, z local para cima"""
+    q = cx.parede(face, y, h)
+    return Comp(nome, titulo, nota, o=q.origin.toTuple(), x=q.zDir.toTuple(), z=q.yDir.toTuple())
 
 
 # ------------------------------------------------------------ caixa IP66 --
-ext = box(CX0, -CY, CZ0, CX1 - CX0, 2 * CY, CZ1 - CZ0).edges("|Z").fillet(5)
-inte = box(CX0 + PAREDE, -CY + PAREDE, CZ0 + PAREDE, CX1 - CX0 - 2 * PAREDE, 2 * (CY - PAREDE), CZ1 - CZ0 - 2 * PAREDE).edges("|Z").fillet(3)
-casca = ext.cut(inte)
-casca = casca.cut(plano(-PAREDE - 1).circle(D_FURO / 2).extrude(PAREDE + 2))
-casca = casca.cut(plano(-PAREDE - 1).pushPoints(CANTOS).circle(1.6).extrude(PAREDE + 2))
-sma = cq.Workplane(cq.Plane(origin=(ANT_X, CY - PAREDE - 1, ANT_Z), xDir=(1, 0, 0), normal=(0, 1, 0)))
-casca = casca.cut(sma.circle(D_SMA / 2).extrude(PAREDE + 2))
-tras = cq.Workplane(cq.Plane(origin=(CX1 - PAREDE - 1, 0, BUC_Z), xDir=(0, 1, 0), normal=(1, 0, 0)))
-casca = casca.cut(tras.pushPoints([(y, 0) for y in BUC_Y]).circle(D_BUC / 2).extrude(PAREDE + 2))
-casca = casca.cut(tras.pushPoints([(INT_Y, INT_Z - BUC_Z)]).circle(D_INT / 2).extrude(PAREDE + 2))
-corte = box(0, -200, Z_JUNTA, 900, 400, 200)
-Comp("caixa_IP66_corpo", "Caixa estanque IP66").solido("caixa", casca.cut(corte), "caixa")
-Comp("caixa_IP66_tampa", "Tampa da caixa estanque", "Altura da junta por medir na caixa real.").solido("tampa", casca.intersect(corte), "caixa")
+JANELA = cx.parede("proa", 0, im.LENTE_Y)
+corpo = cx.corpo().cut(furo("proa", 0, im.LENTE_Y, D_LENTE))
+corpo = corpo.cut(cq.Workplane(JANELA).workplane(offset=-20).pushPoints(im.PARAF).circle(1.6).extrude(40))
+for y, h, d in BUCINS + (ANTENA, INTERRUPTOR):
+    corpo = corpo.cut(furo("popa", y, h, d))
+Comp("caixa_IP66_corpo", "Caixa estanque IP66", "200 × 156 × 100 por fora, na aba. As paredes abrem para cima.").solido("caixa", corpo, "caixa")
+Comp("caixa_IP66_tampa", "Tampa da caixa estanque", "Abre para bombordo. A borracha está colada à tampa.").solido(
+    "tampa", cx.tampa(), "caixa").solido("borracha", cx.junta(), "manga")
+Comp("caixa_IP66_fechos", "Fechos da caixa", "Os dois do lado direito do barco.").solido("fechos", cx.fechos(), "caixa")
 
 # ---------------------------------------------------------------- janela --
-junta = chapa(0, E_JUNTA, 3.3).cut(janela(0, E_JUNTA, VAO_L, VAO_A, 5))
-acr = chapa(E_JUNTA, E_ACR, 3.5)
-u_aro = E_JUNTA + E_ACR
-aro = chapa(u_aro, E_ARO, 3.3).cut(janela(u_aro, E_ARO, VAO_L, VAO_A, 5))
-aro = aro.edges(cq.selectors.BoxSelector((CX0 - u_aro - E_ARO - .1, -VAO_L / 2 - .1, ZL - VAO_A / 2 - .1),
-                                         (CX0 - u_aro - E_ARO + .1, VAO_L / 2 + .1, ZL + VAO_A / 2 + .1),
-                                         boundingbox=True)).chamfer(2.0)
+JX = dict(o=JANELA.origin.toTuple(), x=JANELA.xDir.toTuple(), z=JANELA.zDir.toTuple())
+u_aro = im.E_JUNTA + im.E_ACR
+e_sup = im.E_JUNTA_LENTE - cx.PAREDE
+u_placa = -cx.PAREDE - e_sup                       # face da frente da placa da câmara = face de dentro do suporte
+JUNTA = im.chapa(0, im.E_JUNTA, 3.3).cut(im.vao(0, im.E_JUNTA))
+ACRILICO = im.chapa(im.E_JUNTA, im.E_ACR, 3.5)
+c = Comp("janela", "Janela da câmara", "Aro e suporte impressos em 3D, acrílico de 3 mm e junta de borracha.", **JX)
+c.solido("junta EPDM", JUNTA, "borracha").solido("acrílico", ACRILICO, "acrilico")
+c.solido("aro", im.aro().translate((0, 0, u_aro)), "laranja")
+c.solido("suporte da câmara", im.suporte_camara().mirror("XY").translate((0, 0, -cx.PAREDE)), "laranja")
+u_cab = u_aro + im.E_ARO
+c.solido("anilhas vedantes", cq.Workplane("XY").workplane(offset=u_cab).pushPoints(im.PARAF).circle(3.4).circle(1.6).extrude(1), "borracha")
+c.solido("parafusos M3 x 20", cq.Workplane("XY").workplane(offset=u_cab + 1).pushPoints(im.PARAF).circle(2.85).extrude(1.9)
+         .union(cq.Workplane("XY").workplane(offset=u_cab - 19).pushPoints(im.PARAF).circle(1.5).extrude(20.5))
+         .union(cq.Workplane("XY").workplane(offset=u_placa - .4).pushPoints(im.PARAF).polygon(6, 6.35).extrude(2.4)), "metal")
 
-u_placa = E_JUNTA - FOLGA_LENTE - LENTE_H          # face da frente da placa da câmara
-u_sup = -PAREDE - E_SUP                            # face interior do suporte
-poste = u_sup - u_placa
-FUROS_CAM = [(-10.5, -0.1), (10.5, -0.1), (-10.5, 12.4), (10.5, 12.4)]
-
-
-def ranhuras(u0, h, larg):
-    return plano(u0).pushPoints(FUROS_CAM).slot2D(larg + 2 * AJUSTE, larg, 90).extrude(h)
-
-
-sup = chapa(u_sup, E_SUP, 3.3).cut(plano(u_sup - 1).rect(13.5, 18).extrude(E_SUP + 2).edges("|X").fillet(2))
-sup = sup.union(ranhuras(u_placa, poste + 0.3, 5.4))
-sup = sup.cut(ranhuras(u_placa - 1, 20, 2.3))
-sup = sup.cut(ranhuras(-PAREDE - 2.0, 3, 4.3))     # porcas M2 embutidas: a parede encosta aqui
-
-u_cab = u_aro + E_ARO
-anil = plano(u_cab).pushPoints(CANTOS).circle(4.5).circle(1.6).extrude(1.2)
-par = (plano(u_cab + 1.2).pushPoints(CANTOS).circle(2.85).extrude(1.9)
-       .union(plano(u_cab + 1.2 - 20).pushPoints(CANTOS).circle(1.5).extrude(20.5))
-       .union(plano(u_sup - 2.4).pushPoints(CANTOS).polygon(6, 6.35).extrude(2.4)))
-c = Comp("janela", "Janela da câmara", "Aro e suporte impressos, acrílico de 3 mm e junta de borracha.")
-c.solido("junta EPDM", junta, "borracha").solido("acrílico", acr, "acrilico").solido("aro", aro, "laranja")
-c.solido("suporte da câmara", sup, "laranja").solido("anilhas vedantes", anil, "borracha").solido("parafusos M3 x 20", par, "metal")
-
-# Camera Module 3: placa 25 x 23,862, furos a 2 mm dos bordos
-cam = (plano(u_placa - 1.1).center(0, 14.4 - 23.862 / 2).rect(25, 23.862).extrude(1.1)
-       .cut(plano(u_placa - 2).pushPoints(FUROS_CAM).circle(1.1).extrude(4)))
-XB = CX0 - (u_placa - 1.1)                         # face de trás da placa da câmara
-c = Comp("camara", "Câmara (Camera Module 3 Wide)", "Grava a bordo; não entra no controlo do barco.")
+# Camera Module 3: placa 25 x 23,862, furos a 2 mm dos bordos; o ligador da fita está por trás, virado para baixo
+cam = (cq.Workplane("XY").workplane(offset=u_placa - 1.1).center(0, 14.4 - 23.862 / 2).rect(25, 23.862).extrude(1.1)
+       .cut(cq.Workplane("XY").workplane(offset=u_placa - 3).pushPoints(im.FUROS_CAM).circle(1.1).extrude(6)))
+c = Comp("camara", "Câmara (Camera Module 3 Wide)", "Grava a bordo; não entra no controlo do barco.", **JX)
 c.solido("placa", cam, "pcb_verde")
-c.solido("lente", plano(u_placa).rect(10.8, 10.8).extrude(5.8).union(plano(u_placa + 5).circle(3.475).extrude(LENTE_H - 5)), "preto")
-c.caixa("ligador da fita", XB, XB + 2.7, -10, 10, ZL - 9.15, ZL - 3.65, "preto", r=.2)
-c.porta("fita", (XB + 1.3, 0, ZL - 9))
+c.solido("lente", cq.Workplane("XY").workplane(offset=u_placa).rect(10.8, 10.8).extrude(5.8).union(
+    cq.Workplane("XY").workplane(offset=u_placa + 5).circle(3.475).extrude(im.LENTE_H - 5)), "preto")
+c.caixa("ligador da fita", -10, 10, -9.15, -3.65, u_placa - 3.8, u_placa - 1.1, "preto", r=.2)
+for x, y in im.FUROS_CAM:
+    c.cil("porcas M2", (x, y, u_placa - 2.7), "z", 4, 1.6, "metal", fino=True)
+c.porta("fita", (0, -9, u_placa - 2.4))
 
 # ------------------------------------------------- o que segura tudo ------
-# PROPOSTA: tabuleiro de 3 mm, com tudo aparafusado e uma aba para a placa de rádio. O fundo da
-# caixa não se fura; assim monta-se e testa-se tudo na bancada e entra na caixa de uma vez.
-T = CZ0 + PAREDE + 3                               # topo do tabuleiro
-c = Comp("tabuleiro", "Tabuleiro da eletrónica (proposta)", "Chapa de 3 mm com tudo aparafusado: monta-se fora da caixa e o fundo não se fura.")
-c.caixa("chapa", 257, 428, -73, 73, T - 3, T, "tabuleiro", r=.8)
-for x0, x1, z0, z1 in ((331, 405, CZ0 + 41, CZ0 + 74), (331, 340, T, CZ0 + 41), (396, 405, T, CZ0 + 41)):
-    c.caixa("suporte do rádio", x0, x1, 70, 73, z0, z1, "tabuleiro", r=.8)
+c = Comp("tabuleiro", "Tabuleiro da caixa (impresso em 3D)", "Aparafusa em 6 pinos do fundo da caixa, que não se fura. Monta-se tudo fora e entra de uma vez.")
+c.solido("tabuleiro", im.tabuleiro().translate((0, 0, CZ0 + cx.PINO_TOPO)), "laranja")
+for x, y in cx.PINOS[:6]:
+    c.cil("parafusos", (cx.XM + x, y, T - 2.6), "z", 4, 2.3, "metal", d2=8.4, fino=True)
+c = Comp("ponte_dos_sensores", "Ponte dos sensores (impressa em 3D)", "Fica por cima do Raspberry Pi e leva a rádio, o GPS e o BNO055, longe dos fios de potência.")
+c.solido("ponte", im.ponte().translate((0, 0, CZ0 + im.PONTE_H)), "laranja")
+c = Comp("espacadores_da_ponte", "Espaçadores de latão M2,5 × 20", "Quatro: apertam o Pi ao tabuleiro e seguram a ponte. Latão, porque ferro baralha a bússola.")
+for x, y in im.FUROS_PI:
+    c.cil("espaçadores", (x, y, ZP), "z", 5, im.ESPACADOR, "latao")
+    c.cil("parafusos", (x, y, ZT), "z", 4.6, 1.5, "latao")
 
 # ------------------------------------------------- energia da eletrónica ---
+BX0, BX1, BY0, BY1 = im.BAT
 BAT = Comp("bateria_eletronica_3S_2200", "Bateria da eletrónica, LiPo 3S 2200 mAh", "Só alimenta a caixa. Nunca se liga às baterias dos motores.",
-           o=(257.5, 52.5, T), x=(0, -1, 0))
-lipo(BAT, 105, 35, 25, "LiPo 3S 2200 mAh\n11,1 V · eletrónica", "f0b323")
-for y0, y1, z0, z1 in ((-1.3, 36.3, 25, 26.2), (-1.3, -.1, 0, 25), (35.1, 36.3, 0, 25)):
-    BAT.caixa("fita de velcro", 62, 78, y0, y1, z0, z1, "vermelho", r=.3)
+           o=(BX0, BY1, T), x=(0, -1, 0))
+lipo(BAT, 105, 35, 25, "LiPo 3S 2200 mAh\n11,1 V · eletrónica", "eef0f2")
+for y in im.FITAS:                                 # duas fitas de velcro de 20 mm, que passam por baixo do tabuleiro
+    a, b = BY1 - y - 10, BY1 - y + 10
+    for y0, y1, z0, z1 in ((-1.3, 36.3, 25, 26.2), (-1.3, -.1, -2.8, 25), (35.1, 36.3, -2.8, 25), (-1.3, 36.3, -2.8, -1.6)):
+        BAT.caixa("fita de velcro", a, b, y0, y1, z0, z1, "vermelho", r=.3)
 BAT.porta("+", (0, 20.5, 8.5)).porta("-", (0, 27.5, 16.5))
 
-F60 = Comp("ficha_XT60_eletronica", "Fichas XT60 da bateria de 2200", "É aqui que se desliga a bateria para carregar.", o=(355, 64, T + 8.5), z=(0, 1, 0))
+F60 = Comp("ficha_XT60_eletronica", "Fichas XT60 da bateria de 2200", "É aqui que se desliga a bateria para carregar.", o=(342, 62, T + 8.5), z=(0, 1, 0))
 ficha_xt(F60, XT60)
-
-FUS = Comp("fusivel_eletronica", "Fusível de 10 A da eletrónica", "Em linha, no positivo da bateria de 2200.", o=(389, 64, T))
+FUS = Comp("fusivel_eletronica", "Fusível de 10 A da eletrónica", "Em linha, no positivo da bateria de 2200.", o=(372, 60.4, T))
 fusivel_linha(FUS, 10, "vermelho")
 
-INT = Comp("interruptor_eletronica", "Interruptor estanque (sítio proposto)", "Liga e desliga a eletrónica por fora, com a caixa fechada. Falta juntar ao gabarito de furação.",
-           o=(CX1, INT_Y, INT_Z))
-INT.caixa("corpo", -28, -PAREDE - .2, -6.5, 6.5, -7, 7, "preto", r=1)
-INT.cil("rosca", (-PAREDE - .2, 0, 0), "x", 12, PAREDE + 2.6, "metal").cil("porca", (0, 0, 0), "x", 16, 2.4, "metal")
+INT = na_parede("interruptor_eletronica", "Interruptor estanque (sítio proposto)", "Liga e desliga a eletrónica por fora, com a caixa fechada.", "popa", *INTERRUPTOR[:2])
+INT.caixa("corpo", -26, -cx.PAREDE - .1, -6.5, 6.5, -7, 7, "preto", r=1)
+INT.cil("rosca", (-cx.PAREDE - .1, 0, 0), "x", 12, cx.PAREDE + 2.6, "metal").cil("porca", (0, 0, 0), "x", 16, 2.4, "metal")
 INT.cil("capa de borracha", (2.4, 0, 0), "x", 14, 4, "borracha", d2=9).cil("alavanca", (6, 0, 0), (1, 0, .32), 6.4, 9, "borracha", d2=5)
 for y, n in ((4, "1"), (-4, "2")):
-    INT.caixa("terminais", -35, -28, y - 2.4, y + 2.4, -.4, .4, "metal", r=0)
-    INT.porta(n, (-32, y, -.3))
+    INT.caixa("terminais", -33, -26, y - 2.4, y + 2.4, -.4, .4, "metal", r=0)
+    INT.porta(n, (-30, y, -.3))
 
-DC = Comp("conversor_5V", "Conversor DC-DC de 5 V", "Recebe a bateria de 2200 e dá 5,1 V ao Raspberry Pi.", o=(333, -4, T + 5.6), x=(0, 1, 0))
+DC = Comp("conversor_5V", "Conversor DC-DC de 5 V, 5 A", "O que já tens na bancada: recebe a bateria de 2200 (8 a 32 V) e dá 5 V ao Raspberry Pi. Fica por baixo dele.",
+          o=(im.CONV[0], im.CONV[2], T))
 conversor_5v(DC)
-espacadores(DC, ((4, 4), (61, 4), (4, 31), (61, 31)), -5.6, -1.6)
+WG = Comp("wago_5V", "Ligadores WAGO com o condensador", "Os dois que já tens montados: juntam conversor, condensador de 1000 µF e Raspberry Pi. O de bombordo é o +5 V.")
+wago3(WG, "+", 311.6, -44.0, T)
+wago3(WG, "-", 311.6, -25.2, T)
+CAP = Comp("condensador_5V", "Condensador de 1000 µF", "Reservatório para os picos de corrente do Pi.", o=(309.4, -34.2, T + 13.5))
+CAP.cil("corpo", (0, 0, 0), "x", 10, 18, "preto").cil("corpo", (-.2, 0, 0), "x", 9.2, .25, "metal", fino=True)
+CAP.caixa("corpo", .2, 16, -1.4, 1.4, 4.9, 5.06, "cinza_claro", r=0, fino=True)
+CAP.porta("+", (17.8, -2.5, 0)).porta("-", (17.8, 2.5, 0))
 
 # -------------------------------------------------------- Raspberry Pi 4 ---
-ZP = T + 6.9                                       # topo da placa do Pi
-PI = Comp("raspberry_pi_4", "Raspberry Pi 4", "Navegação, GPS, rumo e registo. Alimentado pelos pinos 2, 4 (+5 V), 6 e 14 (GND).", o=(300, -72, ZP))
+PX, PY = im.PI
+PI = Comp("raspberry_pi_4", "Raspberry Pi 4", "Navegação, GPS, rumo e registo. Alimentado pelos pinos 2 e 4 (+5 V) e 6 (GND).", o=(PX, PY, ZP))
 raspberry_pi_4(PI)
-espacadores(PI, ((3.5, 3.5), (61.5, 3.5), (3.5, 52.5), (61.5, 52.5)), -6.9, -1.4)
-FICHAS_PI = Comp("fichas_GPIO", "Fichas nos pinos do Raspberry Pi", "Pinos 1, 3, 5 e 9 para os sensores; 8, 10, 17 e 20 para o GPS.", o=(300, -72, ZP))
+FICHAS_PI = Comp("fichas_GPIO", "Fichas nos pinos do Raspberry Pi", "Pinos 1, 3, 5 e 9 para os sensores; 8, 10, 17 e 20 para o GPS.", o=(PX, PY, ZP))
 for n in (1, 3, 5, 9, 8, 10, 17, 20):
     x, y, _ = PI.pino(n)
     dupont(FICHAS_PI, "p%d" % n, x, y, 2.6)
-SOLDA_PI = Comp("alimentacao_do_Pi", "Entrada de 5 V no Raspberry Pi", "Fios soldados aos pinos, com manga. Nunca ligar o USB-C ao mesmo tempo.", o=(300, -72, ZP))
-for n, cor in ((2, "vermelho"), (4, "vermelho"), (6, "preto"), (14, "preto")):
+SOLDA_PI = Comp("alimentacao_do_Pi", "Entrada de 5 V no Raspberry Pi", "Fios soldados aos pinos, com manga: +5 V no 4 (ponte para o 2) e GND no 6. Nunca ligar o USB-C ao mesmo tempo.", o=(PX, PY, ZP))
+for n, cor in ((2, "vermelho"), (4, "vermelho"), (6, "preto")):
     x, y, _ = PI.pino(n)
     SOLDA_PI.cil("p%d" % n, (x, y, 2.6), "z", 2.5, 6.6, cor)
     SOLDA_PI.porta("p%d" % n, (x, y, 8.5))
 
-CAP = Comp("condensador_5V", "Condensador de 1000 µF", "Reservatório para os picos de corrente do Pi, soldado aos pinos 4 e 6.", o=(315, -10.3, T + 5.2))
-CAP.cil("corpo", (0, 0, 0), "x", 10, 18, "condensador").cil("corpo", (18, 0, 0), "x", 9.2, .25, "metal", fino=True)
-CAP.caixa("corpo", 2, 17.9, -5.06, -4.9, -1.4, 1.4, "cinza_claro", r=0, fino=True)
-CAP.porta("+", (.3, -1.6, 0)).porta("-", (.3, 1.6, 0))
-
 # ---------------------------------------------------- placa de ligações ---
-# PROPOSTA: placa perfurada de 70 x 90 com o que hoje andaria no ar: ESP32 em suportes, um bloco
-# de 6 bornes por casco, o ADC, os três divisores de tensão e a entrada da placa de rádio.
-ZB = T + 9.1                                       # topo da placa
-PL = Comp("placa_de_ligacoes", "Placa de ligações 70 × 90 (proposta)", "Junta num só sítio o ESP32, os bornes dos dois cascos, o ADC e as resistências. As ligações entre eles são soldadas por baixo.")
-PL.caixa("placa perfurada", 334, 424, -14, 56, ZB - 1.6, ZB, "perfurada", r=.3)
-espacadores(PL, ((337, -11), (421, -11), (337, 53), (421, 53)), T, ZB - 1.6, d=4.6)
-for x, y in ((421, -11), (421, 53), (337, 53)):
+# placa perfurada de 90 x 70 com o que hoje anda no ar: ESP32 em suportes, um bloco de 6 bornes por
+# casco, o ADC, os divisores de tensão e as fichas da rádio e dos sensores.
+X0, X1, Y0, Y1 = im.PLACA
+PL = Comp("placa_de_ligacoes", "Placa de ligações 90 × 70 (proposta)", "Junta num só sítio o ESP32, os bornes dos dois cascos, o ADC e as resistências. As ligações entre eles são soldadas por baixo.")
+FP = im.FUROS_PI[3]                                # um pilar do Pi atravessa a placa: furo de 9 mm
+PL.solido("placa perfurada", box(X0, Y0, ZB - 1.6, X1 - X0, Y1 - Y0, 1.6).cut(
+    cq.Workplane("XY").workplane(offset=ZB - 5).center(*FP).circle(4.5).extrude(9)), "perfurada")
+for x, y in im.FUROS_PLACA:
     parafuso(PL, (x, y, ZB))
-PL.cil("barra de GND", (384.4, -13, ZB + .5), "y", 1, 52, "metal")
+PL.cil("barra de GND", (397.6, Y0 + 7, ZB + .5), "y", 1, 54, "metal")
 
-for lado, y0 in (("BB", -3.0), ("EB", 26.0)):
-    n = "bornes_%s" % lado
-    B = Comp(n, "Bornes do cabo de %s" % ("bombordo" if lado == "BB" else "estibordo"),
-             "1 sinal do ESC · 2 GND · 3 corte · 4 GND · 5 tensão · 6 reserva")
-    borne(B, "borne", 386, y0, 6, 3.5, ZB, nomes=["1", "2", "3", "4", "5", "6"])
+for lado, y0 in (("BB", Y0 + 15.7), ("EB", Y0 + 46.3)):
+    B = Comp("bornes_%s" % lado, "Bornes do cabo de %s" % ("bombordo" if lado == "BB" else "estibordo"),
+             "Dois blocos de 3, de 5 mm. 1 sinal do ESC · 2 GND · 3 corte · 4 GND · 5 tensão · 6 reserva")
+    borne(B, "borne", 400, y0, 6, 5.0, ZB, nomes=["1", "2", "3", "4", "5", "6"])
 
-ESP = Comp("esp32_motores", "ESP32 dos motores", "Recebe ordens do Pi por USB e gera o sinal dos dois ESCs. Encaixa em suportes.", o=(352, 0, ZB + 10.1), x=(0, 1, 0))
+ESP = Comp("esp32_motores", "ESP32 dos motores", "Recebe ordens do Pi por USB e gera o sinal dos dois ESCs. Encaixa em suportes.", o=(341, Y0 + 36.5, ZB + 10.1))
 esp32_devkit(ESP)
-
-ADC = Comp("ads1015", "ADC ADS1015", "Mede as três baterias: A0 bombordo, A1 estibordo, A2 a de 2200.", o=(410.5, 38, ZB + 5.7), x=(0, 1, 0))
+ADC = Comp("ads1015", "ADC ADS1015", "Mede as três baterias: A0 bombordo, A1 estibordo, A2 a de 2200.", o=(359, Y0 + 51.4, ZB + 5.7), x=(0, 1, 0))
 ads1015(ADC)
-
 DIV = Comp("divisores_de_tensao", "Resistências e condensadores dos divisores", "2 kΩ para o GND em cada leitura e os 10 kΩ da bateria de 2200; 1 µF para tirar o ruído.")
-for y, valor in ((16.5, "2 kΩ"), (21, "2 kΩ"), (25.5, "2 kΩ"), (30, "10 kΩ")):
-    resistencia(DIV, "%s" % valor, (376, y, ZB + 1.7), "x", valor, pe=ZB)
-for x in (370.5, 376, 381.5):
-    DIV.caixa("1 µF", x - 2.3, x + 2.3, 34.7, 37.3, ZB + .8, ZB + 6.4, "ceramica", r=.8)
+for y, valor in ((53.6, "2 kΩ"), (57.6, "2 kΩ"), (61.6, "2 kΩ"), (65.6, "10 kΩ")):
+    resistencia(DIV, "%s" % valor, (380.4, Y0 + y, ZB + 1.7), "x", valor, pe=ZB)
+for y in (Y0 + 53.6, Y0 + 57.6, Y0 + 61.6):
+    DIV.caixa("1 µF", 388.4, 393, y - 1.3, y + 1.3, ZB + .8, ZB + 6.4, "ceramica", r=.8)
     for dx in (-1.27, 1.27):
-        DIV.cil("1 µF", (x + dx, 36, ZB), "z", .6, 1.2, "metal", fino=True)
-DIV.cil("entrada da 2200", (369.6, 51, ZB), "z", 2.6, .9, "metal").porta("bat", (369.6, 51, ZB + .7))
+        DIV.cil("1 µF", (390.7 + dx, y, ZB), "z", .6, 1.2, "metal", fino=True)
+DIV.cil("entrada da 2200", (389.6, Y0 + 66.6, ZB), "z", 2.6, .9, "metal").porta("bat", (389.6, Y0 + 66.6, ZB + .7))
 
-LIG = Comp("ligador_radio", "Entrada da placa de rádio", "Corte de bombordo, corte de estibordo e GND.")
-LIG.caixa("ligador", 371.5, 381.5, 42.2, 47.8, ZB, ZB + 9.5, "branco", r=.4)
-I2C = Comp("ligador_sensores", "Entrada dos sensores (I²C)", "3,3 V, dados, relógio e GND, do Raspberry Pi para o ADC e o BNO055.")
-I2C.caixa("ligador", 337, 342.6, -13.2, -2.8, ZB, ZB + 9.5, "branco", r=.4)
 
-BNO = Comp("bno055", "BNO055 (rumo)", "Alto e longe dos fios de potência, por causa do campo magnético.", o=(400, -13.5, CZ0 + 64.6))
+def ligador(nome, titulo, nota, x0, n):
+    """ficha branca de n vias, em fila ao longo de x; portas "1".."n" da proa para a popa"""
+    c = Comp(nome, titulo, nota)
+    c.caixa("ligador", x0, x0 + 2.54 * n + 2.4, Y0 + 12.8, Y0 + 18.4, ZB, ZB + 9.5, "branco", r=.4)
+    for k in range(n):
+        c.porta("%d" % (k + 1), (x0 + 2.47 + 2.54 * k, Y0 + 15.6, ZB + 8.5))
+    return c
+
+
+ligador("ligador_sensores", "Entrada dos sensores (I²C)", "3,3 V, dados, relógio e GND, do Raspberry Pi para o ADC e o BNO055.", 338.2, 4)
+ligador("ligador_radio", "Entrada da placa de rádio", "Corte de bombordo, corte de estibordo e GND.", 351.2, 3)
+ligador("ligador_bno", "Saída para o BNO055", "3,3 V, dados, relógio e GND.", 361.6, 4)
+
+# ---------------------------------------------- em cima da ponte: rádio, GPS e rumo
+BNO = Comp("bno055", "BNO055 (rumo)", "Aparafusado à ponte, a 3,5 cm do conversor e longe dos fios dos motores, por causa do campo magnético.",
+           o=(*im.BNO, ZT + im.APOIO_BNO + 1.6))
 bno055(BNO)
-espacadores(BNO, ((2.5, 24), (17.5, 24), (17.5, 4.5)), ZB - CZ0 - 64.6, -1.6, d=4.6)
-for x, y in ((2.5, 24), (17.5, 24), (17.5, 4.5)):
-    parafuso(BNO, (x, y, 0), d=4.6, h=1.4)
+for x, y in ((2.5, 4.5), (17.5, 4.5), (2.5, 24), (17.5, 24)):
+    parafuso(BNO, (x, y, 0), d=3.8, h=1.2, cor="branco")
 
-# ------------------------------------------------------------- GPS e rádio --
-GPS = Comp("gps_neo8m", "GPS NEO-8M", "O ponto mais alto da caixa, por dentro da tampa.", o=(260, 47, CZ0 + 90))
+GPS = Comp("gps_neo8m", "GPS NEO-M8N", "Placa GY-GPSU3-NEO. A antena está por cima, no seu suporte.", o=(*im.GPS, ZT + im.APOIO_GPS + 1.6))
 gps_neo8m(GPS)
-GPS.caixa("coluna", 17, 25, 20.4, 26, T - CZ0 - 90, -3.6, "tabuleiro", r=.6)
-GPS.caixa("coluna", 0, 25, 0, 26, -3.6, -1.7, "tabuleiro", r=.6)
+ZA = ZT + im.APOIO_GPS + 1.6 + im.PERNA_GPS        # face de baixo da mesa da antena
+c = Comp("suporte_antena_gps", "Suporte da antena GPS (impresso em 3D)", "Mesa com 4 pernas, presa pelos mesmos parafusos da placa do GPS.")
+c.solido("mesa", im.suporte_antena_gps().rotate((0, im.GPS[1] + 12.5, 0), (1, im.GPS[1] + 12.5, 0), 180).translate((0, 0, ZA + 2.4)), "laranja")
+for x, y in im.FUROS_GPS:
+    c.cil("parafusos M3", (x, y, ZA + 2.4), "z", 5.4, 1.6, "metal", fino=True)
+ANT_GPS = Comp("antena_gps", "Antena GPS", "O ponto mais alto da caixa, a 1 cm da tampa. O plástico não a tapa.", o=(im.GPS[0] + 22, im.GPS[1] + 12.5, ZA + 2.5), x=(0, -1, 0))
+antena_gps(ANT_GPS)
 
 LORA = Comp("radio_LoRa32_868", "Placa de rádio LoRa 868 MHz", "Recebe as coordenadas e a ordem de corte. É outra placa, não o ESP32 dos motores.",
-            o=(400.5, 64.9, CZ0 + 71), x=(-1, 0, 0), z=(0, -1, 0))
+            o=(*im.LORA, ZT + im.APOIO_LORA + 1.6), x=(-1, 0, 0))
 lora32(LORA)
-espacadores(LORA, ((5, 3), (59, 3), (5, 24), (59, 24)), -5.1, -1.6, d=4.5)
-for k, n in ((13, "corte BB"), (14, "corte EB"), (15, "GND")):
-    LORA.porta(n, (8 + 2.54 * k, 25.7, 0))
+for x, y in ((5, 3), (59, 3), (5, 24), (59, 24)):
+    parafuso(LORA, (x, y, 0), d=3.8, h=1.2)
+for k, n in ((11, "corte BB"), (10, "corte EB"), (9, "GND")):
+    LORA.porta(n, (8 + 2.54 * k, 1.3, 0))
 
-ant = (sma.circle(D_SMA / 2 - .15).extrude(PAREDE + 1 + 12)
-       .union(cq.Workplane(cq.Plane(origin=(ANT_X, CY, ANT_Z), xDir=(1, 0, 0), normal=(0, 1, 0))).polygon(6, 9.2).extrude(2.5)))
-c = Comp("antena_passagem_SMA", "Passagem da antena no costado")
-c.solido("passagem", ant, "ouro").cil("traseira", (ANT_X, CY - PAREDE - 11, ANT_Z), "y", 6.4, 10.2, "ouro")
-c.porta("cabo", (ANT_X, CY - PAREDE - 10.5, ANT_Z))
-haste = (box(ANT_X - 5, CY + 9, ANT_Z - 6, 10, 11, 12)
-         .union(cq.Workplane("XY").circle(6.45).extrude(183).translate((ANT_X, CY + 14.5, ANT_Z + 6))))
+# --------------------------------------------------- antena LoRa e bucins --
+c = na_parede("antena_passagem_SMA", "Passagem da antena na parede de trás", "", "popa", *ANTENA[:2])
+c.cil("passagem", (-cx.PAREDE - 1, 0, 0), "x", 6.2, cx.PAREDE + 13, "ouro").cil("passagem", (0, 0, 0), "x", 9.2, 2.5, "ouro")
+c.cil("traseira", (-cx.PAREDE - 10.5, 0, 0), "x", 6.4, 10, "ouro").porta("cabo", (-cx.PAREDE - 10, 0, 0))
+AX = cx.XM + cx.meia(ANTENA[1])[0] + 14.5
+haste = (box(AX - 5.5, -5, CZ0 + ANTENA[1] - 7, 11, 10, 12)
+         .union(cq.Workplane("XY").circle(6.45).extrude(183).translate((AX, 0, CZ0 + ANTENA[1] + 5))))
 Comp("antena_LoRa_868", "Antena LoRa 868 MHz", "Nunca ligar a placa de rádio sem antena.").solido("antena", haste, "preto")
 
-# --------------------------------------------------------------- bucins ----
-# Montados ao contrário: corpo e aperto por dentro, só a contraporca por fora,
-# porque entre a caixa e a T2 há 6,5 mm. O do meio é reserva e fica tapado.
-for y, nome in zip(BUC_Y, ("cabo_BB", "reserva", "cabo_EB")):
-    f = cq.Workplane(cq.Plane(origin=(CX1 - PAREDE - E_ORING, y, BUC_Z), xDir=(0, 1, 0), normal=(1, 0, 0)))
-    b = (f.polygon(6, 21.9).circle(4.2).extrude(-6)
-         .union(f.workplane(offset=-20).circle(9.5).circle(4.2).extrude(14))
-         .union(f.circle(7.4).circle(4.2).extrude(ROSCA)))
-    c = Comp("bucim_PG9_%s" % nome, "Bucim PG9" + (" de reserva, tapado" if nome == "reserva" else ""),
-             "" if nome == "reserva" else "Aperta e veda o cabo no furo da caixa.")
-    c.solido("corpo", b, "cinza")
-    vedante = f.workplane(offset=-21).circle(4.3)
-    c.solido("vedante", vedante.extrude(12) if nome == "reserva" else vedante.circle(2.3).extrude(12), "borracha")
-    c.solido("O-ring", f.circle(9.3).circle(7.4).extrude(E_ORING), "borracha")
-    c.solido("porca", f.workplane(offset=E_ORING + PAREDE).polygon(6, 21).circle(7.4).extrude(4.5), "cinza")
+# Bucins PG7, montados ao contrário: corpo e aperto por dentro, só a porca por fora, porque
+# entre a caixa e a travessa há 13 mm. O furo só fica tapado com o cabo apertado.
+for (y, h, d), lado in zip(BUCINS, ("BB", "EB")):
+    c = na_parede("bucim_PG7_cabo_%s" % lado, "Bucim PG7", "Aperta e veda o cabo no furo da caixa. O corpo fica por dentro.", "popa", y, h)
+    f = cq.Workplane("YZ").workplane(offset=-cx.PAREDE - 1.5)
+    c.solido("corpo", f.polygon(6, 19).circle(3.4).extrude(-5).union(f.workplane(offset=-5).circle(8.9).circle(3.4).extrude(-13).faces("<X").edges("%CIRCLE").chamfer(1.4))
+             .union(f.circle(6.2).circle(3.4).extrude(13)), "branco")
+    c.solido("vedante", f.workplane(offset=-17).circle(3.4).circle(2.3).extrude(10), "borracha")
+    c.solido("anel", f.circle(9.2).circle(6.3).extrude(1.5), "borracha")
+    c.solido("porca", cq.Workplane("YZ").polygon(6, 19).circle(6.3).extrude(5), "branco")
+
+# Duas cintas com fivela, da T1 à T2 por cima da tampa: não deixam a caixa levantar.
+c = Comp("cintas_da_caixa", "Cintas da caixa (proposta)", "Duas cintas de 20 mm com fivela, aparafusadas às travessas. Não deixam a caixa levantar nem a tampa abrir.")
+for y in (-60, 60):
+    linha = [(212, 186.8), (236, 186.8), (252.4, 224.6), (252.5, 233.8), (258, 251), (449.5, 251), (455, 233.8), (455.1, 224.6), (471.5, 186.8), (495, 186.8)]
+    fora = cq.Workplane("XZ").workplane(offset=-(y + 10)).polyline(linha).offset2D(.7).extrude(20)
+    c.solido("cinta", fora, "borracha")
+    c.caixa("fivela", 338, 370, y - 13, y + 13, 251.6, 255.4, "preto", r=1.2).caixa("fivela", 345, 363, y - 10, y + 10, 255.4, 258.4, "cinza", r=1)
+    for x in (222, 485):
+        c.cil("parafusos", (x, y, 187.6), "z", 12, 1.2, "metal").cil("parafusos", (x, y, 188.8), "z", 7, 2, "metal", d2=4)
 
 # ------------------------------------------------- fichas dos cabos USB ----
-U_ESP = Comp("usb_esp32", "Ficha USB do ESP32", o=(352, -1.2, ZB + 11.6), x=(0, -1, 0))
-ficha_micro(U_ESP)
-U_LORA = Comp("usb_radio", "Ficha USB da placa de rádio", o=(401.5, 63.4, CZ0 + 57.5), z=(0, -1, 0))
+U_ESP = Comp("usb_esp32", "Ficha USB-C do ESP32", o=(339.4, Y0 + 36.5, ZB + 11.7), x=(-1, 0, 0))
+ficha_usb_c(U_ESP)
+U_LORA = Comp("usb_radio", "Ficha micro-USB da placa de rádio", o=(im.LORA[0] + 1, im.LORA[1] - 13.5, ZT + im.APOIO_LORA + 3.1))
 ficha_micro(U_LORA)
-for n, y, t in (("usb_pi_esp32", -45, "ESP32 dos motores"), ("usb_pi_radio", -63, "placa de rádio")):
-    ficha_usb_a(Comp(n, "Ficha USB no Pi, da %s" % t if "placa" in t else "Ficha USB no Pi, do %s" % t, o=(387.7, y, ZP + 4.6)))
-P_SMA = Comp("rabicho_SMA", "Ficha do cabo da antena", o=(327, 63.5, CZ0 + 57.5), x=(-1, 0, 0))
+for n, y, t in (("usb_pi_esp32", 27, "do ESP32 dos motores"), ("usb_pi_radio", 9, "da placa de rádio")):
+    ficha_usb_a(Comp(n, "Ficha USB no Pi, " + t, o=(PX + 87.7, PY + y, ZP + 4.6)))
+P_SMA = Comp("rabicho_SMA", "Ficha do cabo da antena", o=(im.LORA[0] - 72.8, im.LORA[1] - 13.5, ZT + im.APOIO_LORA + 3), x=(-1, 0, 0))
 P_SMA.cil("ficha", (0, 0, 0), "x", 8, 7, "ouro").cil("ficha", (7, 0, 0), "x", 5, 4, "borracha").porta("cabo", (10, 0, 0))
 
 
@@ -308,96 +285,103 @@ def P(comp, porta):
     return COMPS[comp].portas[porta]
 
 
-def fita(nome, pontos, larg, titulo):
-    """fita plana: percurso no plano XZ, com `larg` ao longo de y"""
-    e = [cq.Edge.makeLine(cq.Vector(*a), cq.Vector(*b)) if len(s) == 2 else cq.Edge.makeThreePointArc(*[cq.Vector(*q) for q in s])
-         for s in pontos for a, b in [s[:2]]]
-    return cq.Workplane(cq.Plane(origin=pontos[0][0], xDir=(0, 1, 0), normal=(0, 0, 1) if pontos[0][1][2] > pontos[0][0][2] else (0, 0, -1)))\
-        .rect(larg, .3).sweep(cq.Workplane(cq.Wire.assembleEdges(e)))
+# Fita da câmara: 15 vias, 16 mm. Desce da câmara, dobra a 45° para bombordo junto à parede da frente, dobra
+# outra vez para cima ao pé da ponta da bateria e segue por baixo da ponte até ao Pi. Assim a bateria sai sem a tirar.
+FX, FZ = P("camara", "fita")[0] - .3, CZ0 + 53
+YD, YPI, XPI = -46.5, PY + 11.5, PX + 46.5
+FITA = Comp("fita_da_camara", "Fita da câmara (15 vias, 30 cm)", "Da câmara à entrada CAMERA do Raspberry Pi. Dobra-se a 45°, sem vincar. A de 20 cm que vem com a câmara chega à justa.")
+FITA.solido("fita", cq.Workplane(cq.Plane(origin=(FX, 0, CZ0), xDir=(0, 1, 0), normal=(1, 0, 0))).polyline(
+    [(-8, 42), (8, 42), (8, 36), (-8, 20), (YD + 8, 20), (YD - 8, 36), (YD - 8, 48), (YD + 8, 48), (YD + 8, 36), (-8, 36)]).close().extrude(.3), "fita")
+FITA.caixa("ponta", FX - .1, FX + .4, -8, 8, CZ0 + 36.5, CZ0 + 43, "azul", r=0, fino=True)
 
 
-# Fita da câmara: 15 vias, 16 mm, com duas dobras a 45° por cima da bateria
-ZF, XC, XPI, YPI = CZ0 + 34.3, XB + 1.3, 346.5, -60.5
-FITA = Comp("fita_da_camara", "Fita da câmara (15 vias)", "Vai da câmara à entrada CAMERA do Raspberry Pi. Dobra-se a 45°, sem vincar.")
-for x, z, s in ((XC, P("camara", "fita")[2] + 3, 1), (XPI, ZP + 3.2, -1)):
-    a = math.sqrt(.5) * 4
-    v = fita("", [((x, 0, z), (x, 0, ZF + (4 if s > 0 else -4))),
-                  ((x, 0, ZF + (4 if s > 0 else -4)), (x + s * (4 - a), 0, ZF + (4 - a if s > 0 else -4 + a)), (x + s * 4, 0, ZF)),
-                  ((x + s * 4, 0, ZF), (x + s * 6, 0, ZF))], 16, "")
-    FITA.solido("fita", v.translate((0, 0 if s > 0 else YPI, 0)), "fita")
-    zz = (z - 1, z + 6) if s < 0 else (z - 9, z - 2)
-    FITA.caixa("ponta", x - .3, x + .3, (0 if s > 0 else YPI) - 8, (0 if s > 0 else YPI) + 8, zz[0], zz[1], "azul", r=0, fino=True)
-xa, xb = 272, 288                                 # faixa que atravessa a bateria
-FITA.solido("fita", cq.Workplane("XY").workplane(offset=ZF - .15).polyline(
-    [(XPI - 6, YPI - 8), (xb, YPI - 8), (xa, YPI + 8), (xa, -8), (XC + 6, -8), (XC + 6, 8), (xa, 8), (xb, -8), (xb, YPI + 8), (XPI - 6, YPI + 8)]
-).close().extrude(.3), "fita")
+def dobra(x, z, y, s):
+    """quarto de volta suave da fita, raio 5: s = 1 sobe e vira para a popa, s = -1 vem da proa e desce"""
+    p = cq.Workplane(cq.Plane(origin=(x, y - 8, z), xDir=(1, 0, 0), normal=(0, -1, 0)))
+    a, b = 5.15, 4.85
+    anel = p.circle(a).circle(b).extrude(-16)
+    return anel.intersect(cq.Workplane("XY").box(6, 40, 6, centered=False).translate((x - 6 if s > 0 else x, y - 20, z)))
 
-# ---- energia: bateria -> XT60 -> fusível -> interruptor -> conversor -> Pi
+
+FITA.solido("fita", dobra(FX + 5.15, FZ - 5, YD, 1), "fita").solido("fita", dobra(XPI - 5, FZ - 5, YPI, -1), "fita")
+FITA.solido("fita", cq.Workplane("XY").workplane(offset=FZ - .15).polyline(
+    [(FX + 5.1, YD - 8), (322, YD - 8), (XPI - 5, YPI - 8), (XPI - 5, YPI + 8), (322, YD + 8), (FX + 5.1, YD + 8)]).close().extrude(.3), "fita")
+FITA.caixa("fita", XPI - .15, XPI + .15, YPI - 8, YPI + 8, ZP + 5, FZ - 5, "fita", r=0)
+FITA.caixa("ponta", XPI - .3, XPI + .3, YPI - 8, YPI + 8, ZP + 6.3, ZP + 6.9, "azul", r=0, fino=True)
+
+# ---- energia: bateria -> XT60 -> fusível -> interruptor -> conversor -> WAGO -> Pi
 a, b = P("bateria_eletronica_3S_2200", "+"), P("ficha_XT60_eletronica", "f+")
-Cabo("bat2200_mais", [a, (a[0], 64, a[2]), (312, 64, b[2]), b], D15, "vermelho", 9, "Positivo da bateria de 2200", "bateria de 2200 (+)", "ficha XT60", S15)
+Cabo("bat2200_mais", [a, (a[0], 62, a[2]), (a[0] + 14, 62, b[2]), b], D15, "vermelho", 8, "Positivo da bateria de 2200", "bateria de 2200 (+)", "ficha XT60", S15)
 a, b = P("bateria_eletronica_3S_2200", "-"), P("ficha_XT60_eletronica", "f-")
-Cabo("bat2200_menos", [a, (a[0], 64, a[2]), (312, 64, b[2]), b], D15, "preto", 9, "Negativo da bateria de 2200", "bateria de 2200 (−)", "ficha XT60", S15)
+Cabo("bat2200_menos", [a, (a[0], 62, a[2]), (a[0] + 14, 62, b[2]), b], D15, "preto", 8, "Negativo da bateria de 2200", "bateria de 2200 (−)", "ficha XT60", S15)
 a, b = P("ficha_XT60_eletronica", "m+"), P("fusivel_eletronica", "a")
 Cabo("eletronica_mais_1", [a, b], D15, "vermelho", 6, "Positivo da eletrónica", "ficha XT60", "fusível de 10 A", S15)
 a, b = P("fusivel_eletronica", "b"), P("interruptor_eletronica", "1")
-Cabo("eletronica_mais_2", [a, (438, 64, a[2]), (438, 61, a[2] + 14), (b[0], b[1], b[2] - 26), b], D15, "vermelho", 9,
+Cabo("eletronica_mais_2", [a, (b[0], a[1], a[2]), (b[0], a[1], a[2] + 12), (b[0], b[1], b[2] - 12), b], D15, "vermelho", 5.4,
      "Positivo da eletrónica", "fusível de 10 A", "interruptor", S15)
 a, b = P("interruptor_eletronica", "2"), P("conversor_5V", "in+")
-Cabo("eletronica_mais_3", [a, (a[0], a[1], a[2] - 23), (403, 60, CZ0 + 34), (b[0], 60, CZ0 + 34), (b[0], b[1], b[2] + 8), b], D15, "vermelho", 9,
+Cabo("eletronica_mais_3", [a, (a[0], a[1], CZ0 + 37.5), (416, b[1], CZ0 + 37.5), (416, b[1], b[2]), b], D15, "vermelho", 5.6,
      "Positivo da eletrónica", "interruptor", "conversor de 5 V (entrada +)", S15)
 a, b = P("ficha_XT60_eletronica", "m-"), P("conversor_5V", "in-")
-Cabo("eletronica_menos", [a, (386, 64, a[2]), (386, 64, a[2] + 12), (b[0], 64, a[2] + 12), (b[0], b[1], b[2] + 6), b], D15, "preto", 6,
+Cabo("eletronica_menos", [a, (368, 62, a[2]), (374, 62, CZ0 + 37.8), (411, 62, CZ0 + 37.8), (411, b[1], CZ0 + 37.8), (411, b[1], b[2]), b], D15, "preto", 5.2,
      "Negativo da eletrónica", "ficha XT60", "conversor de 5 V (entrada −)", S15)
-for n, sinal, dx, cor in ((2, "+", -1.3, "vermelho"), (4, "+", 1.3, "vermelho"), (6, "-", -1.3, "preto"), (14, "-", 1.3, "preto")):
-    a, b = P("conversor_5V", "out" + sinal), P("alimentacao_do_Pi", "p%d" % n)
-    Cabo("5V_pino%d" % n, [(a[0] + dx, a[1], a[2]), (a[0] + dx, a[1], ZP + 14.5), (b[0], -9.5, ZP + 14.5), (b[0], b[1], ZP + 14.5), b], D075, cor, 4.4,
-         "Alimentação do Pi, %s" % ("+5 V" if sinal == "+" else "GND"), "conversor de 5 V (saída %s)" % ("+" if sinal == "+" else "−"), "pino %d do Raspberry Pi" % n, S075)
-for n, s, cor in ((4, "+", "vermelho"), (6, "-", "preto")):
-    a, b = P("condensador_5V", s), P("alimentacao_do_Pi", "p%d" % n)
-    Cabo("condensador_pino%d" % n, [a, (b[0] - .2, a[1], a[2]), (b[0], b[1] + 1.3, b[2] - 3.5), (b[0], b[1] + .9, b[2] - 3.3)], 1.1, cor, 2.5,
-         "Perna do condensador, com manga", "condensador (%s)" % ("+" if s == "+" else "−"), "pino %d do Raspberry Pi" % n)
-a, b = P("conversor_5V", "in+"), P("divisores_de_tensao", "bat")
-Cabo("leitura_2200", [(a[0] + 1.6, a[1] - 1.4, a[2]), (a[0] + 1.6, 57.1, a[2] + 14), (b[0], 57.1, a[2] + 14), (b[0], b[1], b[2] + 7), b], D022, "vermelho", 4,
+for s, cor, t in (("+", "amarelo", "+5 V"), ("-", "preto", "GND")):
+    a, b = P("conversor_5V", "out" + s), P("wago_5V", s + ("3" if s == "+" else "1"))
+    Cabo("5V_conversor_" + ("mais" if s == "+" else "menos"), [a, b], D075, cor, 4, "Saída do conversor, " + t, "conversor de 5 V (saída)", "WAGO " + t, "do próprio conversor")
+    a, b = P("condensador_5V", s), P("wago_5V", s + "2")
+    Cabo("condensador_" + ("mais" if s == "+" else "menos"), [a, (a[0] + 5, a[1], a[2]), (b[0] + 5, b[1], b[2]), b], 1.1, "vermelho" if s == "+" else "preto", 2.6,
+         "Perna do condensador, com manga", "condensador (%s)" % s.replace("-", "−"), "WAGO " + t)
+for s, n, k in (("+", 4, 0), ("-", 6, 1)):
+    a, b = P("wago_5V", s + ("1" if s == "+" else "3")), P("alimentacao_do_Pi", "p%d" % n)
+    x, y = 334.6 + 2.8 * k, 2.4
+    Cabo("5V_pino%d" % n, [a, (x, a[1], a[2]), (x, a[1] + 6, CZ0 + 33), (x, y, CZ0 + 33), (b[0], y, ZP + 13.5), (b[0], b[1], ZP + 13.5), b], D075, "branco", 4.4,
+         "Alimentação do Pi, " + ("+5 V" if s == "+" else "GND"), "WAGO " + ("+5 V" if s == "+" else "GND"), "pino %d do Raspberry Pi" % n, S075)
+a, b = P("interruptor_eletronica", "2"), P("divisores_de_tensao", "bat")
+Cabo("leitura_2200", [(a[0] - 1.6, a[1] + 1.2, a[2] - 1.5), (a[0] - 1.6, a[1] + 1.2, a[2] - 7), (b[0], b[1], a[2] - 7), (b[0], b[1], b[2] + 7), b], D022, "vermelho", 4,
      "Leitura da bateria de 2200", "positivo depois do interruptor", "resistência de 10 kΩ e entrada A2 do ADC", S022)
 
 # ---- sensores, GPS, rádio e USB
-nomes_i2c = ((1, "3,3 V", "vermelho"), (3, "dados (SDA)", "azul"), (5, "relógio (SCL)", "amarelo"), (9, "GND", "preto"))
-for k, (n, t, cor) in enumerate(nomes_i2c):
-    a = P("fichas_GPIO", "p%d" % n)
-    d, z, y = (1.5 - k) * 1.5, a[2] + 5.5, -4.2 - 2.54 * k
-    Cabo("i2c_%d" % (k + 1), [a, (a[0], a[1], z), (a[0], -28 - d, z), (339.8 + d, -28 - d, z), (339.8 + d, y - 3, z), (339.8, y, z - 6), (339.8, y, ZB + 8.5)],
-         D022, cor, 4, "Sensores (I²C), " + t, "pino %d do Raspberry Pi" % n, "placa de ligações, para o ADC e o BNO055", S022)
-    b = P("bno055", "p%d" % (k + 1))
-    Cabo("bno055_%d" % (k + 1), [(b[0], b[1], ZB - .2), b], D022, cor, 3, "BNO055, " + t, "placa de ligações", "BNO055", S022)
-centro = [P("gps_neo8m", "p1")[:1] + (66, CZ0 + 92.1), (291, 66, CZ0 + 92.1), (291, 66, CZ0 + 37), (291, -10.6, CZ0 + 37), (334, -10.6, CZ0 + 37)]
-for k, (n, t, cor) in enumerate(((20, "GND", "preto"), (17, "3,3 V", "vermelho"), (10, "TX do GPS para RX do Pi", "amarelo"), (8, "RX do GPS para TX do Pi", "verde"))):
-    q = paralelo(centro, (k - 1.5) * 1.45, 0)
-    p, b = P("gps_neo8m", "p%d" % (k + 1)), P("fichas_GPIO", "p%d" % n)
-    Cabo("gps_%d" % (k + 1), [p] + q[1:-1] + [(b[0], q[-1][1], q[-1][2]), (b[0], b[1], q[-1][2] - .5), b], D022, cor, 5,
-         "GPS, " + t, "GPS", "pino %d do Raspberry Pi" % n, S022)
-for k, (n, t, cor) in enumerate((("corte BB", "corte de bombordo", "azul"), ("corte EB", "corte de estibordo", "azul"), ("GND", "GND", "preto"))):
-    a, x = P("radio_LoRa32_868", n), 379 - 2.54 * k
-    Cabo("radio_%d" % (k + 1), [a, (a[0], 53, a[2]), (a[0], 53, a[2] - 9), (x, 45, a[2] - 15), (x, 45, ZB + 8.5)], D022, cor, 4,
+for k, (n, t, cor) in enumerate(((9, "GND", "preto"), (5, "relógio (SCL)", "amarelo"), (3, "dados (SDA)", "azul"), (1, "3,3 V", "vermelho"))):
+    a, b = P("fichas_GPIO", "p%d" % n), P("ligador_sensores", "%d" % (k + 1))
+    z, y = CZ0 + 61.5, 4.6 + 1.6 * k
+    x = a[0] + (2.6 if n == 9 else 0)              # o do pino 9 desvia-se do fio do pino 10
+    Cabo("i2c_%d" % (k + 1), [a, (a[0], a[1], z), (x, a[1] + 4.2, z), (x, y, z), (b[0], y, z), (b[0], b[1], z), b] if n == 9 else
+         [a, (a[0], a[1], z), (a[0], y, z), (b[0], y, z), (b[0], b[1], z), b], D022, cor, 2.6, "Sensores (I²C), " + t,
+         "pino %d do Raspberry Pi" % n, "placa de ligações, para o ADC e o BNO055", S022)
+    a, b = P("ligador_bno", "%d" % (k + 1)), P("bno055", "p%d" % (k + 1))
+    Cabo("bno055_%d" % (k + 1), [a, (a[0], a[1], b[2] + 5), (b[0], b[1] + 2, b[2] + 5), (b[0], b[1], b[2] + 3.5), b], D022, cor, 3, "BNO055, " + t, "placa de ligações", "BNO055", S022)
+for k, (n, porta, t, cor) in enumerate(((20, "GND", "GND", "roxo"), (10, "TX", "TX do GPS para RX do Pi", "azul"), (8, "RX", "RX do GPS para TX do Pi", "verde"), (17, "VCC", "3,3 V", "amarelo"))):
+    a, b = P("gps_neo8m", porta), P("fichas_GPIO", "p%d" % n)
+    x, y, z = 299.5 - 1.6 * k, -3.1 + 1.6 * k, CZ0 + 67.5 + 1.6 * k
+    Cabo("gps_%d" % (k + 1), [a, (x, a[1], a[2]), (x, y, z), (b[0], y, z), (b[0], b[1], z), b], D022, cor, 4, "GPS, " + t, "GPS", "pino %d do Raspberry Pi" % n, S022)
+a, b = P("antena_gps", "cabo"), P("gps_neo8m", "antena")
+Cabo("cabo_antena_gps", [a, (a[0] - 4.6, a[1], a[2]), (a[0] - 4.6, a[1], b[2] + 5), (b[0], b[1], b[2] + 5), b], 1.3, "cinza", 2.6,
+     "Cabo da antena GPS", "antena GPS", "ficha dourada da placa do GPS", "da própria antena")
+for k, (n, t, cor) in enumerate((("corte BB", "corte de bombordo", "azul"), ("corte EB", "corte de estibordo", "verde"), ("GND", "GND", "preto"))):
+    a, b = P("radio_LoRa32_868", n), P("ligador_radio", "%d" % (k + 1))
+    Cabo("radio_%d" % (k + 1), [a, (a[0], a[1], a[2] + 5.5), (b[0], b[1], a[2] + 5.5), b], D022, cor, 3.4,
          "Placa de rádio, " + t, "placa de rádio", "placa de ligações", S022)
 a, b = P("usb_esp32", "cabo"), P("usb_pi_esp32", "cabo")
-Cabo("cabo_USB_esp32", [a, (352, -35, a[2]), (363, -45, CZ0 + 37), (427, -45, CZ0 + 37), (427, -45, b[2]), b], 3.6, "borracha", 10,
-     "Cabo USB de 15 cm", "Raspberry Pi (USB 3)", "ESP32 dos motores")
+Cabo("cabo_USB_esp32", [a, (310.6, a[1], a[2]), (310.6, a[1], CZ0 + 45.8), (436, a[1], CZ0 + 45.8), (436, b[1], b[2]), b], 3.6, "borracha", 7,
+     "Cabo USB-A para USB-C", "Raspberry Pi (USB 3)", "ESP32 dos motores")
 a, b = P("usb_radio", "cabo"), P("usb_pi_radio", "cabo")
-Cabo("cabo_USB_radio", [a, (433, a[1], a[2]), (433, a[1], CZ0 + 40), (450, 48, CZ0 + 40), (450, -63, CZ0 + 40), (450, -63, b[2]), b], 3.6, "borracha", 10,
-     "Cabo USB de 30 cm", "Raspberry Pi (USB 2)", "placa de rádio LoRa")
+Cabo("cabo_USB_radio", [a, (437, a[1], a[2]), (437, b[1], b[2]), b], 3.6, "borracha", 10,
+     "Cabo USB-A para micro-USB", "Raspberry Pi (USB 2)", "placa de rádio LoRa")
 a, b = P("rabicho_SMA", "cabo"), P("antena_passagem_SMA", "cabo")
-Cabo("cabo_da_antena", [a, (307, a[1], a[2]), (307, 67, CZ0 + 77), (434, 67, CZ0 + 77), (444, 52.5, CZ0 + 74), (444, 52.5, b[2]), b], 2.6, "borracha", 7,
-     "Extensão da antena, SMA", "placa de rádio LoRa", "passagem SMA no costado")
+Cabo("cabo_da_antena", [a, (292, a[1], a[2]), (292, 7, a[2] + 3), (414, 7, a[2] + 3), (420, b[1], b[2] + 8), (426, b[1], b[2]), b], 2.6, "borracha", 6,
+     "Extensão da antena, SMA", "placa de rádio LoRa", "passagem SMA na parede de trás")
+
 
 # ================================================================ cascos ===
 # caixa -> TR4 -> travessa oca -> TR5 e P3 -> canal na espuma -> cavidade do motor
-CAMINHO_SINAIS = [(425.5, 30, BUC_Z), (485, 30, BUC_Z), (485, 84, BUC_Z), (485, 84, 130), (505, 86, 130), (592, 94, 130), (612, 97.4, 133), (624.5, 97.4, 133)]
+BY, BZ = BUCINS[1][0], CZ0 + BUCINS[1][1]
+CAMINHO_SINAIS = [(424, BY, BZ), (485, BY, BZ), (485, 84, BZ), (485, 84, 130), (505, 86, 130), (592, 94, 130), (612, 97.4, 133), (624.5, 97.4, 133)]
 FIOS = (("amarelo", "sinal do ESC"), ("preto", "GND do ESC"), ("azul", "ordem de corte"), ("branco", "GND da ordem de corte"),
         ("vermelho", "tensão da bateria"), ("verde", "reserva"))
 
 
-# lugar de cada fio à saída da manga, para se abrirem sem se cruzarem (graus, 0 = para fora do barco)
-RODA_CAIXA, RODA_CASCO = (210, 150, 270, 90, 330, 30), (90, 30, 330, 270, 150, 210)
+# lugar de cada fio à saída da manga, para se abrirem sem se cruzarem (graus; na caixa 0 = estibordo, no casco 0 = para fora)
+RODA_CAIXA, RODA_CASCO = (270, 210, 150, 330, 90, 30), (90, 30, 330, 270, 150, 210)
 
 
 def roda(ang, r=1.32):
@@ -444,13 +428,8 @@ for lado, sy, nome_lado in (("EB", 1, "estibordo"), ("BB", -1, "bombordo")):
         F("equilibrio_%d" % (k + 1), [a, (268 - .3 * k, a[1], a[2]), (268 - .3 * k, b[1], b[2]), b], 1.3, cor, 6, "Fios de equilíbrio", "bateria do motor", "ficha de equilíbrio", "da própria bateria")
 
     # ---- chave de corte no convés (rasgo D)
-    w, h = CHAVE_FURO
-    base = (box(CHAVE_X - 13, CHAVE_Y - 22, 146, 26, 44, 3).edges("|Z").fillet(4)
-            .union(box(CHAVE_X - 8.3, CHAVE_Y - 13.6, 149, 16.6, 27.2, 7).edges("|Z").fillet(2))
-            .cut(box(CHAVE_X - w / 2, CHAVE_Y - h / 2, 130, w, h, 40)))
-    base = base.cut(cq.Workplane("XY").workplane(offset=140).pushPoints([(CHAVE_X, CHAVE_Y - 18), (CHAVE_X, CHAVE_Y + 18)]).circle(1.6).extrude(20))
-    c = K("chave_base", "Base impressa da chave de corte (proposta)", "Tapa o rasgo do convés e segura a tomada. Medir a XT90-S antes de imprimir.")
-    c.solido("base", base, "laranja")
+    c = K("chave_base", "Base da chave de corte (impressa em 3D)", "Tapa o rasgo do convés e segura a tomada amarela.")
+    c.solido("base", im.base_chave().translate((CHAVE_X, CHAVE_Y, 146)), "laranja")
     for y in (-18, 18):
         parafuso(c, (CHAVE_X, CHAVE_Y + y, 149))
     c = K("chave_tomada", "Tomada da chave de corte (XT90-S fêmea)", "Os dois fios são positivos. Sem a chave, o motor e o relé ficam sem energia.", o=(CHAVE_X, CHAVE_Y, 158), x=(0, 0, 1), z=(-1, 0, 0))
@@ -458,7 +437,10 @@ for lado, sy, nome_lado in (("EB", 1, "estibordo"), ("BB", -1, "bombordo")):
     c = K("chave_de_corte", "Chave de corte (loop key)", "Puxar tira a energia ao motor deste casco. Tirar sempre antes de mexer nos jatos.", o=(CHAVE_X, CHAVE_Y, 158), x=(0, 0, 1), z=(-1, 0, 0))
     ficha_xt(c, XT90, femea=False, cores=("vermelho", "vermelho"))
     a, b = Q("chave_de_corte", "m-"), Q("chave_de_corte", "m+")
-    F("arco_da_chave", [a, (a[0], a[1], a[2] + 24), (b[0], b[1], b[2] + 24), b], D6, "vermelho", 9, "Arco da chave de corte", "contacto 1", "contacto 2", S6)
+    x, ym, z = a[0], (a[1] + b[1]) / 2, a[2]
+    arco = [(15, 24), (17.5, 40), (15.5, 60)]          # a chave que já tens: arco de 35 por 75 mm, cabo solar de 6 mm
+    F("arco_da_chave", [a, (x, a[1], z + 6)] + [(x, ym - d, z + h) for d, h in arco] + [(x, ym, z + 76)] + [(x, ym + d, z + h) for d, h in arco[::-1]] + [(x, b[1], z + 6), b],
+      6, "vermelho", 13, "Arco da chave de corte", "contacto 1", "contacto 2", "cabo solar de 6 mm")
 
     # ---- painel do motor (PROPOSTA): uma chapa de 150 x 80 com tudo preso, que entra pela escotilha
     c = K("painel_motor", "Painel do motor (proposta)", "Chapa de 150 × 80 × 4 com o módulo, o relé e o ESC. Monta-se na bancada e entra ao alto pela escotilha.")
@@ -470,8 +452,10 @@ for lado, sy, nome_lado in (("EB", 1, "estibordo"), ("BB", -1, "bombordo")):
     espacadores(c, ((3, 1.6), (27, 1.6), (3, 16.4), (27, 16.4)), -5.1, -1.6, d=3.4)
     c = K("rele_80A", "Relé de 80 A", "Corta o positivo do motor quando a rádio manda ou se perde. Terminais 30, 87, 85 e 86 em posição aproximada.", o=(661.5, 107.6, 108), x=(0, 0, 1), z=(-1, 0, 0))
     rele_80a(c)
-    c = K("ESC_40A", "ESC de 40 A do motor", "Transforma a corrente da bateria nas três fases do motor. Medidas de anúncio; pesa 45 g.", o=(684, 93.5, 93), z=(0, 1, 0))
-    esc_40a(c)
+    c = K("ESC_40A", "ESC de 40 A do motor (ZTW Shark G2)", "Transforma a corrente da bateria nas três fases do motor. " + (
+        "Aqui monta-se com a etiqueta virada para a chapa, para o + ficar em cima como a estibordo." if e else "É arrefecido com a água que vem do jato."),
+          o=(684, 93.5, 93), z=(0, 1, 0))
+    esc_40a(c, etiqueta=not e)
     c = K("resistencia_10k", "Resistência de 10 kΩ", "Castanho, preto, preto, vermelho, castanho. Fica no casco para o fio fino nunca levar a bateria direta.")
     resistencia(c, "resistência", (688, 98.4, 119.5), "z", "10 kΩ")
     c.cil("emenda", (682, 98.6, 108), "x", 6, 12, "vermelho").cil("emenda", (688, 98.4, 110), "z", 2, 4, "vermelho").cil("emenda", (688, 98.4, 125), "z", 2, 5, "vermelho")
@@ -506,10 +490,10 @@ for lado, sy, nome_lado in (("EB", 1, "estibordo"), ("BB", -1, "bombordo")):
     F("potencia_3", [a, (a[0], a[1], 116), (543, a[1], 116), (562, 139.5, 116), (640, 139.5, 116), (703, 139.5, 110), (703, b[1], b[2]), b], D6, "vermelho", 11.4,
       "Positivo do motor", "chave de corte, contacto 2", "relé, terminal 30", S6)
     a, b = Q("rele_80A", "87"), Q("ESC_40A", "+")
-    F("potencia_4", [a, (774, a[1], a[2]), (774, b[1], b[2]), b], D6, "vermelho", 10, "Positivo do motor, já cortado", "relé, terminal 87", "ESC (+)", S6)
+    F("potencia_4", [a, (752, a[1], a[2]), (770, 115, 101), (770, 115, b[2]), (770, b[1], b[2]), b], D6, "vermelho", 8, "Positivo do motor, já cortado", "relé, terminal 87", "ESC (+)", S6)
     a, b = Q("ficha_XT90_bateria", "m-"), Q("ESC_40A", "-")
-    F("potencia_menos", [a, (398, a[1], a[2]), (420, 132.5, 120.5), (640, 132.5, 120.5), (700, 132.5, 124), (740, b[1], 118), (782, b[1], 118), (782, b[1], b[2]), b],
-      D6, "preto", 14, "Negativo do motor", "ficha XT90", "ESC (−)", S6)
+    F("potencia_menos", [a, (398, a[1], a[2]), (420, 132.5, 120.5), (752, 132.5, 120.5), (770, 127, 112), (770, 127, b[2]), (770, b[1], b[2]), b],
+      D6, "preto", 11, "Negativo do motor", "ficha XT90", "ESC (−)", S6)
 
     # ---- comando do relé
     a, b = Q("modulo_MOSFET", "carga"), Q("rele_80A", "85")
@@ -528,7 +512,7 @@ for lado, sy, nome_lado in (("EB", 1, "estibordo"), ("BB", -1, "bombordo")):
         c.cil("fase " + n, (692, y, z), "x", 6.2, 13, cor).cil("fase " + n, (705.4, y, z), "x", 6.2, 13, cor)
         c.cil("fase " + n, (704.9, y, z), "x", 4.4, .6, "ouro", fino=True)
         a = Q("ESC_40A", n)
-        F("fase_%s1" % n, [a, (x, a[1], a[2]), (x, y, z), (694, y, z)], 3.6, cor, 9, "Fase %s do motor" % n, "ESC", "ficha de bala", "do próprio ESC")
+        F("fase_%s1" % n, [a, (x, a[1], a[2])] + ([(x, y, 62)] if n == "A" else []) + [(x, y, z), (694, y, z)], 3.6, cor, 9, "Fase %s do motor" % n, "ESC", "ficha de bala", "do próprio ESC")
         F("fase_%s2" % n, [(716.5, y, z), (728, y, z), (752, motor[k][1], motor[k][2]), motor[k]], 3.2, cor, 12, "Fase %s do motor" % n, "ficha de bala", "motor", "do próprio motor")
 
     # ---- sinal do ESC: a ficha que já vem no ESC
@@ -536,21 +520,23 @@ for lado, sy, nome_lado in (("EB", 1, "estibordo"), ("BB", -1, "bombordo")):
         a, b, d = Q("ESC_40A", "sinal"), Q("ficha_ESC", n), 1.4 * (k - 1)
         F("sinal_ESC_%d" % (k + 1), [(a[0], a[1], a[2] - d), (a[0], 107.4 + d, a[2] - d), (a[0], 107.4 + d, b[2]), (736, b[1], b[2]), b], D022, cor, 5, "Ficha do ESC, " + t, "ESC", "ficha de sinal", "do próprio ESC")
 
-    # ---- água (percurso POR CONFIRMAR): jato -> ESC -> camisa do motor -> fora
-    F("agua_1", [(876, 117, 38), (876, 117, 62), (856, 97.5, 70), (800, 97.5, 70), Q("ESC_40A", "água entra")], 5, "tubo", 14, "Tubo de água (percurso por confirmar)", "jato, por fora", "ESC", "Ø5")
-    F("agua_2", [Q("ESC_40A", "água sai"), (781.4, 98, 62), (781.4, 98, 28.5)], 5, "tubo", 13, "Tubo de água (percurso por confirmar)", "ESC", "camisa do motor, bico de entrada", "Ø5")
-    F("agua_3", [(786.5, 117, 41.6), (766, 117, 41.6), (766, 137, 70), (814, 137, 70), (820, 137, 58)], 5, "tubo", 15, "Tubo de água (percurso por confirmar)", "camisa do motor, bico Out", "fora do barco", "Ø5")
+    # ---- água, pelo caminho da bancada: jato -> ESC (lado da bateria) -> ESC (lado do motor) -> camisa -> fora
+    b1, b2 = Q("ESC_40A", "água bateria"), Q("ESC_40A", "água motor")
+    F("agua_1", [(876, 117, 38), (876, 117, 62), (856, 97.5, 70), (786, 97.5, 70), (776, b1[1], b1[2]), b1], 5, "tubo", 9, "Tubo de água", "jato, por fora", "ESC, bico do lado da bateria", "Ø5")
+    F("agua_2", [b2, (650, b2[1], b2[2]), (650, 96, 51.5), (781.4, 96.4, 51.5), (781.4, 98, 28.5)], 5, "tubo", 13, "Tubo de água", "ESC, bico do lado do motor", "camisa do motor, bico de entrada", "Ø5")
+    F("agua_3", [(786.5, 117, 41.6), (766, 117, 41.6), (766, 137, 70), (814, 137, 70), (820, 137, 58)], 5, "tubo", 15, "Tubo de água", "camisa do motor, bico Out", "fora do barco", "Ø5")
 
     # ---- os 6 fios nas duas pontas
     for k, (cor, t) in enumerate(FIOS):
         dy, dz = roda(RODA_CAIXA[k])
         a = P("bornes_%s" % lado, str(k + 1))
-        dy *= sy                                      # os bornes de bombordo não são espelhados: 1 fica sempre a bombordo
-        q0, q1 = (427, 30 * sy + dy * sy, BUC_Z + dz), (419, 30 * sy + dy * sy * 1.5, BUC_Z + 1.6 + dz * 1.2)
+        ym = BY * sy                                  # os bornes não são espelhados: o 1 fica sempre a bombordo
+        q0, xt = (425.5, ym + dy, BZ + dz), 410.4 + 2.15 * k
         na_caixa = ("ESP32, %s" % gpio, "GND", "placa de rádio, corte de %s" % nome_lado, "GND", "ADC, entrada %s, com 2 kΩ para o GND" % canal, "sem uso")[k]
         no_casco = ("sinal da ficha do ESC", "GND da ficha do ESC", "sinal do módulo do relé", "GND do sinal do módulo", "10 kΩ ligados depois do relé", "sem uso, ponta isolada")[k]
         titulo = "Fio %d, %s: %s" % (k + 1, cor, t)
-        Cabo("fio%d_caixa_%s" % (k + 1, lado), [q0, q1, (404, a[1], a[2] + .4), a], D022, cor, 9, titulo, na_caixa, no_casco, S022)
+        curva = [(xt, ym + dy, BZ + dz), (xt, a[1], a[2])] if k else [(412, ym + dy, BZ - 1.7), (409, a[1], a[2] - .3)]
+        Cabo("fio%d_caixa_%s" % (k + 1, lado), [q0] + curva + [a], D022, cor, 2.6, titulo, na_caixa, no_casco, S022)
         dy, dz = roda(RODA_CASCO[k])
         i0, i1 = (623, 97.4 + dy, 133 + dz), (629, 97.4 + dy * 1.6, 133 + dz * 1.5)
         fim = (Q("ficha_ESC", "fio1"), Q("ficha_ESC", "fio2"), Q("modulo_MOSFET", "sinal"), Q("modulo_MOSFET", "gnd sinal"),
@@ -605,19 +591,14 @@ if __name__ == "__main__":
     asm.export(os.path.join(OUT, "SAILSAFE_eletronica_v1.step"))
     asm.export(os.path.join(OUT, "SAILSAFE_eletronica_v1.glb"), tolerance=.3, angularTolerance=.6)
     lista_de_fios(os.path.join(OUT, "Lista_de_fios.csv"))
-    # peças a imprimir, deitadas com a face lisa na mesa
-    base = [f for f in COMPS["chave_base_EB"].formas if not f["fino"]][0]["s"]
-    for f, s, eixo, ang in (("janela_aro_exterior", aro, (0, 1, 0), 90), ("janela_suporte_camara", sup, (0, 1, 0), -90),
-                            ("chave_corte_base", cq.Workplane(base), (1, 0, 0), 0)):
-        s = s.rotate((0, 0, 0), eixo, ang)
+    for f, (faz, qtd, titulo, _) in im.IMPRIMIR.items():     # peças a imprimir, já deitadas como saem da impressora
+        s = faz()
         b = s.val().BoundingBox()
-        s = s.translate((-b.xmin, -b.ymin, -b.zmin))
-        cq.exporters.export(s, os.path.join(OUT, "imprimir", f + ".stl"), tolerance=0.02, angularTolerance=0.1)
-        print(f, [round(v, 2) for v in (b.xlen, b.ylen, b.zlen)], "válido:", s.val().isValid())
+        cq.exporters.export(s.translate((-b.xmin, -b.ymin, -b.zmin)), os.path.join(OUT, "imprimir", f + ".stl"), tolerance=0.03, angularTolerance=0.15)
+        print("%-24s %d × %s  %.0f × %.0f × %.0f mm  válido: %s" % (f, qtd, titulo, b.xlen, b.ylen, b.zlen, s.val().isValid()))
     # corte 2D do acrílico e da junta
-    for f, s in (("janela_acrilico_3mm", acr), ("janela_junta_EPDM_1_5mm", junta)):
-        v = s.rotate((0, 0, 0), (0, 1, 0), 90).rotate((0, 0, 0), (0, 0, 1), 90).faces("<Z").val()
+    for f, s in (("janela_acrilico_3mm", ACRILICO), ("janela_junta_EPDM_1_5mm", JUNTA)):
+        v = s.faces("<Z").val()
         b = v.BoundingBox()
-        plano2d = cq.Workplane("XY").add(v.translate(cq.Vector(-b.xmin, -b.ymin, -b.zmin)))
-        cq.exporters.export(plano2d, os.path.join(OUT, "imprimir", f + ".dxf"))
+        cq.exporters.export(cq.Workplane("XY").add(v.translate(cq.Vector(-b.xmin, -b.ymin, -b.zmin))), os.path.join(OUT, "imprimir", f + ".dxf"))
     print("escrito", OUT, "-", len(COMPS), "componentes e", len(CABOS), "fios")

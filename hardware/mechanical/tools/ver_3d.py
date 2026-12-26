@@ -19,6 +19,8 @@ import runpy
 import struct
 import sys
 
+import cadquery as cq
+
 AQUI = os.path.dirname(os.path.abspath(__file__))
 SAIDA = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(AQUI), "madeira_corte_4mm", "05_Barco_em_3D.html")
 sys.path.insert(0, AQUI)
@@ -31,24 +33,28 @@ MATERIAIS = ["plastico", "borracha", "metal", "pcb", "perfurada", "tubo", "vidro
 # o que se escreve em cada botão, com "Nomes" ligado: (texto, peça ou ponto). Por ordem de importância:
 # num ecrã pequeno só cabem os primeiros.
 ETIQUETAS = {
-    "fora": [("Caixa estanque", "caixa_IP66_tampa"), ("Janela da câmara", "janela"), ("Antena LoRa", (444, 92, 340), "antena_LoRa_868"), ("Chave de corte", "chave_de_corte_EB"),
-             ("Tampa da bateria", "casco_EB/P9_tampa_escotilha_bateria"), ("Tampa do motor", "casco_EB/P9_tampa_escotilha_motor"), ("Jato", "referencia/jato_EB"),
-             ("Tampa do jato", "tampa_jato_BB/J2_cima"), ("Travessa oca (cabos)", (485, -130, 186), "T2/TR5_cima"), ("Interruptor", "interruptor_eletronica")],
+    "fora": [("Caixa estanque", "caixa_IP66_tampa"), ("Janela da câmara", "janela"), ("Antena LoRa", (466, 0, 340), "antena_LoRa_868"), ("Chave de corte", "chave_de_corte_EB"),
+             ("Tampa da bateria", "casco_EB/P9_tampa_escotilha_bateria"), ("Tampa do motor", "casco_EB/P9_tampa_escotilha_motor"), ("Jato", (900, 117, 20), "referencia/jato_EB"),
+             ("Tampa do jato", "tampa_jato_BB/J2_cima"), ("Travessa oca (cabos)", (485, -130, 186), "T2/TR5_cima"), ("Interruptor", "interruptor_eletronica"),
+             ("Cintas da caixa", (300, -60, 251), "cintas_da_caixa")],
     "dentro": [("Bateria do motor", "LiPo_3S_5000_EB"), ("Chave de corte", "chave_de_corte_EB"), ("Fusível 30 A", "fusivel_motor_EB"), ("Relé 80 A", "rele_80A_EB"),
-               ("ESC 40 A", "ESC_40A_EB"), ("Motor", "referencia/motor_EB"), ("Jato", "referencia/jato_EB"), ("Caixa estanque", "caixa_IP66_tampa"),
+               ("ESC 40 A", "ESC_40A_EB"), ("Motor", "referencia/motor_EB"), ("Jato", (900, 117, 20), "referencia/jato_EB"), ("Caixa estanque", "caixa_IP66_tampa"),
                ("Cabo de 6 fios", (485, 84, 145), "cabo_6_fios_EB"), ("Fichas XT90", "ficha_XT90_bateria_EB")],
-    "caixa": [("Raspberry Pi 4", "raspberry_pi_4"), ("Bateria 2200", "bateria_eletronica_3S_2200"), ("ESP32 dos motores", "esp32_motores"),
-              ("Conversor 5 V", "conversor_5V"), ("Rádio LoRa", (383, 65.7, 221), "radio_LoRa32_868"), ("GPS", (271, 59.5, 244), "gps_neo8m"), ("Rumo (BNO055)", (410, 0, 214.6), "bno055"),
-              ("Fusível 10 A", "fusivel_eletronica"), ("Fichas XT60", "ficha_XT60_eletronica"), ("Câmara", "camara"), ("Interruptor", "interruptor_eletronica"),
-              ("Bornes do casco esquerdo", (390, 5.5, 173.6), "bornes_BB"), ("Bornes do casco direito", "bornes_EB"), ("Resistências", "divisores_de_tensao"),
-              ("ADC (tensões)", "ads1015"), ("Bucins PG9", "bucim_PG9_cabo_BB"), ("Condensador", "condensador_5V")],
+    "caixa": [("Raspberry Pi 4", (384, -21, 205), "raspberry_pi_4"), ("Bateria 2200", "bateria_eletronica_3S_2200"), ("ESP32 dos motores", "esp32_motores"), ("Rádio LoRa", "radio_LoRa32_868"),
+              ("Antena GPS", "antena_gps"), ("Rumo (BNO055)", "bno055"), ("Ponte dos sensores", (386, -34, 214.4), "ponte_dos_sensores"), ("Bornes do casco direito", "bornes_EB"),
+              ("Bornes do casco esquerdo", "bornes_BB"), ("Interruptor", "interruptor_eletronica"), ("Fusível 10 A", "fusivel_eletronica"), ("Fichas XT60", "ficha_XT60_eletronica"),
+              ("Resistências", "divisores_de_tensao"), ("ADC (tensões)", "ads1015"), ("Câmara", "camara"), ("Bucins PG7", "bucim_PG7_cabo_EB")],
+    "andares": [("Tampa, com borracha", "caixa_IP66_tampa"), ("Antena GPS", "antena_gps"), ("Suporte da antena", (349, -14, 231), "suporte_antena_gps"), ("GPS", "gps_neo8m"), ("Rádio LoRa", "radio_LoRa32_868"),
+                ("Rumo (BNO055)", "bno055"), ("Ponte dos sensores", (386, -34, 214.4), "ponte_dos_sensores"), ("Raspberry Pi 4", "raspberry_pi_4"), ("ESP32 dos motores", "esp32_motores"),
+                ("Placa de ligações", (330, 51, 171.6), "placa_de_ligacoes"), ("Bateria 2200", "bateria_eletronica_3S_2200"), ("Conversor de 5 V", "conversor_5V"), ("WAGO e condensador", "wago_5V"),
+                ("Tabuleiro", (430, 40, 165), "tabuleiro"), ("Caixa", (353, 75, 190), "caixa_IP66_corpo"), ("Câmara e janela", "janela"), ("Bucins PG7", "bucim_PG7_cabo_EB")],
     "chave": [("Chave de corte (loop key)", "chave_de_corte_EB"), ("Tomada XT90-S", (527, 155.6, 156.5), "chave_tomada_EB"), ("Fichas XT90", "ficha_XT90_bateria_EB"),
               ("Fusível 30 A", "fusivel_motor_EB"), ("Bateria do motor", "LiPo_3S_5000_EB"), ("Base impressa", (526, 163.5, 150), "chave_base_EB"),
               ("Negativo, direto ao ESC", (443, 132.5, 122), "potencia_menos_EB"), ("Cabo de 6 fios", (512, 86.6, 132), "cabo_6_fios_EB"), ("Ficha de carga", "ficha_de_equilibrio_EB")],
     "motor": [("Relé 80 A", (647, 107.6, 122), "rele_80A_EB"), ("ESC 40 A", "ESC_40A_EB"), ("Módulo do relé", "modulo_MOSFET_EB"), ("Resistência 10 kΩ", "resistencia_10k_EB"),
-              ("Motor", (767, 128, 30), "referencia/motor_EB"), ("Fichas de bala", "fichas_das_fases_EB"), ("Díodo", (683.5, 107.6, 116.6), "diodo_EB"), ("Ficha do ESC", "ficha_ESC_EB"),
-              ("Camisa de água", "referencia/camisa_EB"), ("Emenda do negativo", "emenda_negativo_EB"), ("Jato", (902, 128, 24), "referencia/jato_EB"), ("Cabo de 6 fios", (612, 97, 133), "cabo_6_fios_EB")],
-    "cabos": [("Caixa estanque", "caixa_IP66_corpo"), ("Cabo de 6 fios", (485, 70, 166), "cabo_6_fios_EB"), ("Bucins PG9", "bucim_PG9_reserva"), ("Travessa oca", (485, -140, 186), "T2/TR5_cima"),
+              ("Motor", (771, 128, 27), "referencia/motor_EB"), ("Fichas de bala", "fichas_das_fases_EB"), ("Díodo", (683.5, 107.6, 116.6), "diodo_EB"), ("Ficha do ESC", "ficha_ESC_EB"),
+              ("Camisa de água", "referencia/camisa_EB"), ("Emenda do negativo", "emenda_negativo_EB"), ("Jato", (900, 127, 20), "referencia/jato_EB"), ("Tubo da água", (720, 96, 51.5), "agua_2_EB"), ("Cabo de 6 fios", (612, 97, 133), "cabo_6_fios_EB")],
+    "cabos": [("Caixa estanque", "caixa_IP66_corpo"), ("Cabo de 6 fios", (485, 70, 166), "cabo_6_fios_EB"), ("Bucins PG7", "bucim_PG7_cabo_BB"), ("Travessa oca", (485, -140, 186), "T2/TR5_cima"),
               ("Bateria do motor", (330, 146, 94), "LiPo_3S_5000_EB"), ("Fusível 30 A", "fusivel_motor_EB"), ("Chave de corte", "chave_de_corte_EB"), ("Relé 80 A", "rele_80A_EB"),
               ("ESC 40 A", "ESC_40A_EB"), ("Motor", "referencia/motor_EB"), ("Positivo do motor", (590, 139.5, 116), "potencia_1_EB"), ("Jato", "referencia/jato_EB"), ("Água", (814, 137, 70), "agua_1_EB")],
     # medidas contadas da frente do bloco e da face virada para o meio do barco; os números vêm dos cortes de build_madeira_v8.py
@@ -61,6 +67,7 @@ ETIQUETAS = {
                ("Longarina L1", (440, 115, 142), "De 230 a 400 mm da frente e de 38 a 66 mm da face de dentro, com 8 mm de fundo. A L1 encaixa aqui."),
                ("Longarina L2", (222, 115, 142), "Nos primeiros 45 mm, de 38 a 66 mm da face de dentro, com 8 mm de fundo. A L2 encaixa aqui.")],
     "pecas": [],                                          # as referências do plano de corte, uma por peça
+    "imprimir": [],                                       # de pecas_impressas.py
 }
 
 
@@ -145,12 +152,30 @@ def afasta_eletronica(nome, z):
     if nome.endswith(("_EB", "_BB")) and not nome.startswith(("bornes", "bucim")):
         lado = 1 if nome.endswith("_EB") else -1
         return [0, lado * 170, 300 if nome.startswith("chave") else 90]
-    fixo = {"caixa_IP66_corpo": [0, 0, 310], "caixa_IP66_tampa": [0, 0, 660], "janela": [-110, 0, 310], "camara": [-60, 0, 310],
-            "interruptor_eletronica": [70, 0, 310], "antena_passagem_SMA": [0, 50, 310], "antena_LoRa_868": [0, 90, 310],
-            "tabuleiro": [0, 0, 410]}
+    fixo = {"caixa_IP66_corpo": [0, 0, 310], "caixa_IP66_tampa": [0, 0, 660], "caixa_IP66_fechos": [0, 60, 310], "cintas_da_caixa": [0, 0, 740], "janela": [-110, 0, 310], "camara": [-60, 0, 310],
+            "interruptor_eletronica": [70, 0, 310], "antena_passagem_SMA": [90, 0, 310], "antena_LoRa_868": [120, 0, 310],
+            "tabuleiro": [0, 0, 410], "fita_da_camara": [-30, 0, 340]}
     if nome.startswith("bucim"):
         return [70, 0, 310]
     return fixo.get(nome) or [0, 0, round(450 + (z - 160) * 1.5)]
+
+
+# ---------------------------------------------------------- vista "Andares" --
+ANDARES = [(300, ("caixa_IP66_tampa",)), (246, ("antena_gps", "suporte_antena_gps")), (214, ("gps_neo8m", "radio_LoRa32_868", "bno055")), (196, ("ponte", "espacadores")),
+           (146, ("raspberry", "fichas_GPIO", "alimentacao")), (84, ("tabuleiro", "bateria_ele", "conversor", "wago", "condensador", "placa_de_lig", "bornes", "esp32", "ads1015", "divisores", "ligador", "ficha_XT60", "fusivel_ele"))]
+
+
+def andar(nome):
+    """quanto sobe cada peça quando a caixa se abre em andares; None se não se vê"""
+    if nome == "janela":
+        return [-70, 0, 0]
+    if nome == "camara":
+        return [-34, 0, 0]
+    if nome.startswith(("bucim", "interruptor", "antena_passagem")):
+        return [46, 0, 0]
+    if nome == "caixa_IP66_corpo":
+        return [0, 0, 0]
+    return next(([0, 0, z] for z, quais in ANDARES if nome.startswith(quais)), None)
 
 
 # --------------------------------------------------------------- juntar tudo --
@@ -178,13 +203,13 @@ def poe_malha(vs, ts, ls):
 
 def parte(nome, tipo, titulo, nota, afasta, formas=None, espelho=-1):
     indice[nome] = len(partes)
-    partes.append([nome, tipo, titulo, nota, afasta, formas if espelho < 0 else espelho])
+    partes.append([nome, tipo, titulo, nota, afasta, formas if espelho < 0 else espelho] + ([andar(nome)] if tipo == "elet" and andar(nome) else []))
 
 
-OUTROS = {"motor": ("Motor", "Encosta por dentro da popa; a parte de 24 mm entra no furo e veda aí."),
+OUTROS = {"motor": ("Motor", "Encosta por dentro da popa; a parte de 24 mm entra no furo e veda aí."), "motor_tampa": ("Tampa do motor", "Por aqui saem os três fios."),
           "camisa": ("Camisa de água do motor", "Alumínio, 32 mm por fora. A água entra num cotovelo e sai no outro."),
           "bicos": ("Cotovelos da camisa", "O de entrada tem de se rodar: como vem de fábrica, o tubo bate na madeira da popa."),
-          "jato": ("Jato", "Forma simplificada. Fica todo por fora do casco."),
+          "jato": ("Jato", "Desenhado a partir das fotografias. Fica todo por fora do casco."), "jato_latao": ("Parafusos e barrilete do jato", ""),
           "acoplador": ("Peça prateada que liga os veios", "")}
 
 
@@ -210,8 +235,8 @@ def madeira():
             continue
         cor = {"espuma": (.66, .82, .93), "junta": (.09, .09, .10), "madeira": (.80, .60, .43)}.get(tipo)
         if tipo == "ref":
-            cor, mat = {"motor": ((.05, .33, .72), "metal"), "camisa": ((.10, .50, .22), "metal"), "bicos": ((.72, .56, .26), "metal"),
-                        "jato": ((.09, .09, .10), "plastico"), "acoplador": ((.80, .81, .83), "metal")}[k]
+            cor, mat = {"motor": ((.02, .56, .70), "metal"), "motor_tampa": ((.07, .07, .08), "plastico"), "camisa": ((.12, .58, .24), "metal"), "bicos": ((.72, .56, .26), "metal"),
+                        "jato": ((.05, .05, .06), "pcb"), "jato_latao": ((.78, .62, .30), "metal"), "acoplador": ((.80, .81, .83), "metal")}[k]
             mat = MATERIAIS.index(mat)
         elif tipo == "madeira":
             dim = [b.xlen, b.ylen, b.zlen]
@@ -255,7 +280,12 @@ def eletronica():
             elif f["tipo"] == "cil":
                 formas.append([1, k] + [n2(x) for x in f["p"]] + [eixo(f["e"]), n2(f["d"]), n2(f["d2"]), n2(f["h"])])
             else:
-                formas.append([2, k] + poe_malha(*malha(f["s"].Solids(), .1, .5, False)))
+                igual = {"tabuleiro": "tabuleiro", "ponte": "ponte_dos_sensores"}.get(f["sub"]) if nome in ("tabuleiro", "ponte_dos_sensores") else None
+                if igual:                                  # a malha já vem na vista "Imprimir": só muda de sítio
+                    b, (x, y) = f["s"].BoundingBox(), MESA[igual][0]
+                    formas.append([5, k, indice["imprimir/%s_1" % igual], n2(b.xmin - 400 - x), n2(b.ymin - y), n2(b.zmin)])
+                else:
+                    formas.append([2, k] + poe_malha(*malha(f["s"].Solids(), *((.15, .6) if nome.startswith("caixa") else (.1, .5)), False)))
         for t in c.textos:
             formas.append([3, t["txt"]] + [n2(x) for x in t["c"]] + [eixo(t["u"]), eixo(t["v"]), n2(t["larg"]), n2(t["alt"]), t["tinta"], t["fundo"]])
         parte(nome, "elet", c.titulo, c.nota, d, formas)
@@ -272,7 +302,25 @@ def eletronica():
     return lib
 
 
+# canto de cada peça na vista "Imprimir": como saem da impressora, todas em cima da mesa
+MESA = {"tabuleiro": [(-87, 8)], "ponte_dos_sensores": [(-87, -58)], "suporte_antena_gps": [(4, -36)], "janela_aro_exterior": [(-87, -102)], "janela_suporte_camara": [(-12, -102)],
+        "chave_corte_base": [(61, -46), (61, -102)]}
+
+
+def imprimir():
+    from pecas_impressas import IMPRIMIR
+    for f, (faz, qtd, titulo, nota) in IMPRIMIR.items():
+        s = faz().val()
+        b = s.BoundingBox()
+        medidas = "%.0f × %.0f × %.0f mm" % (b.xlen, b.ylen, b.zlen)
+        for k, (x, y) in enumerate(MESA[f]):
+            m = malha(s.moved(cq.Location(cq.Vector(400 + x - b.xmin, y - b.ymin, -b.zmin))).Solids(), .08, .45, True)
+            parte("imprimir/%s_%d" % (f, k + 1), "imp", titulo, "%s · %s · %s" % (medidas, "imprimir %d" % qtd, nota), [0, 0, 0], [[2, tabela(CORES, [242, 102, 20, 0])] + poe_malha(*m)])
+        ETIQUETAS["imprimir"].append(("%s, %s × %s" % (titulo if qtd == 1 else "%d × %s" % (qtd, titulo), *(("%g" % (round(v * 2) / 2)).replace(".", ",") for v in (b.xlen, b.ylen))), "imprimir/%s_1" % f))
+
+
 if __name__ == "__main__":
+    imprimir()
     madeira()
     eletronica()
     vistas = set()

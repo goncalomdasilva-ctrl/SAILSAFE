@@ -5,7 +5,7 @@ SAILSAFE - modelo de construção em madeira v8 (contraplacado 4 mm; travessas T
 
 Cada peça da lista de corte é um sólido com nome próprio, dentro de cada
 casco ficam os núcleos de XPS e por cima as escotilhas e as travessas.
-Contornos iguais aos da lista de corte R8 (2026-12-25); as aberturas da P3, P4,
+Contornos iguais aos da lista de corte R9 (2026-12-26); as aberturas da P3, P4,
 P5, P8, TR4, TR5 e J4 são lidas de lista_corte_4mm.py. A espuma é só indicativa:
 corta-se à mão, à medida dos cabos, ESCs, baterias e motores.
 
@@ -15,10 +15,12 @@ Z quilha->cima. Convés a z = 146.
 Uso:  python3 build_madeira_v8.py [saida.step]
 Requer: cadquery (pip install cadquery)
 """
+import math
 import os
 import sys
 import cadquery as cq
 
+import caixa_ip66 as cx
 from lista_corte_4mm import EIXO, PECAS, T_ALT, T_COMP, T_LARG
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "SAILSAFE_madeira_v8.step")
@@ -204,30 +206,49 @@ def cone_x(x0, x1, d0, d1, y=117, z=EIXO):
     return cq.Workplane(cq.Solid.makeCone(d0 / 2, d1 / 2, x1 - x0, cq.Vector(x0, y, z), cq.Vector(1, 0, 0)))
 
 
+def cil_z(x, y, z0, z1, d):
+    return cq.Workplane("XY").circle(d / 2).extrude(z1 - z0).translate((x, y, z0))
+
+
 def motor_e_jato():
-    """formas simplificadas, com medidas do jato e de fotografias; só referência."""
+    """formas tiradas das medidas e das fotografias; só referência."""
     x = 805                                            # ponta do motor, 1 mm para lá da P4
-    motor = cil_x(x - 41, x, 24).edges("<X").chamfer(1)
+    motor = cil_x(x - 35, x, 24).edges("<X").chamfer(1).edges(">X").chamfer(.8)
+    tampa = cil_x(x - 41, x - 35, 22.4).edges("<X").chamfer(1.6).union(cil_x(x - 43, x - 40, 8))       # tampa preta, por onde saem os fios
     # camisa D24-L25: duas abas de 32 com uma cintura no meio, como nas fotografias
-    camisa = (cil_x(x - 32, x - 21.5, 32).union(cone_x(x - 21.5, x - 20, 32, 28)).union(cil_x(x - 20, x - 15.5, 28))
+    camisa = (cil_x(x - 32, x - 21.5, 32).edges("<X or >X").chamfer(.7).union(cone_x(x - 21.5, x - 20, 32, 28)).union(cil_x(x - 20, x - 15.5, 28))
               .union(cone_x(x - 15.5, x - 14, 28, 32)).union(cil_x(x - 14, x - 5, 32)).cut(cil_x(x - 32, x - 5, 24)))
     # os dois cotovelos de latão. O "Out" (do lado do jato) vira para a frente, como na fotografia; o
     # outro vem virado para o jato e aqui está rodado para cima, senão o tubo batia na P5.
-    bicos = (box(x - 16, x - 9.5, 113.75, 120.25, EIXO + 15, EIXO + 23)
+    bicos = (box(x - 16, x - 9.5, 113.75, 120.25, EIXO + 15, EIXO + 23).edges("|Y").chamfer(1)
              .union(cil_x(x - 23, x - 16, 4.4, z=EIXO + 19.6))
-             .union(box(x - 26.6, x - 20.6, 95, 102, EIXO - 3, EIXO + 3))
-             .union(cq.Workplane("XY").circle(2.2).extrude(7).translate((x - 23.6, 98, EIXO + 3))))
+             .union(box(x - 26.6, x - 20.6, 95, 102, EIXO - 3, EIXO + 3).edges("|Y").chamfer(1))
+             .union(cil_z(x - 23.6, 98, EIXO + 3, EIXO + 10, 4.4)))
     b = EIXO - 17                                      # base do jato
+    e = b + 15                                         # eixo do tubo
     chapa = (box(x, x + 3, 102.5, 131.5, b, EIXO).union(cil_x(x, x + 3, 29).intersect(
         box(x, x + 3, 100, 134, EIXO, b + 30))))
-    alma = box(x + 3, x + 58, 115.5, 118.5, b, b + 30).cut(box(x + 3, x + 24, 110, 124, EIXO - 6, EIXO + 6))
-    conduta = (cq.Workplane("XZ").polyline([(x + 20, b), (x + 90, b), (x + 90, EIXO + 5), (x + 58, EIXO + 8),
-                                            (x + 58, EIXO)]).close().extrude(24).translate((0, 129, 0)))
-    jato = (chapa.union(alma).union(conduta).union(box(x, x + 95, 102.5, 131.5, b, b + 3))
-            .union(cil_x(x + 24, x + 60, 10)).union(cil_x(x + 55, x + 91, 28, z=b + 15))
-            .union(cone_x(x + 91, x + 103, 25, 18, z=b + 15)).cut(cil_x(x + 86, x + 110, 14, z=b + 15)))
-    jato = jato.union(cq.Workplane("XY").circle(1.8).extrude(9).translate((x + 71, 117, b + 28.6)))   # saída de água, por confirmar
-    return {"motor": motor, "camisa": camisa, "bicos": bicos, "jato": jato, "acoplador": cil_x(x + 5, x + 24, 9)}
+    # corpo: base com a entrada de água, conduta em cunha, tubo, anel com parafusos e bico
+    alma = box(x + 3, x + 58, 115.5, 118.5, b, b + 28).cut(box(x + 3, x + 24, 110, 124, EIXO - 6, EIXO + 6))
+    conduta = (cq.Workplane("XZ").polyline([(x + 20, b), (x + 70, b), (x + 70, EIXO + 5), (x + 58, EIXO + 7),
+                                            (x + 50, EIXO)]).close().extrude(23).translate((0, 128.5, 0)).edges("|X").fillet(2))
+    nervura = cil_x(x + 1, x + 60, 3.4, z=b + 28.4)    # a nervura comprida por cima
+    jato = (chapa.union(alma).union(conduta).union(box(x, x + 72, 102.5, 131.5, b, b + 3).edges(">X and |Z").fillet(5))
+            .union(nervura).union(cil_x(x + 24, x + 60, 10)).union(cil_x(x + 50, x + 66, 26, z=e))
+            .union(cil_x(x + 60, x + 64, 29.6, z=e)).union(cil_x(x + 65, x + 68.5, 29.6, z=e))
+            .union(cil_x(x + 68, x + 82, 24, z=e)).union(cone_x(x + 82, x + 88, 24, 21, z=e))
+            .union(cil_x(x + 76, x + 86, 25.4, z=e)).union(cone_x(x + 86, x + 91, 25.4, 20.4, z=e)).union(cil_x(x + 91, x + 103, 20.4, z=e)))
+    jato = jato.union(cil_z(x + 80, 117, e + 11, e + 14.4, 4)).union(cil_z(x + 80, 117, e - 14.4, e - 11, 4))        # pinos onde o bico roda
+    jato = jato.union(box(x + 76, x + 84, 127, 139, e - 1.4, e + 1.4).union(cil_z(x + 80, 139, e - 1.4, e + 1.4, 8)))   # braço do bico
+    jato = jato.union(cil_z(x + 71, 117, b + 26, b + 37.6, 3.6))                                    # saída de água, por confirmar
+    jato = jato.cut(cil_x(x + 84, x + 110, 16.4, z=e))
+    paraf = cil_z(x + 80, 139, e + 1.4, e + 9, 6.4).cut(cil_z(x + 80, 139, e + 2, e + 12, 2.8))         # barrilete de latão do braço
+    for k in range(6):                                 # parafusos do anel
+        ang = math.radians(30 + 60 * k)
+        paraf = paraf.union(cil_x(x + 68, x + 69.6, 3.4, y=117 + 12.9 * math.cos(ang), z=e + 12.9 * math.sin(ang)))
+    for y, z in ((105.6, EIXO + 7), (128.4, EIXO + 7), (105.6, EIXO - 8), (128.4, EIXO - 8)):       # os que prendem à popa
+        paraf = paraf.union(cil_x(x + 3, x + 4.6, 5, y=y, z=z))
+    return {"motor": motor, "motor_tampa": tampa, "camisa": camisa, "bicos": bicos, "jato": jato, "jato_latao": paraf, "acoplador": cil_x(x + 5, x + 24, 9)}
 
 
 def tampa_jato():
@@ -255,15 +276,22 @@ for lado, m in (("EB", lambda s: s), ("BB", mirror)):
         add(m(s), "referencia/%s_%s" % (k, lado), "ref")
 
 # ------------------------------------------------- apoio da caixa IP66 ------
-# C1: 4 por baixo da caixa e 4 encostos em pé (2 na T1, 2 na T2, ao lado da saída dos cabos)
-for i, (x0, y0) in enumerate(((250, 58), (250, -78), (411, 58), (411, -78)), 1):
-    add(box(x0, x0 + 45, y0, y0 + 20, 146, 150), "caixa_IP66_apoio/C1_calco_%d" % i, "ripa")
-for i, y0 in enumerate((32, -77), 1):
-    add(box(245, 249, y0, y0 + 45, 156, 176), "caixa_IP66_apoio/C1_encosto_%d" % i, "ripa")
-# os de trás vão ao alto, para deixar livre a abertura de 90 e o anel de vedação à volta
-for i, y0 in enumerate((57, -77), 3):
-    add(box(458.5, 462.5, y0, y0 + 20, 146, 191), "caixa_IP66_apoio/C1_encosto_%d" % i, "ripa")
-add(box(252, 456, -77.5, 77.5, 150, 250), "referencia/caixa_IP66", "ref")
+# C1: 4 por baixo da caixa, em cima do convés, e 4 encostos ao alto, de 2 camadas, entre a caixa e as
+# travessas. O que falta para encostar à caixa (cerca de 5 mm) é neopreno. Mais 2 por dentro da T2,
+# onde aparafusam as cintas, e 2 de reserva.
+n = 0
+for x0 in (262, 400):
+    for y0 in (59, -79):
+        n += 1
+        add(box(x0, x0 + 45, y0, y0 + 20, 146, 150), "caixa_IP66_apoio/C1_calco_%d" % n, "ripa")
+n = 0
+for x0, x1, lado in ((245, 249, 1), (249, 253, 1), (458.5, 462.5, -1), (454.5, 458.5, -1)):
+    for y0 in (44, -64):
+        n += 1
+        add(box(x0, x1, y0, y0 + 20, 146, 191), "caixa_IP66_apoio/C1_encosto_%d" % n, "ripa")
+for i, y0 in enumerate((50, -70), 1):
+    add(box(474, 494, y0 - 12.5, y0 + 32.5, 178, 182), "T2/C1_reforco_cinta_%d" % i, "ripa")
+add(cq.Workplane(cq.Compound.makeCompound([cx.corpo().val(), cx.tampa().val(), cx.fechos().val()])), "referencia/caixa_IP66", "ref")
 
 if __name__ == "__main__":
   asm.save(OUT)

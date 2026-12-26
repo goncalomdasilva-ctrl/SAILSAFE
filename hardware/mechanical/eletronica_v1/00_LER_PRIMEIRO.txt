@@ -1,54 +1,44 @@
-SAILSAFE  /  ELETRÓNICA, RÁDIO E CORTE  /  v1.1  /  26.12.2026
+SAILSAFE  /  ELETRÓNICA, RÁDIO E CORTE  /  v1.2  /  26.12.2026
 
-Desenhado sobre o modelo SAILSAFE_madeira_v8 (madeira R8) e nas mesmas coordenadas.
-Nada disto foi impresso, furado ou montado. A explicação está em
+Desenhado sobre o modelo SAILSAFE_madeira_v8 (madeira R9), nas mesmas coordenadas e com a caixa
+estanque medida. Nada disto foi impresso, furado ou montado. A explicação está em
 docs/Camara_radio_corte_v1.md e as compras em docs/Lista_compras_2026-12-25.md.
 Para ver, o mais fácil é ../madeira_corte_4mm/05_Barco_em_3D.html: abre no telemóvel.
 
 SAILSAFE_eletronica_v1.step / .glb   Tudo o que vai na caixa e nos dois cascos, com cada
                                      fio de ficha a ficha. Abre por cima do
                                      SAILSAFE_madeira_v8.step.
-Lista_de_fios.csv                    Cada fio de um casco e da caixa: de onde para onde,
+Lista_de_fios.csv                    Cada fio dos dois cascos e da caixa: de onde para onde,
                                      cor, secção e comprimento a cortar.
+*_montado.png                        O barco montado, com as cintas da caixa.
+*_imprimir.png                       As peças para imprimir em 3D, uma a uma.
+*_andares.png                        A caixa por andares: o que fica em cima do quê.
 *_caixa.png                          A caixa sem tampa, com os nomes.
 *_chave.png                          Bateria do motor, fusível e chave de corte.
-*_reles.png                          Relé, ESC, motor e as três fases.
+*_motor.png                          Relé, ESC, motor e as três fases.
+*_cabos.png                          Caminho dos cabos, da caixa aos cascos.
 *_espuma.png                         O que se escava na espuma.
-*_bucins.png                         A travessa do meio aberta: os cabos a sair da caixa.
-*_bucim_corte.png                    Um bucim cortado ao meio: o que fica dentro e fora.
-*_cabos.png                          Caminho do cabo, da caixa ao casco.
-*_fios_na_caixa.png                  Os 6 fios do cabo, do lado da caixa.
-*_fios_no_casco.png                  Os 6 fios do cabo, do lado do casco.
-*_montado, _pormenor, _corte         Outras imagens.
-imprimir/janela_aro_exterior.stl     PETG, 0,2 mm, 4 paredes, 40 %. Chanfro para cima.
-imprimir/janela_suporte_camara.stl   Igual. Os 4 apoios para cima.
-imprimir/chave_corte_base.stl        2 unidades, PETG, com a aba na mesa. Medir antes a XT90-S:
-                                     a abertura está feita para uma ficha típica.
-imprimir/janela_acrilico_3mm.dxf     60 x 40 mm, 4 furos de 3,5 mm.
-imprimir/janela_junta_EPDM_1_5mm.dxf Borracha de 1,5 mm.
-imprimir/gabarito_furacao_caixa_IP66_A4.pdf   2 folhas. Imprimir a 100 % e medir a régua.
 
-MEDIR NA CAIXA ANTES DE FURAR:
-- Altura do fundo da caixa até à junta da tampa. Tem de ser 80 mm ou mais.
-  Se for menos, a janela não cabe nesta posição.
-- Espessura da parede (o modelo usa 2,5 mm).
-- Se as faces da frente, de trás e da direita têm fecho, charneira ou nervuras.
-- Medidas por fora em baixo e em cima, e por dentro entre os pilares dos cantos.
+PASTA imprimir/  (PETG, camadas de 0,2 mm, 4 paredes, 40 %, sem suportes, já na posição certa)
 
-PROPOSTO A 26.12.2026, POR APROVAR (não muda nenhuma ligação elétrica):
-- Tabuleiro de 3 mm dentro da caixa, placa de ligações de 90 x 70, painel do motor de
-  150 x 80 x 4 em cada casco, base da chave de corte e lugar do interruptor estanque.
-  Está explicado na secção 11 de docs/Camara_radio_corte_v1.md.
-- O furo do interruptor (12,2 mm, na face de trás) ainda não está no gabarito.
+tabuleiro.stl                    1   174 x 122 x 28 mm, 55 g. Segura tudo dentro da caixa.
+ponte_dos_sensores.stl           1   79 x 62 x 9 mm, 11 g. Rádio, GPS e rumo, por cima do Pi.
+suporte_antena_gps.stl           1   38 x 29 x 12 mm, 3 g. Mesa da antena GPS.
+janela_aro_exterior.stl          1   64 x 32,5 x 4 mm, 5 g. Por fora da caixa.
+janela_suporte_camara.stl        1   64 x 32,5 x 3,8 mm, 6 g. Por dentro, para parede de 4 mm.
+chave_corte_base.stl             2   26 x 44 x 10 mm, 4 g cada. Uma por casco.
+janela_acrilico_3mm.dxf          1   Acrílico de 3 mm, 64 x 32,5 mm.
+janela_junta_EPDM_1_5mm.dxf      1   Borracha de 1,5 mm, 64 x 32,5 mm.
+gabarito_furacao_caixa_IP66_A4.pdf   2 folhas. Imprimir a 100 % e medir as réguas do desenho.
 
-ACERTO COM A MADEIRA R8 (25.12.2026):
-- A caixa assenta 2 mm mais abaixo (calços de 4 mm). O modelo, as imagens e o gabarito já
-  estão nessa posição. A travessa T1 tapa até 36 mm do fundo.
-- O aro da janela fica só 1 mm acima da T1 (eram 3). Se a junta da tampa estiver a 82 mm ou
-  mais do fundo, furar tudo 2 mm mais acima.
-- A travessa do meio tem 3 furos de 20 mm (na R7 era uma abertura de 90 x 24). Ficam em frente
-  aos furos dos bucins: a 16 mm do fundo da caixa, com os centros a 30 mm. O do meio é reserva.
-- Não há distribuidor de fusíveis: a 2200 tem um fusível em linha. O ADS1015 mudou de sítio
-  para o bucim da direita caber.
+As peças impressas de versões anteriores já não servem: a janela era maior e batia na aba da caixa.
+
+ORDEM PARA FURAR A CAIXA:
+1. Frente (lente e 4 parafusos), antena e interruptor: podem furar-se já, com o gabarito.
+2. Bucins: só com a travessa do meio feita. Pôr a caixa no lugar e marcar com um lápis através
+   dos 2 furos da TR4. Se o lápis e o gabarito não baterem certo, vale o lápis.
+3. Se a aba da caixa real ficar mais abaixo do que no desenho, cortar essa diferença em baixo
+   na folha, para tudo descer por igual.
 
 Os geradores estão em hardware/mechanical/tools/ (ver o README de lá; requerem cadquery).
+As imagens da versão anterior estão em ../archive/eletronica_v1_1/.

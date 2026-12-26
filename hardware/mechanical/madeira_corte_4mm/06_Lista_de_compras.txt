@@ -1,4 +1,4 @@
-SAILSAFE  /  LISTA DE COMPRAS DA ESTRUTURA  /  26.12.2026  /  acertada para a R8
+SAILSAFE  /  LISTA DE COMPRAS DA ESTRUTURA  /  26.12.2026  /  acertada para a R9
 
 Preços vistos online a 18.12.2026; confirmar antes de comprar.
 "?" = preço ainda não procurado.
@@ -7,9 +7,9 @@ Preços vistos online a 18.12.2026; confirmar antes de comprar.
 CONTRAPLACADO OKOUMÉ 4 mm
   [x] 1 placa 2500 x 1250 x 4 mm: já há. Não comprar outra.
       Só está acessível depois do Ano Novo.
-      Chega para as 100 peças da R8 e sobra uma faixa de 2500 x 518 mm.
+      Chega para as 108 peças da R9 e sobra uma faixa de 2500 x 518 mm.
       Ver na etiqueta a colagem: ideal é classe 3 / exterior / WBP.
-      O plano de corte da R8 é só para este tamanho de placa. Com placas mais
+      O plano de corte da R9 é só para este tamanho de placa. Com placas mais
       pequenas (Leroy Merlin, 100 x 100 e 100 x 75 cm) é preciso refazê-lo.
 
 ESPUMA XPS (nunca EPS / esferovite)
@@ -35,16 +35,21 @@ RIPAS DE MADEIRA MACIÇA
 TAMPAS DO JATO E PASSAGEM DOS CABOS
   [ ] 8 parafusos inox de 3 mm, 12 mm no máximo (4 por tampa do jato)  ?
   [ ] Silicone neutro ou vedante marítimo (furo do motor e tampas)     ?
-      Neopreno para o anel entre a caixa e a travessa do meio: sai da folha
-      de 3 mm das escotilhas, se tiver mais 110 x 40 mm.
-      Bucins e cabo de 6 fios: estão em docs/Lista_compras_2026-12-25.md.
+      O cabo de 6 fios está em docs/Lista_compras_2026-12-25.md. Os bucins já há.
+
+CAIXA ESTANQUE AO BARCO
+  [ ] 2 cintas de 20 mm com fivela, 0,5 m cada ou mais                 ?
+      Aparafusam ao cimo das travessas com os 4 parafusos compridos e as
+      anilhas que vieram com a caixa.
+  [ ] Neopreno para os 4 batentes: 4 tiras de 45 x 20, 5 a 6 mm        ?
+      (sai da folha das escotilhas, em 2 camadas de 3 mm)
 
 ESCOTILHAS (4 tampas, 6 parafusos cada)
   [ ] 24 insertos roscados M4 em latão                                 ?
   [ ] 24 parafusos de orelhas M4 em nylon + 4 de reserva               ?
   [ ] 24 anilhas largas M4 + 4 de reserva                              ?
   [ ] Neopreno de célula fechada 3 mm, folha de pelo menos 400 x 200   ?
-      (4 juntas de 185 x 85, vazadas a 155 x 55)
+      (4 juntas de 185 x 85, vazadas a 155 x 55, e os batentes da caixa)
   [ ] Fita de webbing 20 mm, 0,6 m (tirar as baterias)                 ?
 
 CONSUMÍVEIS
