@@ -3410,3 +3410,11 @@ placa de contraplacado só está acessível depois do Ano Novo; o que fazer até
   (155 × 55) e no rasgo do convés (16 × 30). São as medidas em falta que podem estragar madeira.
 - Decidir OPEN-020 antes de encomendar rádio e relés, e fechar OPEN-019 antes de qualquer ensaio na
   água.
+
+#### Adenda: compras numa só loja
+- **Borne de 3,5 mm trocado por 5,0 mm.** O do modelo não acerta na grelha de 2,54 mm da placa
+  perfurada; o de 5,0 mm acerta (2 furos, 5,08 mm). O modelo 3D ainda mostra o de 3,5 mm.
+- **As duas placas ESP32 têm fichas USB diferentes:** a dos motores é USB-C (Gonçalo), a de rádio é
+  micro-USB. São dois cabos diferentes, e ambos têm de levar dados.
+- Uma só loja com levantamento grátis (Mauser) em vez de três com portes. Lista em
+  `docs/Lista_compras_2026-12-25.md`, secção 5.

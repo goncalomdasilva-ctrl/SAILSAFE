@@ -49,13 +49,13 @@ Corresponde à arrumação proposta na secção 11 de `Camara_radio_corte_v1.md`
 | --- | --- |
 | Placa perfurada de 70 × 90 mm | 1 |
 | Barras de pinos fêmea de 2,54 mm, para encaixar o ESP32 | 2 |
-| Bornes de aparafusar de 6 vias, passo 3,5 mm | 2 |
+| Bornes de aparafusar de 3 vias, passo **5,0 mm**, dois encostados por casco (o de 3,5 mm não acerta nos furos da placa) | 4 |
 | Fichas pequenas de 3 e de 4 vias (rádio e sensores) | 1 de cada |
 | Condensadores de 1 µF | 3 |
 | Chapa de plástico de 3 mm, 171 × 146 mm, para o tabuleiro (também pode ser impressa) | 1 |
 | Espaçadores M2,5 e M3 | cerca de 20 |
 | Interruptor estanque de 12 mm, para 5 A ou mais a 12 V | 1 |
-| Cabo USB curto **com dados**, para o ESP32 (15 cm) e para a placa de rádio (30 cm) | 1 de cada |
+| Cabos USB curtos **com dados**: USB-A para USB-C (ESP32 dos motores) e USB-A para **micro-USB** (placa de rádio) | 1 de cada |
 | Fio de silicone 12 AWG, vermelho e preto | 1,5 m e 1,2 m |
 | Fio de 1,5 mm², vermelho e preto | 0,5 m e 0,3 m |
 | Fio de 0,75 mm², vermelho, preto e azul | 0,6 m, 0,5 m e 0,3 m |
@@ -87,3 +87,26 @@ Os dois painéis do motor, de 150 × 80 × 4 mm, saem da sobra do contraplacado.
 - **Módulos LoRa de 433 MHz**, como o Ra-02.
 - **Placas LoRa diferentes** entre si. A LilyGO T3-S3 da Mauser custa 25,25 €, mas só havia uma.
 - **AI HAT+ ou AI HAT+ 2**: não funcionam no Raspberry Pi 4.
+
+## 5. Tudo na Mauser (visto a 26-12)
+
+Levantar numa loja Mauser é grátis; envio grátis a partir de cerca de 50 €. Preços e stock lidos pela pesquisa, não na página: confirmar no carrinho. Substitui a Botnroll para as placas de rádio.
+
+| Peça | Ref. Mauser | Qtd | Preço un. |
+| --- | --- | --- | --- |
+| LilyGO T3 LoRa32 868 MHz V1.6.1 (só depois de OPEN-020) | 095-2527 | 2 | 23,20 € |
+| Relé Rayex AM3-12CF | 083-0025 | 2 | 5,56 € |
+| Câmara Module 3 Wide | 095-1332 | 1 | 39,99 € |
+| Bucim PG9 | 302-4308 | 3 | 0,34 € |
+| Placa perfurada 71 × 94 mm, furos isolados | 096-1322 | 1 | ver |
+| Borne de 3 vias, 5,0 mm | 011-0910 | 4 | 0,33 € |
+| Cabo USB-A para USB-C, 0,5 m | 047-2228 | 1 | 3,39 € |
+| Cabo USB-A para micro-USB, 0,5 m | 047-2624 | 1 | 2,53 € |
+| Terminal Faston 9,5 mm, 4 a 6 mm² (relé, 30 e 87) | 011-0614 | 6 | ver |
+| Terminal Faston 6,3 mm, 1,5 a 2,5 mm² (relé, 85 e 86) | 011-0387 | 6 | ver |
+
+Não encontrado na Mauser:
+
+- **Módulo MOSFET com optoacoplador.** Perguntar ao balcão. O IRF520 que lá aparece não serve: não abre bem com os 3,3 V da placa de rádio.
+- **Cabo de 6 × 0,22 ao metro**: só rolos de 100 m. Alternativa por aprovar: cabo de rede redondo, flexível e de cobre, com 4 a 6 mm de diâmetro. Tem 8 fios, usam-se 6.
+- **Interruptor estanque para 5 A.** O de 12 mm IP65 só aguenta 2 A. Em bancada basta ligar e desligar a ficha XT60.
