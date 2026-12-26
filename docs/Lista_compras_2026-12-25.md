@@ -100,7 +100,7 @@ Levantar numa loja Mauser é grátis; envio grátis a partir de cerca de 50 €.
 | Placa perfurada 71 × 94 mm, furos isolados | 096-1322 | 1 | ver |
 | Borne de 3 vias, 5,0 mm | 011-0910 | 4 | 0,33 € |
 | Cabo USB-A para USB-C, 0,5 m | 047-2228 | 1 | 3,39 € |
-| Cabo USB-A para micro-USB, 0,5 m | 047-2624 | 1 | 2,53 € |
+| Cabo USB-A para micro-USB, 0,5 m (um no barco, outro para a placa de terra e a powerbank) | 047-2624 | 2 | 2,53 € |
 | Terminal Faston 9,5 mm, 4 a 6 mm² (relé, 30 e 87) | 011-0614 | 6 | ver |
 | Terminal Faston 6,3 mm, 1,5 a 2,5 mm² (relé, 85 e 86) | 011-0387 | 6 | ver |
 

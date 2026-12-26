@@ -3423,4 +3423,4 @@ placa de contraplacado só está acessível depois do Ano Novo; o que fazer até
   OPEN-008 (corte sem software do projeto), em troca de não haver comando RC. Compensa-se com relés
   normalmente abertos, corte após 3 s sem rádio e watchdog de hardware. Só vale depois de TEST-012 a
   TEST-016 passarem; até lá nada anda solto na água.
-- Câmara comprada na Fnac, com cartão-oferta; o resto na Mauser.
+- Câmara pela Fnac, com cartão-oferta; o resto pela Mauser. Compra por confirmar.
