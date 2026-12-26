@@ -1,7 +1,10 @@
 # SAILSAFE
 
-> **12 Dec 2026 · Workshop and GPS update**
-> For timber orders, use the [12-page cutting list and separate parts](hardware/mechanical/LEIA_PRIMEIRO_MADEIRA.md). Earlier assembly drawings are historical. The [GPS simulation report](docs/GPS_Simulacao.md) supersedes previous fix-counting notes. In GPS mode the main process now requires quality-checked GGA measurements. The changes were tested against virtual devices only.
+> **26 Dec 2026 · Where to look**
+> What to do next: [docs/Tarefas_2026-12-26.md](docs/Tarefas_2026-12-26.md). For the carpenter, only [the R8 cutting list](hardware/mechanical/madeira_corte_4mm/01_Corte_para_o_carpinteiro_R8.pdf). The boat in 3D, down to each wire, is one offline page: [05_Barco_em_3D.html](hardware/mechanical/madeira_corte_4mm/05_Barco_em_3D.html) (download it and open it in a browser). Earlier timber drawings are historical.
+>
+> **12 Dec 2026 · GPS update**
+> The [GPS simulation report](docs/GPS_Simulacao.md) supersedes previous fix-counting notes. In GPS mode the main process now requires quality-checked GGA measurements. The changes were tested against virtual devices only.
 
 Autonomous surface catamaran focused on control systems development.
 
@@ -23,7 +26,7 @@ SAILSAFE is a personal engineering project focused on building an autonomous sur
 > a generated tool was wrong and the bench proved it.
 
 ## Current Phase
-Phase 1 — software MVP validated in simulation, GPS integrated and validated on hardware. Propulsion on the bench next; mechanical build held until the structure is weighed (blueprint v6.1, CAD v6.4). **Where things stand and what comes next: see [Next steps](#next-steps) below and the latest entries of `Engineering_log.md`.**
+Phase 1 — software MVP validated in simulation, GPS integrated and validated on hardware, motors and ESCs run on the bench at 30 %. The 4 mm timber is ready to be cut (model v8, cutting list R8) and the electronics layout is drawn in 3D, but nothing of either is built yet. **Where things stand and what comes next: see [Next steps](#next-steps) below and the latest entries of `Engineering_log.md`.**
 
 ## Current Status
 - Raspberry Pi ↔ ESP32 command chain validated on the bench (USB serial, text protocol `L: x R: y`)
@@ -55,8 +58,8 @@ Phase 1 — software MVP validated in simulation, GPS integrated and validated o
   the bus, but the dividers are not built yet — the PGA correction and the divider
   ratios stay theory until they are
 - Mechanical architecture v6.1: batteries housed inside the hulls, IP66 electronics box at deck level
-- Motors and ESCs in hand (each motor and waterjet is a single 107 g unit); loop key and fuse soldered. Bench test with the units **uncoupled** is next. Running them on water stays gated by the remote kill switch
-- **Components weighed (25 Sep):** ~2.0 kg for everything except the structure, against 3.2 kg assumed by the CAD. The structure is still unweighed, so the total sits between 5.3 and 10.4 kg (waterline 33–65 mm). Battery bay floors raised from z=45 to **z=80**, which clears the whole range. Lighter propulsion may move the CG forward of the LCB and flip the trim to the bow, which would move the battery bays aft — to be decided after weighing the structure
+- **Motors and ESCs run on the bench at 30 %** (reported 22 Dec; each motor and waterjet is a single 107 g unit). Current and thrust were not logged, and the cooling water did not fill the lines. Running them on water stays gated by the remote kill switch
+- **Components weighed (25 Sep):** ~2.0 kg for everything except the structure, against 3.2 kg assumed by the CAD. The structure is still unweighed; calculated from the 4 mm timber, the total should fall between 4.8 and 6.3 kg (mean draft 30–39 mm). Battery bay floors sit at **z=80**, which clears the whole range
 - **30% throttle ceiling is per phase, not a constant:** bench 30%; tethered on water, higher; free running only with the remote kill switch. 30% throttle is roughly 30% of top speed (~0.5 m/s by a rough estimate), which a 1-knot current cancels
 - GPS wiring closed (OPEN-005): NMEA on the Pi's GPIO UART, `/dev/serial0` at 9600
 - Return point implemented (closes OPEN-006 on the point): the position is recorded
@@ -70,46 +73,40 @@ Phase 1 — software MVP validated in simulation, GPS integrated and validated o
   (`UBX-CFG-RATE`) is the condition for tightening the radius
 
 ## Next steps
-*Updated 2026-11-11. The reasoning behind each item is in `Engineering_log.md`.*
+*Updated 2026-12-26. The full checklist, in Portuguese, is in
+[docs/Tarefas_2026-12-26.md](docs/Tarefas_2026-12-26.md); the reasoning behind each item is
+in `Engineering_log.md`.*
 
-0. **Before the motor bench test — close the ESP32 hang hole (OPEN-019).** The ESC
-   pulses come from the LEDC hardware peripheral, which keeps emitting the last pulse if
-   the CPU hangs; the failsafe lives in `loop()` and would hang with it, and no hardware
-   watchdog is enabled. (a) Enable the loop watchdog (~1 s → reset; the firmware boots
-   latched). (b) On the bench, pull the ESC signal wire with the motor at 10% and confirm
-   the ESC stops on loss of signal — that is what makes (a), and a dead ESP32, safe.
-1. **Bench test of ESCs and motors.** Motor and jet are a single unit, so they cannot be
-   uncoupled: dry, only ~1 s pulses at 10% (the ESP32 failsafe ends each one by itself);
-   anything longer with the jet in a tub. Commands by hand from the Arduino Serial Monitor
-   (115200, *Newline*), no new code needed. ESC signal + ground only — **leave the ESC's
-   red BEC wire unconnected**. ESP32 powered and outputting 1000 µs *before* the loop key
-   goes in. 30 A fuse, provided the holder's pigtail really is 14 AWG copper (not CCA);
-   check polarity with a meter first. Check rotation direction and mark the phase order.
-   First run of the latch, failsafe, ceiling and STOP against real actuators. Measuring
-   current needs longer pulses with a heartbeat — `tools/motor_bench.py`, written on
-   11 Nov and so far only run against a fake ESP32.
-2. **Thrust test in a tub**, jet submerged so the cooling loop primes, pulling on a spring
-   scale. Replaces the speed estimate with a number.
-3. **Weigh the structure** — a 3 mm okoumé offcut of known area, and the XPS. Then correct
-   the mass table in `verify_concept.py` with measured values, recompute the CG, and
-   decide the battery bay X position, confirm z=80, and the motor access hatch.
-4. **Find the blueprint generator (OPEN-016)** and apply the changes to the drawing. Only
-   then do the drawings go to the carpenter.
+1. **Measure the IP66 box (OPEN-021)** — floor to lid seal, wall thickness, tapers. It sets
+   the height of the three holes in crossbeam part TR4, so it comes before the timber is cut.
+2. **Close the ESP32 hang hole (OPEN-019)** before any test on water. The ESC pulses come
+   from the LEDC hardware peripheral, which keeps emitting the last pulse if the CPU hangs;
+   the failsafe lives in `loop()` and would hang with it, and no hardware watchdog is
+   enabled. (a) Enable the loop watchdog (~1 s → reset; the firmware boots latched). (b) On
+   the bench, pull the ESC signal wire with the motor at 10 % and confirm the ESC stops on
+   loss of signal — that is what makes (a), and a dead ESP32, safe.
+3. **Decide the remote cut-off (OPEN-020):** project firmware on two LoRa boards and a relay
+   per hull, or a commercial RC receiver. It changes the shopping list.
+4. **Thrust test in a tub**, jet submerged so the cooling loop primes, pulling on a spring
+   scale and with the wattmeter in line. Replaces the speed estimate with a number and shows
+   whether the cooling water comes out. `tools/motor_bench.py` gives pulses longer than 1 s
+   and logs them; no run against the real board is on record yet.
+5. **Bench the electronics tray** — remote cut, fuses and relays, without motors (TEST-012 to
+   TEST-016 in `docs/Camara_radio_corte_v1.md`).
+6. **Timber, after New Year:** board to the carpenter with the R8 list, check the 100 pieces,
+   weigh them, then dry fit, glue, cut the foam pockets and close the decks.
 
-In parallel: run `main.py --gps --sim` on the Pi with the real receiver.
-Later, before the tether comes off: RC receiver driving a normally-open relay per hull
-(energised to run), independent of the Pi and the ESP32; operator heartbeat over Wi-Fi as
-a zero-cost interim. Current sensing: reconsider INA228 + shunt per hull against the
-ACS758 before buying (hardware charge accumulator, no 5 V ratiometric error, solves
-OPEN-012).
-Heading is unblocked (10 Nov): calibrate on the mounted tray, measure the mounting
-offset and declination. Blocked, nothing to do: remote kill switch (budget).
+In parallel: run `main.py --gps --sim` on the Pi with the real receiver, and bring the real
+heading into `main.py` (calibrate on the mounted tray, measure the mounting offset and
+declination).
 
 Open items: OPEN-014 (dead reckoning as observer, never actuator), OPEN-015 (bilge water
-sensor per hull — the cooling loop puts pressurised water inside the hull), OPEN-016
-(blueprint has no generator in the repo), OPEN-017 (tying the BNO055 calibration file to
-the mounting), OPEN-018 (helm flipping sides at ±180° — hysteresis written and tested on
-11 Nov, 15° band unmeasured, to be confirmed on the bench with the real sensor).
+sensor per hull — the cooling loop puts pressurised water inside the hull), OPEN-017 (tying
+the BNO055 calibration file to the mounting), OPEN-018 (helm flipping sides at ±180° —
+hysteresis written and tested on 11 Nov, 15° band unmeasured, to be confirmed on the bench
+with the real sensor), OPEN-019, OPEN-020 and OPEN-021 (above). OPEN-016 (the v6.1 blueprint
+has no generator in the repo) no longer blocks anything: the timber now comes from
+`hardware/mechanical/tools/`.
 
 ## Safety Design
 - Boot always in a safe (DISARMED) state; STOP has absolute priority
@@ -140,7 +137,7 @@ the mounting), OPEN-018 (helm flipping sides at ±180° — hysteresis written a
   it unnecessary, since the operator can then simply drive the boat back. Dead reckoning
   is still worth running as an *observer*, so its error can be measured against GPS and
   reported; that is OPEN-014, and it never steers. Reasoning in `Engineering_log.md`
-- Manual power cut (XT90 loop key) required before any ESC/motor energisation; remote kill switch (2.4 GHz RC / LoRa) planned before autonomous operation
+- Manual power cut (XT90 loop key) required before any ESC/motor energisation; remote kill switch designed (LoRa, one relay per hull, see `docs/Camara_radio_corte_v1.md`), not bought or built, and required before autonomous operation
 
 ## Main Components
 - Raspberry Pi 4 (high-level control, navigation, logging — Python)

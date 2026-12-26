@@ -107,7 +107,7 @@ export const PARTS = {
     desc: P('Caixa comercial IP66 com tampa articulada, assente ao nível do convés. Os cabos saem por três bucins PG9 na face de trás, um por casco e um de reserva — um furo sem bucim anula a classificação IP. Daí passam por dentro da travessa do meio, que é oca, e descem para cada casco. A caixa não pode descer abaixo do convés: o túnel entre cascos tem 118 mm e a caixa tem 155 mm de largura.',
             'Commercial IP66 enclosure with a hinged lid, seated at deck level. Cables leave through three PG9 glands on the rear face, one per hull and one spare — an unglanded hole voids the IP rating. From there they run inside the hollow middle crossbeam and drop into each hull. It cannot sit below deck: the tunnel between hulls is 118 mm and the enclosure is 155 mm wide.'),
     specs: [P('204 × 155 × 100 mm', '204 × 155 × 100 mm'),
-            P('Fundo z = 152 · topo z = 252 mm', 'Base z = 152 · top z = 252 mm'),
+            P('Fundo z = 150 · topo z = 250 mm', 'Base z = 150 · top z = 250 mm'),
             P('3 bucins PG9', '3 × PG9 glands')],
     status: 'validated'
   },
@@ -290,9 +290,9 @@ for (const [k, v] of Object.entries(PARTS)) {
 /* ---------------- Especificações da plataforma ---------------- */
 export const SPECS = [
   { g:'dim', k:P('Comprimento do casco','Hull length'), v:'800 mm', s:'validated' },
-  { g:'dim', k:P('Comprimento máximo','Overall length'), v:'815 mm', s:'validated' },
+  { g:'dim', k:P('Comprimento máximo, com os jatos por fora','Overall length, with the jets outside'), v:'≈908 mm', s:'derived' },
   { g:'dim', k:P('Boca total','Overall beam'), v:'350 mm', s:'validated' },
-  { g:'dim', k:P('Altura total','Overall height'), v:'252 mm', s:'validated' },
+  { g:'dim', k:P('Altura total, sem a antena','Overall height, without the antenna'), v:'250 mm', s:'derived' },
   { g:'dim', k:P('Altura de casco','Hull depth'), v:'146 mm', s:'validated' },
   { g:'dim', k:P('Boca de cada casco','Beam per hull'), v:'116 mm', s:'validated' },
   { g:'dim', k:P('Túnel entre cascos','Tunnel between hulls'), v:'118 mm', s:'validated' },
@@ -300,12 +300,12 @@ export const SPECS = [
   { g:'dim', k:P('Relação L/B por casco','Hull L/B ratio'), v:P('6,90','6.90'), s:'validated' },
 
   { g:'mass', k:P('Componentes, sem a estrutura','Components, without the structure'), v:P('≈2,0 kg (pesados)','≈2.0 kg (weighed)'), s:'validated' },
-  { g:'mass', k:P('Estrutura','Structure'), v:P('3,3–8,4 kg, por pesar','3.3–8.4 kg, not yet weighed'), s:'estimated' },
-  { g:'mass', k:P('Massa total','Total mass'), v:P('5,3–10,4 kg','5.3–10.4 kg'), s:'estimated' },
+  { g:'mass', k:P('Estrutura','Structure'), v:P('2,8–4,3 kg, por pesar','2.8–4.3 kg, not yet weighed'), s:'estimated' },
+  { g:'mass', k:P('Massa total','Total mass'), v:P('4,8–6,3 kg','4.8–6.3 kg'), s:'estimated' },
   { g:'mass', k:P('Área de flutuação','Waterplane area'), v:P('0,1624 m²','0.1624 m²'), s:'derived' },
-  { g:'mass', k:P('Calado','Draft'), v:'33–65 mm', s:'derived' },
-  { g:'mass', k:P('Bordo livre','Freeboard'), v:'81–113 mm', s:'derived' },
-  { g:'mass', k:P('Fundo dos alojamentos das baterias','Battery bay floor'), v:P('z = 80 mm (decidido; CAD ainda a 45)','z = 80 mm (decided; CAD still at 45)'), s:'derived' },
+  { g:'mass', k:P('Calado médio','Mean draft'), v:'30–39 mm', s:'derived' },
+  { g:'mass', k:P('Bordo livre','Freeboard'), v:'107–116 mm', s:'derived' },
+  { g:'mass', k:P('Fundo dos alojamentos das baterias','Battery bay floor'), v:P('z = 80 mm (na madeira v8)','z = 80 mm (in the v8 timber)'), s:'derived' },
   { g:'mass', k:P('Centro de gravidade','Centre of gravity'), v:P('A recalcular com as massas medidas','To be recomputed from measured masses'), s:'open' },
 
   { g:'prop', k:P('Configuração','Configuration'), v:'2 × waterjet', s:'validated' },

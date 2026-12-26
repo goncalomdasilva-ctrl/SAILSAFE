@@ -36,10 +36,10 @@ export const T = {
     'Each hull carries its own ESC and its own motor-waterjet unit, a single 107 g part. Turning comes from the power difference between the two sides, with the 234 mm arm between axes providing yaw authority. The nozzles are fixed, pointing straight aft.'
   ],
   'b2.k': ['02 — Flutuação', '02 — Flotation'],
-  'b2.t': ['33 a 65 mm de calado', '33 to 65 mm of draft'],
+  'b2.t': ['30 a 39 mm de calado', '30 to 39 mm of draft'],
   'b2.b': [
-    'Os componentes já foram pesados: 2,0 kg, contra 3,2 kg no CAD. A estrutura ainda não, e por isso a massa total fica entre 5,3 e 10,4 kg e a linha de água entre 33 e 65 mm. O fundo dos alojamentos das baterias subiu para 80 mm, seco nas duas pontas do intervalo.',
-    'The components have been weighed: 2.0 kg, against 3.2 kg in the CAD. The structure has not, so total mass sits between 5.3 and 10.4 kg and the waterline between 33 and 65 mm. The battery bay floors were raised to 80 mm, dry at both ends of that range.'
+    'Os componentes já foram pesados: 2,0 kg, contra 3,2 kg no CAD. A estrutura ainda não: pela conta feita sobre a madeira de 4 mm, a massa total deve ficar entre 4,8 e 6,3 kg e o calado médio entre 30 e 39 mm. O fundo dos alojamentos das baterias está a 80 mm, seco nas duas pontas do intervalo.',
+    'The components have been weighed: 2.0 kg, against 3.2 kg in the CAD. The structure has not: calculated from the 4 mm timber, total mass should fall between 4.8 and 6.3 kg and mean draft between 30 and 39 mm. The battery bay floors sit at 80 mm, dry at both ends of that range.'
   ],
   'b3.k': ['03 — Autonomia', '03 — Autonomy'],
   'b3.t': ['Decide e protege-se', 'It decides, and it protects itself'],
@@ -80,7 +80,7 @@ export const T = {
   'v.qty':        ['Quantidade', 'Quantity'],
   'v.dims':       ['Envolvente', 'Bounding box'],
   'v.close':      ['Fechar', 'Close'],
-  'v.wlnote':     ['Calado de referência a 6,2 kg (intervalo real: 33–65 mm)', 'Reference draft at 6.2 kg (actual range: 33–65 mm)'],
+  'v.wlnote':     ['Calado de referência a 6,2 kg (intervalo estimado: 30–39 mm)', 'Reference draft at 6.2 kg (estimated range: 30–39 mm)'],
 
   /* ---------- estados ---------- */
   'st.validated': ['Validado', 'Validated'],
@@ -252,19 +252,19 @@ export const T = {
   'stt.d9': ['GPS NEO-8M validado em hardware: 2 600 tramas sem um checksum mau, fix com 8 satélites e HDOP 1,05', 'NEO-8M GPS validated on hardware: 2,600 frames without a single bad checksum, fix with 8 satellites and HDOP 1.05'],
   'stt.d10': ['Primeiro rumo real do BNO055 (10 nov.): calibração completa, estável a cerca de 1° em repouso', 'First real BNO055 heading (10 Nov): full calibration, steady to about 1° at rest'],
   'stt.d11': ['Componentes pesados: cerca de 2,0 kg sem a estrutura, contra 3,2 kg assumidos pelo CAD', 'Components weighed: about 2.0 kg without the structure, against 3.2 kg assumed by the CAD'],
-  'stt.w1': ['Massa total entre 5,3 e 10,4 kg: os componentes estão pesados, a estrutura não', 'Total mass between 5.3 and 10.4 kg: the components are weighed, the structure is not'],
+  'stt.w1': ['Massa total entre 4,8 e 6,3 kg: os componentes estão pesados, a estrutura não', 'Total mass between 4.8 and 6.3 kg: the components are weighed, the structure is not'],
   'stt.w2': ['Impulso, corrente e autonomia, todos a partir de datasheet', 'Thrust, current and endurance, all from datasheets'],
   'stt.w3': ['Consumo real da eletrónica, ainda por medir — o limiar de regresso depende dele', 'Real electronics consumption, still unmeasured — the return threshold depends on it'],
-  'stt.w4': ['Motores e ESCs em mãos, ainda sem girar — o ensaio de bancada é o passo seguinte', 'Motors and ESCs in hand, not yet spun — the bench test is the next step'],
+  'stt.w4': ['Motores e ESCs já rodaram em bancada, a 30 %. Falta registar corrente e impulso, e a água de refrigeração não chegou a encher os tubos', 'Motors and ESCs have run on the bench at 30%. Current and thrust still to be logged, and the cooling water did not fill the lines'],
   'stt.w5': ['Rumo calibrado com a placa na mão: por refazer no barco, com declinação e offset de montagem por medir', 'Heading calibrated with the board in hand: to be redone on the boat, with declination and mounting offset still unmeasured'],
   'stt.w6': ['Sense de tensão: código e testes prontos, divisores por montar e calibrar', 'Voltage sensing: code and tests ready, dividers still to be built and calibrated'],
   'stt.o1': ['Corte remoto por LoRa: aceitar, ou não, firmware do projeto no caminho de corte', 'Remote cut-off over LoRa: whether to accept project firmware on the cut-off path'],
   'stt.o2': ['Posição dos alojamentos das baterias: depende da pesagem da estrutura, porque o caimento pode trocar de sinal', 'Battery bay position: depends on weighing the structure, because the trim may change sign'],
   'stt.o3': ['Trajeto de Return-To-Home — o gatilho já está decidido, o caminho não', 'Return-to-home path — the trigger is decided, the route is not'],
   'stt.o4': ['Telemetria em tempo real', 'Real-time telemetry'],
-  'stt.o5': ['Watchdog de hardware no ESP32: hoje, um loop() encravado deixaria o último PWM a sair. A fechar antes do ensaio dos motores', 'Hardware watchdog on the ESP32: today a hung loop() would leave the last PWM running. To be closed before the motor bench test'],
+  'stt.o5': ['Watchdog de hardware no ESP32: hoje, um loop() encravado deixaria o último PWM a sair. A fechar antes de qualquer ensaio na água', 'Hardware watchdog on the ESP32: today a hung loop() would leave the last PWM running. To be closed before any test on water'],
   'stt.o6': ['Amarrar a calibração do magnetómetro à montagem: offsets de outra montagem dariam um rumo plausível e errado', 'Tying the magnetometer calibration to the mounting: offsets from another mounting would give a plausible, wrong heading'],
-  'stt.updated': ['Atualizado a 25 de dezembro de 2026', 'Updated 25 December 2026'],
+  'stt.updated': ['Atualizado a 26 de dezembro de 2026', 'Updated 26 December 2026'],
 
   'stt.scope.t': ['Fora de âmbito, por decisão', 'Out of scope, by decision'],
   'stt.scope.b': [

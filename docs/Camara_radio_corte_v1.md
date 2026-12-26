@@ -1,8 +1,8 @@
 # SAILSAFE · Câmara, rádio LoRa e corte à distância
 
-Versão 1 · 25 de dezembro de 2026 · Trabalho de secretária, com assistência de IA. **Nada disto está comprado, montado ou ensaiado.**
+Versão 1.1 · 26 de dezembro de 2026 · Trabalho de secretária, com assistência de IA. **Nada disto está comprado, montado ou ensaiado.**
 
-Desenho 3D em `hardware/mechanical/eletronica_v1/`. Compras em `docs/Lista_compras_2026-12-25.md`.
+Desenho 3D em `hardware/mechanical/eletronica_v1/` e na página `hardware/mechanical/madeira_corte_4mm/05_Barco_em_3D.html`. Compras em `docs/Lista_compras_2026-12-25.md`. O que fazer a seguir em `docs/Tarefas_2026-12-26.md`.
 
 ## 1. O que ficou decidido e o que falta confirmar
 
@@ -15,6 +15,7 @@ Desenho 3D em `hardware/mechanical/eletronica_v1/`. Compras em `docs/Lista_compr
 | Bocais dos jatos fixos, sem servos; manobra só diferencial | Decidido por Gonçalo, 25-12 |
 | Câmara dentro da caixa IP66, com janela | Decidido. Posição dependente da altura da tampa (OPEN-021) |
 | Corte à distância feito por firmware do projeto, numa placa separada | **Por confirmar.** Altera a regra de OPEN-008 (secção 4, OPEN-020) |
+| Arrumação da caixa, painel do motor e base da chave de corte | **Proposta** de 26-12, desenhada no 3D (secção 11). As ligações elétricas não mudaram |
 
 ## 2. Como fica ligado
 
@@ -155,7 +156,7 @@ Continuam primeiro na fila OPEN-019 (watchdog do ESP32 dos motores) e o ensaio d
 - Os dos lados levam um cabo para cada casco. **O do meio é reserva** e fica tapado.
 - **Montam-se ao contrário:** corpo e aperto por dentro, O-ring entre o corpo e a parede, e só a porca por fora. Entre a caixa e a travessa há 6,5 mm.
 - O bucim escolhido tem 6,5 mm de rosca. Chega para uma parede até 3 mm; com mais, usar um de rosca comprida.
-- O ADS1015 passa para a frente do bucim da direita, para o corpo do bucim caber.
+- O ADS1015 fica na placa de ligações, à frente do bucim da direita, para o corpo do bucim caber.
 
 ### Um cabo de 6 fios para cada casco
 
@@ -200,12 +201,20 @@ Não é preciso um cabo à parte. O fio preto da ficha do ESC é a única ligaç
 
 ### Dentro do casco
 
-A espuma leva dois canais, abertos por cima e feitos à mão **antes de colar o convés**. As medidas partem da frente do bloco e da face virada para o meio do barco.
+O bloco de cada casco mede 592 × 108 × 138 mm. Os cortes fazem-se por cima, à mão, **antes de colar o convés**. As medidas partem da frente do bloco e da face virada para o meio do barco; o outro casco é igual, visto ao espelho. No 3D, o botão **Espuma** mostra cada corte.
 
-| Canal | Largura × fundo | Onde |
-| --- | --- | --- |
-| Cabo de 6 fios | 26 × 24 mm | De 273 a 415 mm da frente, entre 11 e 37 mm da face de dentro |
-| Bateria do motor | 16 × 30 mm | De 227,5 a 415 mm da frente, entre 66 e 82 mm da face de dentro. Passa por baixo do rasgo da chave de corte |
+| Corte | Da frente | Da face de dentro | Fundo |
+| --- | --- | --- | --- |
+| Bateria do motor | 54,5 a 227,5 mm | 25 a 95 mm | 66 mm |
+| Relé e ESC | 415 mm até ao fim | 26,5 a 81,5 mm | 122 mm |
+| Motor e camisa | últimos 44 mm | 29 a 79 mm | até ao fundo do bloco |
+| Canal do cabo de 6 fios | 273 a 415 mm | 11 a 37 mm | 24 mm |
+| Canal da bateria ao motor | 227,5 a 415 mm | 66 a 82 mm | 30 mm |
+| Folga por baixo da chave de corte | 308 a 366 mm | 66 a 97 mm | 32 mm |
+| Encaixe da L1 | 230 a 400 mm | 38 a 66 mm | 8 mm |
+| Encaixe da L2 | primeiros 45 mm | 38 a 66 mm | 8 mm |
+
+A folga da chave e o corte do motor são novos (26-12): sem eles, a tomada XT90-S e a camisa do motor batiam na espuma. Entre os canais e a L1 sobra 1 mm ou nada; se essa parede se desfizer, não faz mal.
 
 Vedar a abertura da P8 à volta dos cabos, para a água da zona do motor não entrar no alojamento da bateria.
 
@@ -217,4 +226,35 @@ Vedar a abertura da P8 à volta dos cabos, para a água da zona do motor não en
 4. Largura e comprimento úteis por dentro, entre os pilares dos cantos.
 5. Onde estão fechos, charneiras e nervuras nas faces da frente, de trás e da direita.
 
-O interruptor estanque da eletrónica ainda não tem lugar no desenho.
+## 11. Arrumação proposta
+
+Proposta de 26-12, feita no modelo 3D para os fios ficarem curtos, com as duas pontas à vista e desmontáveis. **Nada foi montado.** O programa `tools/confere_eletronica.py` confirma que cada fio toca numa peça em cada ponta, que nenhum atravessa outro, a madeira ou a espuma, e que nenhuma curva é apertada de mais: 113 fios, 72 componentes, 0 erros. As medidas dos componentes são de anúncio ou de catálogo; confirmar com os reais.
+
+| Conjunto | O que leva | Porquê |
+| --- | --- | --- |
+| Tabuleiro, chapa de 3 mm, 171 × 146 | Tudo o que vai na caixa, menos janela, antena, interruptor e bucins | Monta-se e ensaia-se fora da caixa, e o fundo não se fura |
+| Placa de ligações, 90 × 70 | ESP32 em suportes, bornes dos dois cascos, ADS1015, resistências, fichas da rádio e dos sensores | Um só sítio para soldar e medir |
+| Painel do motor, 150 × 80 × 4, um por casco | Módulo, relé, ESC, díodo e resistência de 10 kΩ | Sai inteiro pela escotilha |
+| Base impressa da chave de corte, uma por casco | A tomada XT90-S | Tapa o rasgo do convés, e a força de puxar vai para a madeira |
+
+### Placa de ligações
+
+| Ponto | Vai a |
+| --- | --- |
+| Borne 1 | GPIO18 (bombordo) ou GPIO19 (estibordo) |
+| Bornes 2 e 4 | GND |
+| Borne 3 | Ficha da placa de rádio, corte desse casco |
+| Borne 5 | A0 (bombordo) ou A1 (estibordo), com 2 kΩ e 1 µF para o GND |
+| Borne 6 | Livre |
+| Fio que vem do interruptor | 10 kΩ e depois A2, com 2 kΩ e 1 µF para o GND |
+| Ficha dos sensores | Pinos 1 (3,3 V), 3 (dados), 5 (relógio) e 9 (GND) do Raspberry Pi, para o ADS1015 e o BNO055 |
+
+A numeração dos bornes é a do cabo de 6 fios (secção 10). A lista completa, com cores, secções e comprimentos, está em `hardware/mechanical/eletronica_v1/Lista_de_fios.csv`.
+
+### Interruptor da eletrónica
+
+Lugar proposto: face de trás da caixa, 34 mm para estibordo do centro e 65 mm acima do fundo, por fora, com um furo de 12,2 mm. Fica por cima da travessa, à mão com a caixa fechada. **Ainda não está no gabarito de furação**: juntar depois de medir a caixa e de escolher o interruptor.
+
+### Tubos de água
+
+O percurso desenhado é jato → ESC → camisa do motor → fora, e está por confirmar em bancada. O cotovelo de entrada da camisa vem virado para trás e, pela fotografia, acaba a cerca de 1,6 mm da P5: o tubo não cabe. No modelo está rodado para cima.

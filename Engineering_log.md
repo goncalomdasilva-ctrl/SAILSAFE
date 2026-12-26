@@ -3347,3 +3347,66 @@ Sessão de secretária, com assistência de IA. **Nada foi comprado, furado ou l
 - **A altura dos furos na madeira depende da caixa real** (OPEN-021). Confirmar antes de mandar
   cortar a TR4.
 - Lugar do interruptor da eletrónica. OPEN-020 continua por decidir.
+
+### 2026-12-26 (modelo 3D com cada fio, verificador das ligações e rebaixos da espuma)
+
+Sessão de secretária, com assistência de IA. **Nada foi comprado, impresso, furado ou ligado.** A
+placa de contraplacado só está acessível depois do Ano Novo; o que fazer até lá está em
+`docs/Tarefas_2026-12-26.md`.
+
+#### Decisões técnicas
+- **O modelo da eletrónica passa a provar as ligações, em vez de só as ilustrar.** Na versão
+  anterior os cabos entravam nas caixas e desapareciam (Gonçalo). Agora cada componente tem pontos
+  de ligação com nome, cada fio começa e acaba num deles, e um programa
+  (`tools/confere_eletronica.py`) confirma que nenhum fica solto, que nenhum atravessa outro, a
+  madeira ou a espuma, e que nenhuma curva é apertada de mais. Um desenho convence; uma
+  verificação que falha obriga a corrigir.
+- **A lista de fios sai do mesmo modelo** (`Lista_de_fios.csv`: de onde, para onde, cor, secção e
+  comprimento). O comprimento a cortar é o do desenho mais 10 % e 20 mm. Uma só fonte evita uma
+  lista escrita à mão que deixa de bater certo com o desenho.
+- **Rebaixos da espuma corrigidos.** A verificação mostrou que a tomada XT90-S e a camisa do motor
+  batiam no bloco. Entraram dois cortes novos (folga da chave, lugar do motor) e saiu um furo que
+  não servia para nada. Nenhuma peça de madeira mudou.
+- **Proposto, por aprovar pelo Gonçalo** (não muda nenhuma ligação elétrica):
+  - *Tabuleiro* com toda a eletrónica: monta-se e ensaia-se em cima da mesa, e a caixa estanque
+    não leva furos no fundo.
+  - *Painel do motor* com módulo, relé e ESC: o conjunto mede 150 × 46 mm e a abertura da
+    escotilha 155 × 55. Uma avaria resolve-se a trocar o painel, e não de cabeça dentro do casco.
+  - *Placa de ligações* com os bornes numerados como os fios do cabo de 6.
+  - *Base impressa da chave de corte*: a força de a arrancar vai para o convés e não para a solda.
+  - *Interruptor estanque* na face de trás da caixa, por cima da travessa do meio.
+- **Página 3D: nitidez parada, rapidez a mexer.** Com madeira, metal e sombras mais realistas, um
+  computador sem placa gráfica precisava de 93 a 275 ms por imagem ao rodar. A página mede o
+  próprio ritmo: a rodar usa um desenho mais simples com menos pontos, e quando para faz a imagem
+  completa. Continua num só ficheiro, sem bibliotecas nem internet.
+
+#### Verificado
+| Verificação | Resultado |
+|---|---|
+| Ligações da eletrónica | 113 fios, 72 componentes, 0 erros |
+| Modelo da madeira contra a lista R8 | 27 referências, 100 peças, 0 diferenças |
+| Programas do Raspberry Pi e do ESP32 | todos os testes passam; o da trava só na parte que não pede pyserial |
+| Página 3D, processador 4× mais lento | abre em 1,2 s, 60 imagens por segundo |
+| Página 3D a rodar, sem placa gráfica | 22 a 27 ms por imagem |
+| Página 3D num ecrã de telemóvel | sem erros, nada fora do ecrã, medidas da espuma ao tocar |
+
+#### Problemas / limitações
+- **O cotovelo de entrada da camisa do motor vem virado para trás** e, medido pela fotografia, acaba
+  a cerca de 1,6 mm da madeira da popa: o tubo não cabe. Tem de rodar para cima ou para a frente;
+  confirmar na peça se roda sem perder a vedação. No modelo já está rodado.
+- Entre o canal da bateria e o encaixe da L1 a parede de espuma tem 1 mm, e deve desfazer-se ao
+  cortar. Não segura nada.
+- As medidas dos componentes são de anúncio ou de catálogo. As posições dos terminais do relé são
+  aproximadas.
+- O percurso dos tubos de água é uma hipótese: em bancada ainda não encheram.
+- A página não foi vista num telemóvel nem numa placa gráfica reais, só em simulação.
+- O README e o site ainda diziam que os motores nunca tinham rodado e davam 5,3 a 10,4 kg. Ficou o
+  que é verdade: rodaram a 30 %, sem corrente nem impulso registados, e a conta da madeira de 4 mm
+  dá 4,8 a 6,3 kg.
+
+#### Próximo passo
+- **Medir antes de o carpinteiro cortar.** Primeiro a caixa estanque (OPEN-021), que manda na altura
+  dos furos da TR4. Depois a bateria de 5000 e a tomada XT90-S, que têm de passar na escotilha
+  (155 × 55) e no rasgo do convés (16 × 30). São as medidas em falta que podem estragar madeira.
+- Decidir OPEN-020 antes de encomendar rádio e relés, e fechar OPEN-019 antes de qualquer ensaio na
+  água.

@@ -1,6 +1,6 @@
 # SAILSAFE · Lista de compras: câmara, rádio e corte
 
-Preços vistos a 25-12-2026 nas páginas das lojas, com IVA e **sem portes**. Algumas páginas podem estar desatualizadas: confirmar preço e stock antes de pagar.
+Preços vistos a 25-12-2026 nas páginas das lojas, com IVA e **sem portes**. Algumas páginas podem estar desatualizadas: confirmar preço e stock antes de pagar. O que comprar primeiro está em `Tarefas_2026-12-26.md`.
 
 ## 1. Comprar
 
@@ -39,7 +39,32 @@ Estimativa minha: 15 a 25 € no total.
 - 2 díodos 1N4007
 - Terminais Faston de 9,5 mm e 6,3 mm, para o cabo que usares
 - 1 interruptor para o corte em terra e 1 powerbank pequena
-- PETG para o aro e o suporte; sílica gel
+- PETG para o aro, o suporte e as duas bases da chave de corte; sílica gel
+
+### Para arrumar os fios (acrescentado a 26-12)
+
+Corresponde à arrumação proposta na secção 11 de `Camara_radio_corte_v1.md`. **Sem preço procurado**; ver primeiro o que já há em casa. Os comprimentos já trazem 10 % a mais.
+
+| Peça | Quantidade |
+| --- | --- |
+| Placa perfurada de 70 × 90 mm | 1 |
+| Barras de pinos fêmea de 2,54 mm, para encaixar o ESP32 | 2 |
+| Bornes de aparafusar de 6 vias, passo 3,5 mm | 2 |
+| Fichas pequenas de 3 e de 4 vias (rádio e sensores) | 1 de cada |
+| Condensadores de 1 µF | 3 |
+| Chapa de plástico de 3 mm, 171 × 146 mm, para o tabuleiro (também pode ser impressa) | 1 |
+| Espaçadores M2,5 e M3 | cerca de 20 |
+| Interruptor estanque de 12 mm, para 5 A ou mais a 12 V | 1 |
+| Cabo USB curto **com dados**, para o ESP32 (15 cm) e para a placa de rádio (30 cm) | 1 de cada |
+| Fio de silicone 12 AWG, vermelho e preto | 1,5 m e 1,2 m |
+| Fio de 1,5 mm², vermelho e preto | 0,5 m e 0,3 m |
+| Fio de 0,75 mm², vermelho, preto e azul | 0,6 m, 0,5 m e 0,3 m |
+| Fio de 0,22 mm², várias cores | cerca de 0,5 m de cada |
+| Fichas XT90, um par por bateria de motor, e XT60, um par para a de 2200 | conforme o que as baterias trazem |
+| Tubo de silicone de 5 mm por fora | 1 m |
+| Manga termorretrátil e abraçadeiras | sortido |
+
+Os dois painéis do motor, de 150 × 80 × 4 mm, saem da sobra do contraplacado.
 
 ## 3. Comparação com o que já existe
 
@@ -48,7 +73,7 @@ Estimativa minha: 15 a 25 € no total.
 | Raspberry Pi 4, ESP32 DevKit, conversor 5 V | Em mãos | Nada. O DevKit continua só para os motores |
 | 2 ESC ZTW Shark 40 A e 2 motores com jato | Em mãos | Nada |
 | GPS NEO-8M, BNO055, ADS1015 | Em mãos e a responder | Nada |
-| Caixa IP66 204 × 155 × 100 | Em mãos (306 g) | Medir a altura da tampa |
+| Caixa IP66 204 × 155 × 100 | Em mãos (306 g) | Medir a altura da tampa, antes de o carpinteiro cortar a TR4 |
 | LiPo 3S 2200 e fusível em linha | Em mãos (fusível confirmado a 25-12) | Nada |
 | LiPo 3S 5000 | O log de 25-09 diz que só há uma; hoje disseste que são duas | Confirmar |
 | Loop key XT90-S e fusível de 30 A | Em mãos, sem quantidade registada | São precisos dois conjuntos |
