@@ -14,7 +14,7 @@ Desenho 3D em `hardware/mechanical/eletronica_v1/` e na página `hardware/mechan
 | Bateria de 2200 e o seu fusível em linha ficam dentro da caixa IP66 | Decidido por Gonçalo, 25-12 |
 | Bocais dos jatos fixos, sem servos; manobra só diferencial | Decidido por Gonçalo, 25-12 |
 | Câmara dentro da caixa IP66, com janela | Decidido. Posição dependente da altura da tampa (OPEN-021) |
-| Corte à distância feito por firmware do projeto, numa placa separada | **Por confirmar.** Altera a regra de OPEN-008 (secção 4, OPEN-020) |
+| Corte à distância feito por firmware do projeto, numa placa separada | **Aceite pelo Gonçalo a 26-12-2026.** Altera a regra de OPEN-008 (secção 4, OPEN-020) |
 | Arrumação da caixa, painel do motor e base da chave de corte | **Proposta** de 26-12, desenhada no 3D (secção 11). As ligações elétricas não mudaram |
 
 ## 2. Como fica ligado

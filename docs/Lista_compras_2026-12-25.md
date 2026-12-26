@@ -78,7 +78,7 @@ Os dois painéis do motor, de 150 × 80 × 4 mm, saem da sobra do contraplacado.
 | LiPo 3S 5000 | O log de 25-09 diz que só há uma; hoje disseste que são duas | Confirmar |
 | Loop key XT90-S e fusível de 30 A | Em mãos, sem quantidade registada | São precisos dois conjuntos |
 | Relés, módulos de comando, rádio, câmara | Não existem | Secção 1 |
-| Recetor RC, emissor e 2 módulos RC-switch (lista da v1.12) | Não existem | Deixam de ser precisos, se OPEN-020 for aceite |
+| Recetor RC, emissor e 2 módulos RC-switch (lista da v1.12) | Não existem | Já não são precisos (OPEN-020 aceite a 26-12) |
 
 ## 4. Não comprar
 
@@ -94,7 +94,7 @@ Levantar numa loja Mauser é grátis; envio grátis a partir de cerca de 50 €.
 
 | Peça | Ref. Mauser | Qtd | Preço un. |
 | --- | --- | --- | --- |
-| LilyGO T3 LoRa32 868 MHz V1.6.1 (só depois de OPEN-020) | 095-2527 | 2 | 23,20 € |
+| LilyGO T3 LoRa32 868 MHz V1.6.1 | 095-2527 | 2 | 23,20 € |
 | Relé Rayex AM3-12CF | 083-0025 | 2 | 5,56 € |
 | Bucim PG9 | 302-4308 | 3 | 0,34 € |
 | Placa perfurada 71 × 94 mm, furos isolados | 096-1322 | 1 | ver |

@@ -85,8 +85,8 @@ in `Engineering_log.md`.*
    enabled. (a) Enable the loop watchdog (~1 s → reset; the firmware boots latched). (b) On
    the bench, pull the ESC signal wire with the motor at 10 % and confirm the ESC stops on
    loss of signal — that is what makes (a), and a dead ESP32, safe.
-3. **Decide the remote cut-off (OPEN-020):** project firmware on two LoRa boards and a relay
-   per hull, or a commercial RC receiver. It changes the shopping list.
+3. **Remote cut-off (OPEN-020): accepted on 26 Dec.** Project firmware on two LoRa boards and a
+   relay per hull. Buy the parts, then bench-test it (TEST-012 to TEST-016).
 4. **Thrust test in a tub**, jet submerged so the cooling loop primes, pulling on a spring
    scale and with the wattmeter in line. Replaces the speed estimate with a number and shows
    whether the cooling water comes out. `tools/motor_bench.py` gives pulses longer than 1 s
@@ -104,7 +104,7 @@ Open items: OPEN-014 (dead reckoning as observer, never actuator), OPEN-015 (bil
 sensor per hull — the cooling loop puts pressurised water inside the hull), OPEN-017 (tying
 the BNO055 calibration file to the mounting), OPEN-018 (helm flipping sides at ±180° —
 hysteresis written and tested on 11 Nov, 15° band unmeasured, to be confirmed on the bench
-with the real sensor), OPEN-019, OPEN-020 and OPEN-021 (above). OPEN-016 (the v6.1 blueprint
+with the real sensor), OPEN-019 and OPEN-021 (above). OPEN-016 (the v6.1 blueprint
 has no generator in the repo) no longer blocks anything: the timber now comes from
 `hardware/mechanical/tools/`.
 

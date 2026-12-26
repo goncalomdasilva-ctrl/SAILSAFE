@@ -3418,3 +3418,9 @@ placa de contraplacado só está acessível depois do Ano Novo; o que fazer até
   micro-USB. São dois cabos diferentes, e ambos têm de levar dados.
 - Uma só loja com levantamento grátis (Mauser) em vez de três com portes. Lista em
   `docs/Lista_compras_2026-12-25.md`, secção 5.
+- **OPEN-020 fechada: aceite (Gonçalo).** O corte à distância depende de firmware do projeto, numa
+  placa de rádio separada do Pi e do ESP32 dos motores. É um recuo consciente face à regra de
+  OPEN-008 (corte sem software do projeto), em troca de não haver comando RC. Compensa-se com relés
+  normalmente abertos, corte após 3 s sem rádio e watchdog de hardware. Só vale depois de TEST-012 a
+  TEST-016 passarem; até lá nada anda solto na água.
+- Câmara comprada na Fnac, com cartão-oferta; o resto na Mauser.
