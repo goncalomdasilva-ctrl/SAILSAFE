@@ -96,7 +96,6 @@ Levantar numa loja Mauser é grátis; envio grátis a partir de cerca de 50 €.
 | --- | --- | --- | --- |
 | LilyGO T3 LoRa32 868 MHz V1.6.1 (só depois de OPEN-020) | 095-2527 | 2 | 23,20 € |
 | Relé Rayex AM3-12CF | 083-0025 | 2 | 5,56 € |
-| Câmara Module 3 Wide | 095-1332 | 1 | 39,99 € |
 | Bucim PG9 | 302-4308 | 3 | 0,34 € |
 | Placa perfurada 71 × 94 mm, furos isolados | 096-1322 | 1 | ver |
 | Borne de 3 vias, 5,0 mm | 011-0910 | 4 | 0,33 € |
@@ -104,6 +103,8 @@ Levantar numa loja Mauser é grátis; envio grátis a partir de cerca de 50 €.
 | Cabo USB-A para micro-USB, 0,5 m | 047-2624 | 1 | 2,53 € |
 | Terminal Faston 9,5 mm, 4 a 6 mm² (relé, 30 e 87) | 011-0614 | 6 | ver |
 | Terminal Faston 6,3 mm, 1,5 a 2,5 mm² (relé, 85 e 86) | 011-0387 | 6 | ver |
+
+**Câmara: compra-se na Fnac**, com o cartão de 50 € (decidido pelo Gonçalo a 26-12). Antes de pagar, confirmar que é a Module 3 **Wide** (SC0874, 120°): o anúncio não o diz.
 
 Não encontrado na Mauser:
 
