@@ -61,20 +61,21 @@ ficheiro único) não vai — está no `.gitignore` e gera-se localmente.
 ├── SAILSAFE.html                 ficheiro único autónomo (duplo clique; não vai para o git)
 ├── index.html                    versão modular, a que é publicada
 ├── build_standalone.mjs          gera o SAILSAFE.html
-├── build_model.py                gera o sailsafe.glb a partir do STEP
+├── build_model.py                gera o sailsafe.glb a partir do CAD atual do barco
 ├── serve.bat                     servidor local para Windows
 ├── .nojekyll
 └── assets/
-    ├── sailsafe.glb              modelo 3D (79 malhas · 9 372 triângulos · 609 kB)
-    ├── part_meta.json            subsistema, cor e envolvente de cada peça
+    ├── sailsafe.glb              modelo 3D (64 peças · 78 mil triângulos · 1,6 MB)
     ├── css/style.css
-    ├── img/                      panorâmicas do palco de abertura e imagem de partilha
+    ├── img/og.jpg                imagem que aparece quando se partilha o endereço
     ├── js/
-    │   ├── app.js                arranque, i18n, construção das secções
+    │   ├── app.js                arranque, línguas, construção das secções
     │   ├── journey.js            palco de abertura: a viagem por capítulos
-    │   ├── viewer.js             visualizador three.js
-    │   ├── materials.js          materiais procedurais e ambiente de estúdio
-    │   ├── data.js               componentes, especificações, subsistemas
+    │   ├── mar.js                céu, ondas, esteira, espuma e reflexos
+    │   ├── viewer.js             visualizador interativo
+    │   ├── modelo.js             lê o GLB uma vez e reparte-o pelos dois
+    │   ├── materials.js          madeira, placas, plásticos e luz de estúdio
+    │   ├── data.js               fichas das peças, especificações, subsistemas
     │   └── i18n.js               textos PT / EN
     └── vendor/three/             three.js r169 (licença MIT incluída)
 ```
@@ -83,31 +84,52 @@ ficheiro único) não vai — está no `.gitignore` e gera-se localmente.
 
 ## O modelo 3D
 
-`assets/sailsafe.glb` foi reconstruído a partir de `SAILSAFE_concept_v6_3.step` com as cotas exatas do ficheiro CAD. Face ao STEP original foram feitas cinco alterações, todas deliberadas:
+`assets/sailsafe.glb` sai do mesmo CAD que gera os ficheiros do carpinteiro, a
+lista de fios e as peças para imprimir (`hardware/mechanical/tools/`). Não há um
+desenho à parte para o site: quando o barco muda, volta-se a gerar.
 
-1. **Cavidades reais abertas no casco** para os motores, veios, waterjets, ESCs e reforços de espelho de popa. No STEP estas peças estavam embebidas num bloco maciço sem booleana resolvida, o que impedia qualquer corte ou vista de secção.
-2. **Arestas arredondadas com 4 mm** no casco e 1–3 mm nas restantes peças. Isto é mais fiel à construção real do que a aresta viva: as arestas e o fundo levam fita de fibra de vidro com epóxi, que não produz um canto vivo.
-3. **Normais suavizadas por ângulo** (limite de 38°): as concordâncias ficam suaves e as arestas duras ficam nítidas. Sem isto o modelo lê-se como um bloco facetado.
-4. **Coordenadas de textura** por projeção de caixa. O STEP não tinha nenhumas, e sem UVs não é possível aplicar materiais texturados.
-5. **Materiais corrigidos.** O STEP declara todas as peças como aço a 7,85 g/cm³, o que é o valor por omissão do CAD e contradiz XPS, contraplacado e LiPo. Os materiais de render (gelcoat com clearcoat no casco, veio de madeira nas travessas, alumínio escovado nos motores, PCB nas placas) são gerados proceduralmente em `assets/js/materials.js`.
+```bash
+python3 build_model.py            # cerca de 15 s; requer cadquery, numpy, pillow
+```
 
-Nada mais foi alterado. Todas as posições, dimensões e relações entre peças são as do ficheiro original — verificadas peça a peça com tolerância de 0,05 mm.
+Para ser leve, o casco de bombordo é o espelho do de estibordo, quase tudo usa um
+só material com uma paleta de 44 cores, e as posições vão em inteiros de 16 bits.
+O veio da madeira, as pistas das placas e a espuma não são imagens: calculam-se
+na placa gráfica (`materials.js`).
 
-Para regenerar o modelo a partir do STEP, ver `build_model.py` (requer `trimesh`, `manifold3d`, `scipy`, `numpy`).
+Cada nó chama-se `peça__material`. O nome da peça é a chave da ficha em
+`data.js`; se uma peça nova não tiver ficha, aparece no modelo mas não abre nada.
+
+---
+
+## O mar
+
+Não há fotografias nem vídeo. `mar.js` calcula o céu, as ondas e a espuma a cada
+imagem:
+
+- **Ondas miúdas**: 48 ondas somadas numa textura, cada comprimento à velocidade
+  que a física lhe dá (ω² = gk + σk³/ρ), lida a três escalas para não se ver repetir.
+- **Vaga**: seis ondas maiores que mexem a água e também o barco.
+- **Esteira**: teoria linear de Kelvin para dois cascos com esta distância.
+- **Reflexo e sombra**: o barco é desenhado segunda vez ao espelho.
+- **Calado**: 38 mm, o da massa de referência (6,2 kg).
+
+Se o computador não acompanhar, a resolução baixa sozinha em cerca de um segundo.
+Fora do ecrã não se desenha nada.
 
 ---
 
 ## Funcionalidades do visualizador
 
-- Órbita, zoom e enquadramento livre
+- Órbita, zoom e enquadramento livre, com rato ou com os dedos
 - Ligar e desligar cada um dos cinco subsistemas
-- Clicar em qualquer peça para ver descrição e especificações
+- Tocar em qualquer peça para ver a ficha
 - Cinco vistas predefinidas (isométrica, topo, lateral, proa, popa)
-- Plano de água ao calado de referência de 6,2 kg (o intervalo real, com a estrutura por pesar, é 33–65 mm)
-- Corte longitudinal pelo plano de simetria
+- Ver o interior dos cascos e da caixa
+- Plano de água ao calado de referência de 6,2 kg (o intervalo real, com a estrutura por pesar, é 30 a 39 mm)
+- Corte longitudinal pelo casco de bombordo
 - Vista explodida contínua
-- Modo de cor por material ou por subsistema
-- Iluminação de estúdio com envmap gerado em tempo de execução, sombras suaves e tone mapping ACES
+- Cor por material ou por subsistema
 
 ---
 
@@ -118,11 +140,12 @@ Cada valor apresentado no site está marcado com a sua origem:
 | Marca | Significado |
 |---|---|
 | **Validado** | Medido ou confirmado em bancada |
+| **Projetado** | Desenhado e verificado no CAD, por comprar ou montar |
 | **Estimado** | Cálculo de arquitetura sobre datasheet, ainda sem medição |
 | **Derivado** | Calculado a partir da geometria CAD |
 | **Em aberto** | Decisão por tomar |
 
-Os motores e os ESCs estão em mãos e pesados, mas ainda não giraram: nenhum número de desempenho é ainda uma medição, em bancada ou em água. Esta separação é mantida deliberadamente.
+Os motores já rodaram em bancada a 30 %, mas sem corrente nem impulso registados: nenhum número de desempenho é ainda uma medição, em bancada ou em água. Esta separação é mantida deliberadamente.
 
 ### Manter o site em dia
 
@@ -137,6 +160,6 @@ A contagem de testes aparece em `sw.6.b` e no README da raiz; são dois sítios 
 Projeto pessoal de engenharia de **Gonçalo Martins da Silva**
 Engenharia Eletrotécnica e de Computadores · Instituto Superior Técnico
 
-Documentação de arquitetura v1.13 · CAD v6.4 (a geometria do site é a do v6.3)
+Documentação de arquitetura v1.13 · madeira v8, lista de corte R9 · eletrónica v1
 
 [three.js](https://threejs.org) r169 — licença MIT, incluída em `assets/vendor/three/LICENSE`.

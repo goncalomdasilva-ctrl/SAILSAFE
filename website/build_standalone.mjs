@@ -27,13 +27,9 @@ const res = await build({
 });
 const js = res.outputFiles[0].text;
 
-/* 2. recursos — a fotografia entra no CSS como data URI, para o ficheiro
-   único não depender de nada externo */
-/* fundo é gradiente CSS; a panorâmica pequena alimenta só o envmap */
+/* 2. recursos — só a folha de estilo e o modelo: o mar, o céu e os materiais
+   são calculados, não há imagens para embutir */
 const css = fs.readFileSync(A('assets/css/style.css'), 'utf8');
-const envPano = fs.readFileSync(A('assets/img/pano_env.jpg')).toString('base64');
-/* uma só entrada: o palco usa a panorâmica apenas como fonte do envmap */
-const pano = [envPano];
 const glb = fs.readFileSync(A('assets/sailsafe.glb')).toString('base64');
 
 /* 3. HTML: remove importmap, folha externa e script de módulo.
@@ -48,10 +44,9 @@ const html = fs.readFileSync(A('index.html'), 'utf8')
   .replace(/<!-- three\.js servido localmente[\s\S]*?<\/script>/, () => '')
   .replace(/<link rel="stylesheet"[^>]*>/, () => `<style>\n${css}\n</style>`)
   .replace(/<script type="module" src="assets\/js\/app\.js"><\/script>/, () =>
-    `<script>window.__SAILSAFE_GLB__=${JSON.stringify(glb)};`
-    + `window.__SS_PANO__=[${pano.map(p => JSON.stringify('data:image/jpeg;base64,' + p)).join(',')}];</script>\n`
+    `<script>window.__SAILSAFE_GLB__=${JSON.stringify(glb)};</script>\n`
     + `<script>\n${safe(js)}\n</script>`)
-  .replace(/<meta property="og:image"[^>]*>\s*/, () => '');
+  .replace(/<meta property="og:(?:image|url)"[^>]*>\s*/g, () => '');
 
 fs.writeFileSync(A('SAILSAFE.html'), html);
 console.log('SAILSAFE.html ->', (fs.statSync(A('SAILSAFE.html')).size / 1048576).toFixed(2), 'MB');

@@ -1,288 +1,229 @@
 /* SAILSAFE — visualizador 3D */
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { GLTFLoader }    from 'three/addons/loaders/GLTFLoader.js';
-import { PARTS, SUBSYSTEMS } from './data.js';
-import { assign, studioEnvironment, waterNormals } from './materials.js';
+import { parte, SUBSYSTEMS } from './data.js';
+import { modelo } from './modelo.js';
+import { material, agua, studioEnvironment } from './materials.js';
+import { aguaDeEstudio, NIVEL } from './mar.js';
 
-const WATERLINE = 0.0382;          // calado derivado para 6,2 kg
+/* Peças que fecham o barco e escondem o que está dentro. "Ver interior"
+   torna-as translúcidas; a espuma e o alojamento da bateria quase somem. */
+const CASCA = /^(casco|conves|escotilha|caixa_IP66|caixa_tampa|cintas_caixa|espuma|alojamento|reforco|travessa|apoios)/;
+const MIOLO = /^(espuma|alojamento|reforco|caixa_tampa)/;
 
-/* Peças que fecham o veículo e escondem tudo o que está dentro.
-   O modo "ver interior" torna-as translúcidas. */
-const SHELL = /^casco|^caixa_IP66|^escotilha|^cobertura_ESC/;
+const SOBE = .125, RECUA = .72;                        // vista explodida: quanto sobe o centro da imagem (m) e recua a câmara
 
-/* Qualidade reduzida em ecrãs pequenos ou sem rato: sombras e pixel ratio
-   altos custam bateria e fluidez no telemóvel. Detetado no arranque; pode
-   ser forçado com window.__SS_MOBILE__ = true/false. */
-const LOWQ = (() => {
+/* Menos qualidade em ecrãs pequenos ou de toque: sombras e muitos pixels
+   custam bateria. Pode ser forçado com window.__SS_MOBILE__ = true/false. */
+const LEVE = (() => {
   if (typeof window.__SS_MOBILE__ !== 'undefined') return !!window.__SS_MOBILE__;
-  try {
-    return matchMedia('(max-width: 820px)').matches ||
-           matchMedia('(pointer: coarse)').matches;
-  } catch { return false; }
+  try { return matchMedia('(max-width: 820px)').matches || matchMedia('(pointer: coarse)').matches; }
+  catch { return false; }
 })();
+
+/* alfa que desce do centro para a borda (o alphaMap usa o canal verde) */
+function halo() {
+  const c = document.createElement('canvas'); c.width = c.height = 256;
+  const g = c.getContext('2d'), d = g.createRadialGradient(128, 128, 0, 128, 128, 128);
+  d.addColorStop(0, '#fff'); d.addColorStop(.28, '#ddd'); d.addColorStop(.62, '#444'); d.addColorStop(1, '#000');
+  g.fillStyle = d; g.fillRect(0, 0, 256, 256);
+  return new THREE.CanvasTexture(c);
+}
+
+const VISTAS = { iso: [.86, .50, .82], top: [.01, 1.42, .02], side: [.01, .17, 1.34], bow: [-1.28, .30, .02], stern: [1.32, .30, .02] };
 
 export class Viewer {
   constructor(canvas, onSelect) {
-    this.canvas = canvas;
-    this.onSelect = onSelect;
-    this.parts = new Map();
+    this.canvas = canvas; this.onSelect = onSelect;
+    this.parts = [];
     this.visible = new Set(Object.keys(SUBSYSTEMS));
-    this.colorBySub = false;
-    this.xray = false;
-    this.selected = null;
-    this.hovered = null;
-    this.ready = false;
-    this._init();
+    this.colorBySub = false; this.xray = false; this.selected = null; this.hovered = null;
+    this.explode = 0; this.ready = false; this.active = true; this.suja = 2;
+    this._cena(); this._eventos(); this._resize(); this._loop();
   }
 
-  _init() {
-    const r = this.renderer = new THREE.WebGLRenderer({
-      canvas: this.canvas, antialias: !LOWQ, alpha: true,
-      powerPreference: 'high-performance'
-    });
-    r.setPixelRatio(Math.min(devicePixelRatio, LOWQ ? 1.25 : 2));
-    this.active = true;   // desligado quando o visualizador sai do ecrã
-    r.shadowMap.enabled = !LOWQ;
-    r.shadowMap.type = THREE.PCFSoftShadowMap;
-    r.toneMapping = THREE.ACESFilmicToneMapping;
-    r.toneMappingExposure = 1.0;
-    r.localClippingEnabled = true;
+  _cena() {
+    const r = this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+    r.setPixelRatio(Math.min(devicePixelRatio || 1, LEVE ? 1.5 : 2));
+    r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; r.shadowMap.autoUpdate = false;
+    r.toneMapping = THREE.NeutralToneMapping; r.localClippingEnabled = true;
 
     const sc = this.scene = new THREE.Scene();
-    this.env = studioEnvironment(r);
-    sc.environment = this.env;
-
-    this.camera = new THREE.PerspectiveCamera(36, 1, 0.02, 60);
-    this.camera.position.set(0.92, 0.58, 0.92);
+    sc.environment = studioEnvironment(r); sc.environmentIntensity = .62;
+    this.canvas.addEventListener('webglcontextrestored', () => { sc.environment = studioEnvironment(r); this._sombras(); });
+    this.camera = new THREE.PerspectiveCamera(34, 1, .02, 60);
+    this.camera.position.fromArray(VISTAS.iso);
 
     const c = this.controls = new OrbitControls(this.camera, this.canvas);
-    c.enableDamping = true; c.dampingFactor = 0.075;
-    c.minDistance = 0.3; c.maxDistance = 4;
-    c.maxPolarAngle = Math.PI * 0.54;
-    c.target.set(0, 0.085, 0);
-    c.autoRotateSpeed = 0.8;
+    Object.assign(c, { enableDamping: true, dampingFactor: .075, minDistance: .22, maxDistance: 5, maxPolarAngle: Math.PI * .54, autoRotateSpeed: .8 });
+    c.target.set(0, .1, 0);
+    c.addEventListener('change', () => this._suja());
 
-    /* ---- luz ---- */
-    const key = new THREE.DirectionalLight(0xfff6ec, 2.4);
-    key.position.set(0.85, 1.45, 0.65);
-    key.castShadow = true;
-    key.shadow.mapSize.set(2048, 2048);
-    const s = 0.7, sh = key.shadow.camera;
-    sh.left = -s; sh.right = s; sh.top = s; sh.bottom = -s; sh.near = 0.1; sh.far = 6;
-    key.shadow.bias = -0.0006; key.shadow.normalBias = 0.004;
-    key.shadow.radius = 3;
-    sc.add(key);
+    const chave = new THREE.DirectionalLight(0xfff0dc, 2.1);
+    chave.position.set(.75, 1.5, .8); chave.castShadow = true;
+    chave.shadow.mapSize.set(LEVE ? 1024 : 2048, LEVE ? 1024 : 2048);
+    Object.assign(chave.shadow.camera, { left: -.8, right: .8, top: .8, bottom: -.8, near: .1, far: 4 });
+    chave.shadow.bias = -.0004; chave.shadow.normalBias = .003; chave.shadow.radius = 3;
+    const contra = new THREE.DirectionalLight(0xdfeaff, .8);
+    contra.position.set(-.7, .5, -1.2);
+    sc.add(chave, contra);
 
-    const fill = new THREE.DirectionalLight(0xd6e8ff, 0.9);
-    fill.position.set(-1.1, 0.55, -0.85); sc.add(fill);
-    const rim = new THREE.DirectionalLight(0xffffff, 1.5);
-    rim.position.set(-0.6, 0.35, -1.3); sc.add(rim);
+    /* chão que se perde no fundo, sem uma borda a cortar a imagem */
+    const chao = this.ground = new THREE.Mesh(new THREE.CircleGeometry(2.2, 64), new THREE.MeshStandardMaterial({ color: 0x39424b, roughness: .95, envMapIntensity: .55, transparent: true, depthWrite: false, alphaMap: halo() }));
+    chao.renderOrder = -1;
+    chao.rotation.x = -Math.PI / 2; chao.position.y = -.0015; chao.receiveShadow = true; sc.add(chao);
 
-    /* ---- chão de estúdio com sombra suave ---- */
-    const g = new THREE.Mesh(
-      new THREE.CircleGeometry(2.2, 64),
-      new THREE.MeshStandardMaterial({ color: 0x2a3138, roughness: 0.62, metalness: 0.05 })
-    );
-    g.rotation.x = -Math.PI / 2; g.position.y = -0.0015; g.receiveShadow = true;
-    this.ground = g; sc.add(g);
-
-    /* ---- plano de água ---- */
-    const wn = waterNormals();
-    this.waterNormalMap = wn;
-    const wl = new THREE.Mesh(
-      new THREE.CircleGeometry(2.2, 64),
-      new THREE.MeshPhysicalMaterial({
-        color: 0x2a6f96, roughness: 0.08, metalness: 0.0,
-        transmission: 0.55, thickness: 0.25, ior: 1.33,
-        normalMap: wn, normalScale: new THREE.Vector2(0.22, 0.22),
-        transparent: true, opacity: 0.94, side: THREE.DoubleSide, depthWrite: false
-      })
-    );
-    wl.rotation.x = -Math.PI / 2; wl.position.y = WATERLINE; wl.visible = false;
-    this.waterline = wl; sc.add(wl);
-
-    this.clipPlane = new THREE.Plane(new THREE.Vector3(0, 0, -1), 0.001);
-
-    this.raycaster = new THREE.Raycaster();
-    this.pointer = new THREE.Vector2();
-    this.canvas.addEventListener('pointerdown', e => this._down = { x: e.clientX, y: e.clientY });
-    this.canvas.addEventListener('pointerup', e => {
-      if (this._down && Math.hypot(e.clientX - this._down.x, e.clientY - this._down.y) < 5) this._pick(e);
-      this._down = null;
-    });
-    this.canvas.addEventListener('pointermove', e => this._hover(e));
-    this.canvas.addEventListener('pointerleave', () => this._setHover(null));
-
-    addEventListener('resize', () => this._resize());
-    if (window.ResizeObserver) new ResizeObserver(() => this._resize()).observe(this.canvas.parentElement);
-    try {
-      if ('IntersectionObserver' in window)
-        new IntersectionObserver(es => { this.active = es[0].isIntersecting; },
-          { threshold: 0 }).observe(this.canvas);
-    } catch { /* sem observador: mantém-se sempre activo */ }
-    this._resize();
-    this._loop();
+    this.agua = aguaDeEstudio(r, NIVEL); this.agua.malha.visible = false; sc.add(this.agua.malha);
+    this.ag = agua(-9);
+    /* corta pelo casco de bombordo, 1 mm ao lado do eixo: há peças que acabam mesmo em cima dele */
+    this.plano = new THREE.Plane(new THREE.Vector3(0, 0, -1), .116);
   }
 
-  async load(url) {
-    const loader = new GLTFLoader();
-    const gltf = url instanceof ArrayBuffer
-      ? await new Promise((res, rej) => loader.parse(url, '', res, rej))
-      : await loader.loadAsync(url);
+  _eventos() {
+    this.raio = new THREE.Raycaster(); this.pt = new THREE.Vector2();
+    const cv = this.canvas;
+    cv.addEventListener('pointerdown', e => { this._baixo = { x: e.clientX, y: e.clientY }; });
+    cv.addEventListener('pointerup', e => {
+      if (this._baixo && Math.hypot(e.clientX - this._baixo.x, e.clientY - this._baixo.y) < 5 && this.ready) this.select(this._acerta(e));
+      this._baixo = null;
+    });
+    /* passar o rato por cima: um teste por imagem chega */
+    cv.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' && !this._baixo) this._rato = e; });
+    cv.addEventListener('pointerleave', () => { this._rato = null; this._paira(null); });
+    addEventListener('resize', () => this._resize());
+    if (window.ResizeObserver) new ResizeObserver(() => this._resize()).observe(cv.parentElement);
+    try {
+      new IntersectionObserver(es => { this.active = es[es.length - 1].isIntersecting; this._suja(); }, { threshold: 0 }).observe(cv);
+    } catch { /* sem observador: mantém-se sempre ativo */ }
+  }
 
-    const root = gltf.scene;
-    const meshes = [];
-    root.traverse(o => { if (o.isMesh) meshes.push(o); });
-
-    const group = this.group = new THREE.Group();
-    meshes.forEach(o => o.updateWorldMatrix(true, false));
-    meshes.forEach(o => {
-      const raw  = (o.name || '').replace(/_\d+$/, '');
-      const name = raw.split('__')[0];
-      const meta = PARTS[name];
-      o.castShadow = true; o.receiveShadow = true;
-      o.userData.part = name;
-      o.userData.sub = meta ? meta.sub : 'structure';
-      const src = o.material.color ? o.material.color.getHex() : 0x999999;
-      const m = assign(o, name, src);
-      o.matrix.copy(o.matrixWorld);
-      o.matrix.decompose(o.position, o.quaternion, o.scale);
-      group.add(o);
-      this.parts.set(raw, {
-        mesh: o, mat: m,
-        base: name, shell: SHELL.test(name),
-        baseColor: m.color.clone(),
-        baseMap: m.map || null,
-        subColor: new THREE.Color(SUBSYSTEMS[o.userData.sub].color)
+  async load(fonte) {
+    const g = this.group = new THREE.Group();
+    for (const p of await modelo(fonte)) {
+      const m = material(p.origem, this.ag, !LEVE), o = new THREE.Mesh(p.geo, m);
+      o.position.copy(p.pos); o.scale.copy(p.esc);
+      o.castShadow = p.mat !== 'vidro' && p.mat !== 'letreiros'; o.receiveShadow = true;
+      const d = parte(p.peca);
+      this.parts.push({
+        o, m, peca: p.peca, mat: p.mat, sub: d ? d.sub : 'structure', casca: CASCA.test(p.peca), miolo: MIOLO.test(p.peca),
+        casa: p.pos.clone(), vai: new THREE.Vector3().fromArray(p.afasta), mapa: m.map, vidro: m.transparent,
+        corSub: new THREE.Color(SUBSYSTEMS[d ? d.sub : 'structure'].color)
       });
-    });
-
-    const bb = new THREE.Box3().setFromObject(group);
-    const centre = bb.getCenter(new THREE.Vector3());
-    this.parts.forEach(p => {
-      const b = new THREE.Box3().setFromObject(p.mesh);
-      p.home = p.mesh.position.clone();
-      p.dir = b.getCenter(new THREE.Vector3()).sub(centre);
-      p.dir.y = p.dir.y * 1.6 + 0.02;
-    });
-
-    this.scene.add(group);
-    this.ready = true;
-    this._applyColors();
+      o.userData.peca = p.peca; g.add(o);
+    }
+    this.scene.add(g);
+    this.ready = true; this._pinta(); this._sombras();
     this.setView('iso', false);
     return true;
   }
 
+  _suja() { this.suja = 2; }
+  _sombras() { this.renderer.shadowMap.needsUpdate = true; this._suja(); }
+
   /* ---------------- seleção ---------------- */
-  _cast(e) {
+  _acerta(e) {
     const r = this.canvas.getBoundingClientRect();
-    this.pointer.set(((e.clientX - r.left) / r.width) * 2 - 1,
-                     -((e.clientY - r.top) / r.height) * 2 + 1);
-    this.raycaster.setFromCamera(this.pointer, this.camera);
-    const tg = [];
-    this.parts.forEach(p => { if (p.mesh.visible) tg.push(p.mesh); });
-    return this.raycaster.intersectObjects(tg, false)[0] || null;
+    this.pt.set((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2);
+    this.raio.setFromCamera(this.pt, this.camera);
+    /* o que está translúcido ou do lado cortado não tapa o que se quer tocar */
+    const alvos = this.parts.filter(p => p.o.visible && !(this.xray && p.casca)).map(p => p.o);
+    const h = this.raio.intersectObjects(alvos, false).find(h => !this.corte || this.plano.distanceToPoint(h.point) >= 0);
+    return h ? h.object.userData.peca : null;
   }
-  _pick(e) { if (this.ready) this.select(this._cast(e)?.object.userData.part || null); }
-  _hover(e) {
-    if (!this.ready) return;
-    const h = this._cast(e);
-    this.canvas.style.cursor = h ? 'pointer' : 'grab';
-    this._setHover(h ? h.object.userData.part : null);
+  _paira(n) {
+    if (this.hovered === n) return;
+    this.hovered = n; this.canvas.style.cursor = n ? 'pointer' : 'grab'; this._pinta();
   }
-  _setHover(n) { if (this.hovered !== n) { this.hovered = n; this._applyColors(); } }
+  select(nome) { this.selected = nome; this._pinta(); this.onSelect?.(nome); }
 
-  select(name) {
-    this.selected = name;
-    this._applyColors();
-    this.onSelect?.(name);
-  }
-
-  _applyColors() {
-    this.parts.forEach((p, key) => {
-      const name = p.base;
-      const m = p.mat;
-      const sel = this.selected === name;
-      const dim = this.selected && !sel;
-      const ghost = this.xray && p.shell && !sel;
-      if (this.colorBySub) { m.color.copy(p.subColor); m.map = null; }
-      else { m.color.copy(p.baseColor); m.map = p.baseMap; }
-      const op = dim ? 0.12 : (ghost ? 0.17 : 1);
-      m.transparent = op < 1;
-      m.opacity = op;
-      m.depthWrite = op >= 1;
-      m.side = (op < 1 && p.shell) ? THREE.DoubleSide : THREE.FrontSide;
-      if (m.emissive) {
-        m.emissive.setHex(sel ? 0x2b6fa0 : (this.hovered === name && !dim ? 0x14304a : 0x000000));
-      }
-      m.needsUpdate = true;
-    });
+  _pinta() {
+    for (const p of this.parts) {
+      const m = p.m, sel = this.selected === p.peca;
+      const op = this.selected && !sel ? (p.casca ? .05 : .14) : this.xray && p.casca && !sel ? (p.miolo ? .035 : .13) : 1;
+      const mapa = this.colorBySub ? null : p.mapa, t = op < 1 || p.vidro;
+      if (m.map !== mapa || m.transparent !== t) m.needsUpdate = true;
+      m.map = mapa; m.transparent = t; m.opacity = op; m.depthWrite = op >= 1 && !p.vidro;
+      m.color.set(this.colorBySub ? p.corSub : 0xffffff);
+      m.userData.liso.value = this.colorBySub ? 1 : 0;
+      m.emissive.setHex(sel ? 0x1c4a6c : this.hovered === p.peca && op === 1 ? 0x12283a : 0);
+      p.o.castShadow = op === 1 && !p.vidro;
+    }
+    this._sombras();
   }
 
   /* ---------------- controlos ---------------- */
   toggleSubsystem(sub, on) {
     on ? this.visible.add(sub) : this.visible.delete(sub);
-    this.parts.forEach(p => { p.mesh.visible = this.visible.has(p.mesh.userData.sub); });
-    if (this.selected && !this.visible.has(PARTS[this.selected]?.sub)) this.select(null);
+    this.parts.forEach(p => { p.o.visible = this.visible.has(p.sub); });
+    if (this.selected && !this.visible.has(parte(this.selected)?.sub)) this.select(null);
+    this._sombras();
   }
+  /* as peças afastam-se e a câmara recua o mesmo tanto, sem mudar de ângulo */
   setExplode(v) {
-    this.explode = v;
-    this.parts.forEach(p => p.mesh.position.copy(p.home).addScaledVector(p.dir, v * 1.6));
+    const recuo = e => 1 + RECUA * e, c = this.camera.position, t = this.controls.target;
+    if (this._anim) this.passo(9);
+    c.sub(t).multiplyScalar(recuo(v) / recuo(this.explode));
+    t.y += (v - this.explode) * SOBE; c.add(t);
+    this.explode = v; this.ground.position.y = -.0015 - .081 * v;
+    this.parts.forEach(p => p.o.position.copy(p.casa).addScaledVector(p.vai, v)); this._sombras();
   }
-  setWaterline(on) { this.waterline.visible = on; this.ground.visible = !on; }
+  setWaterline(on) { this.agua.malha.visible = on; this.ground.visible = !on; this.ag.uNivel.value = on ? NIVEL : -9; this._suja(); }
   setSection(on) {
+    this.corte = on; this.ag.uCorte.value = on ? 1 : 0;
     this.parts.forEach(p => {
-      p.mat.clippingPlanes = on ? [this.clipPlane] : [];
-      p.mat.side = on ? THREE.DoubleSide : THREE.FrontSide;
-      p.mat.needsUpdate = true;
+      p.m.clippingPlanes = on ? [this.plano] : null;
+      p.m.side = on ? THREE.DoubleSide : THREE.FrontSide; p.m.needsUpdate = true;
+      /* a espuma encosta à madeira: no corte tem de ganhar sempre a mesma das duas */
+      p.m.polygonOffset = on && p.mat === 'espuma'; p.m.polygonOffsetFactor = p.m.polygonOffsetUnits = -4;
     });
+    if (on) this.setView('side');
+    this._sombras();
   }
-  setColorMode(v) { this.colorBySub = v; this._applyColors(); }
-  setAutoRotate(v) { this.controls.autoRotate = v; }
-  /* torna cascos, caixa, escotilhas e coberturas translúcidos, revelando
-     as baterias nos cascos, os motores, os ESCs e a eletrónica */
-  setXray(v) { this.xray = v; this._applyColors(); }
+  setColorMode(v) { this.colorBySub = v; this._pinta(); }
+  setAutoRotate(v) { this.controls.autoRotate = v; this._suja(); }
+  setXray(v) { this.xray = v; this._pinta(); }
 
-  setView(v, animate = true) {
-    const d = { iso:[0.92,0.58,0.92], top:[0.01,1.35,0.02], side:[0.01,0.16,1.32],
-                bow:[-1.30,0.26,0.01], stern:[1.30,0.28,0.01] }[v] || [0.92,0.58,0.92];
-    const to = new THREE.Vector3(...d);
-    const tgt = new THREE.Vector3(0, v === 'top' ? 0.06 : 0.085, 0);
-    if (!animate) { this.camera.position.copy(to); this.controls.target.copy(tgt); return; }
-    this._anim = { from: this.camera.position.clone(), to, ft: this.controls.target.clone(), tt: tgt, t: 0 };
+  setView(v, anima = true) {
+    /* num ecrã estreito os lados cortam: afasta a câmara */
+    const k = Math.max(1, 1.36 / this.camera.aspect) * (1 + RECUA * this.explode), alvo = new THREE.Vector3(0, v === 'top' ? .06 : .10, 0);
+    const para = new THREE.Vector3().fromArray(VISTAS[v] || VISTAS.iso).sub(alvo).multiplyScalar(k);
+    alvo.y += SOBE * this.explode; para.add(alvo);
+    if (!anima) { this.camera.position.copy(para); this.controls.target.copy(alvo); this._suja(); return; }
+    this._anim = { de: this.camera.position.clone(), para, da: this.controls.target.clone(), alvo, t: 0 };
   }
   reset() { this.select(null); this.setExplode(0); this.setView('iso'); }
 
   _resize() {
-    const p = this.canvas.parentElement;
-    const w = p.clientWidth, h = p.clientHeight;
+    const p = this.canvas.parentElement, w = p.clientWidth, h = p.clientHeight;
     if (!w || !h) return;
     this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h;
-    this.camera.updateProjectionMatrix();
+    this.camera.setViewOffset(w, h, 0, (this.tapado || 0) / 2, w, h);     // também refaz a projeção
+    this._suja();
+  }
+  /* no telemóvel a ficha tapa o fundo da imagem: o barco sobe para o que sobra */
+  tapa(px) { this.tapado = px; this._resize(); }
+
+  passo(dt) {
+    if (this._anim) {
+      const a = this._anim; a.t = Math.min(1, a.t + dt * 1.8);
+      const k = 1 - Math.pow(1 - a.t, 3);
+      this.camera.position.lerpVectors(a.de, a.para, k); this.controls.target.lerpVectors(a.da, a.alvo, k);
+      if (a.t >= 1) this._anim = null;
+      this._suja();
+    }
+    if (this.agua.malha.visible) { this.agua.avanca(dt); this._suja(); }
+    if (this._rato && this.ready) { const e = this._rato; this._rato = null; this._paira(this._acerta(e)); }
+    this.controls.update(dt);
   }
 
   _loop() {
     requestAnimationFrame(() => this._loop());
-    /* o palco e o visualizador nunca estão os dois no ecrã ao mesmo tempo:
-       desligar o que está fora tira metade do trabalho de GPU da página */
-    if (!this.active || document.hidden) return;
-    if (this._anim) {
-      const a = this._anim;
-      a.t = Math.min(1, a.t + 0.05);
-      const k = 1 - Math.pow(1 - a.t, 3);
-      this.camera.position.lerpVectors(a.from, a.to, k);
-      this.controls.target.lerpVectors(a.ft, a.tt, k);
-      if (a.t >= 1) this._anim = null;
-    }
-    if (this.waterline.visible) {
-      const t = performance.now() * 0.00004;
-      this.waterNormalMap.offset.set(t, t * 0.6);
-    }
-    this.controls.update();
-    this.renderer.render(this.scene, this.camera);
+    if (!this.active || document.hidden || this.parado) { this._last = 0; return; }
+    const agora = performance.now(), dt = this._last ? Math.min(.05, (agora - this._last) / 1000) : .016;
+    this._last = agora;
+    this.passo(dt);
+    /* parado não gasta: só se desenha quando alguma coisa mudou */
+    if (this.suja > 0) { this.suja--; this.renderer.render(this.scene, this.camera); }
   }
 }
-
-export { WATERLINE };

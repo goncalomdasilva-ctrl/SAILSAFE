@@ -1,11 +1,8 @@
 /* SAILSAFE — aplicação */
-import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { Viewer } from './viewer.js';
-import { Journey, CH, ANCHOR } from './journey.js';
-import { assign, studioEnvironment } from './materials.js';
+import { Journey, CH, MARCAS } from './journey.js';
 import { t } from './i18n.js';
-import { PARTS, SUBSYSTEMS, SPECS, SPEC_GROUPS } from './data.js';
+import { parte, SUBSYSTEMS, SPECS, SPEC_GROUPS } from './data.js';
 
 /* localStorage lança em origens opacas (ficheiro aberto por file://) e quando
    as cookies de terceiros estão bloqueadas. Nunca pode derrubar a página. */
@@ -70,8 +67,8 @@ const buildSoftware = () => $('#swGrid').innerHTML = [1,2,3,4,5,6,7,8].map(i =>
   `<div class="mini"><h4>${t('sw.'+i+'.t', lang)}</h4><p>${t('sw.'+i+'.b', lang)}</p></div>`).join('');
 
 /* ---------------- visualizador ----------------
-   Criado só depois de confirmar WebGL. Se falhar, o resto da página
-   continua a funcionar — nenhuma falha do 3D pode esvaziar o site.     */
+   Se falhar, o resto da página continua a funcionar: nenhuma falha do 3D
+   pode esvaziar o site.                                                  */
 let viewer = null;
 
 function buildToggles() {
@@ -88,8 +85,8 @@ function buildToggles() {
 }
 
 function showInfo(name) {
-  const box = $('#vInfo'), p = name && PARTS[name];
-  if (!p) return box.classList.remove('on');
+  const box = $('#vInfo'), p = parte(name);
+  if (!p) { viewer?.tapa(0); return box.classList.remove('on'); }
   const sub = SUBSYSTEMS[p.sub];
   $('#iName').textContent = L(p.name);
   $('#iSub').textContent  = sub[lang] + (p.qty > 1 ? ` · ${p.qty}×` : '');
@@ -98,6 +95,7 @@ function showInfo(name) {
   $('#iSpecs').innerHTML  = (p.specs || []).map(s => `<li>${L(s)}</li>`).join('');
   $('#iBadge').innerHTML  = badge(p.status);
   box.classList.add('on');
+  viewer?.tapa(matchMedia('(max-width:820px)').matches ? box.offsetHeight : 0);
 }
 $('#infoClose').onclick = () => viewer?.select(null);
 
@@ -128,12 +126,11 @@ function startJourney() {
   const cv = $('#jCanvas');
   if (!cv) return;
   journey = new Journey(cv);
-  journey.load(MODEL instanceof ArrayBuffer ? MODEL.slice(0) : MODEL)
-         .catch(e => console.error('journey', e));
+  journey.load(MODEL).catch(e => console.error('journey', e));
 
   /* marcadores: um por âncora, posicionados a cada frame sobre a peça */
   const host = $('#spots');
-  host.innerHTML = Object.keys(ANCHOR).map(k =>
+  host.innerHTML = MARCAS.map(k =>
     `<button class="spot" data-k="${k}"><i></i><b></b></button>`).join('');
   const spots = {};
   $$('.spot').forEach(el => {
@@ -143,7 +140,7 @@ function startJourney() {
 
   function labels() {
     Object.entries(spots).forEach(([k, el]) => {
-      const p = PARTS[k];
+      const p = parte(k);
       if (p) el.querySelector('b').textContent = L(p.name);
     });
   }
@@ -152,7 +149,7 @@ function startJourney() {
 
   const card = $('#spotCard');
   function showSpot(k) {
-    const p = PARTS[k];
+    const p = parte(k);
     if (!p) return;
     const sub = SUBSYSTEMS[p.sub];
     $('#sName').textContent = L(p.name);
@@ -181,8 +178,8 @@ function startJourney() {
   const spotEntries = Object.entries(spots);
   journey.onFrame = () => {
     if (!journey.ready) return;
-    const act = new Set(CH[journey.ch].spots.concat(
-      journey.mix > 0.4 ? CH[Math.min(CH.length - 1, journey.ch + 1)].spots : []));
+    /* só junto de cada capítulo: a meio caminho as peças ainda estão tapadas */
+    const perto = Math.round(journey.q), act = new Set(Math.abs(journey.q - perto) < .3 ? CH[perto].spots : []);
     for (const [k, el] of spotEntries) {
       if (!act.has(k)) { el.classList.remove('on'); continue; }
       const pt = journey.project(k);
@@ -234,18 +231,27 @@ if (!hasWebGL) {
     ? 'This browser has no WebGL 2 — the 3D viewer cannot run.'
     : 'Este browser não tem WebGL 2 — o visualizador 3D não pode arrancar.';
 } else {
-  try {
-    viewer = new Viewer($('#viewCanvas'), showInfo);
-    buildToggles();
-    viewer.load(MODEL instanceof ArrayBuffer ? MODEL.slice(0) : MODEL)
-      .then(() => { $('#vLoad').classList.add('gone'); buildToggles(); })
-      .catch(err => { $('#vLoad').textContent = 'Erro: ' + err.message; console.error(err); });
-    startJourney();
-  } catch (err) {
-    $('#vLoad').textContent = 'Erro: ' + err.message;
-    console.error(err);
-  }
+  try { startJourney(); } catch (err) { console.error(err); }
+
+  /* O visualizador só se monta quando está quase a aparecer: quem não desce
+     a página não paga por ele, e a abertura arranca mais depressa. */
+  const monta = () => {
+    try {
+      viewer = new Viewer($('#viewCanvas'), showInfo);
+      viewer.load(MODEL)
+        .then(() => { $('#vLoad').classList.add('gone'); buildToggles(); })
+        .catch(err => { $('#vLoad').textContent = 'Erro: ' + err.message; console.error(err); });
+    } catch (err) { $('#vLoad').textContent = 'Erro: ' + err.message; console.error(err); }
+  };
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(es => {
+      if (es.some(e => e.isIntersecting)) { io.disconnect(); monta(); }
+    }, { rootMargin: '900px 0px' });
+    io.observe($('.viewer'));
+  } else monta();
 }
+/* para os ensaios automáticos e para quem abrir a consola */
+window.SAILSAFE = { get journey() { return journey; }, get viewer() { return viewer; } };
 
 /* Animação de entrada — puramente decorativa. Só é activada se o browser a
    suportar, para que nenhum elemento possa ficar invisível por falha do JS. */
