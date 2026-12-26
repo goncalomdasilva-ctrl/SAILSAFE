@@ -192,11 +192,12 @@ float ferve(vec2 q, float lod) {
 }
 float cova(vec2 q) {                                   // atrás da popa a água abre, e logo a seguir levanta-se
   float s = q.x - .40, l = (abs(q.y) - .117) / (.052 + .05 * max(s, 0.));
-  return uForca * exp(-l * l) * (-.044 * exp(-pow((s - .10) / .13, 2.)) + .020 * exp(-pow((s - .60) / .24, 2.)));
+  float a = (s - .10) / .13, b = (s - .60) / .24;       // nada de pow() com base negativa: há placas que não o aceitam
+  return uForca * exp(-l * l) * (-.044 * exp(-a * a) + .020 * exp(-b * b));
 }
 /* o jato: sai do bocal (medido no modelo) e cai como qualquer água atirada */
 const vec3 BOCAL = vec3(.5005, .020, .117);
-vec3 vJato() { return vec3(3.3, .60, 0.) * sqrt(max(uForca, .02)); }
+vec3 vJato() { return vec3(3.3, .74, 0.) * sqrt(max(uForca, .02)); }
 vec3 noJato(float t, float lado) { return vec3(BOCAL.xy, BOCAL.z * lado) + vJato() * t - vec3(0., 4.9 * t * t, 0.); }`;
 const VERT_AGUA = /* glsl */`
 ${COMUM}
@@ -329,7 +330,7 @@ void main() {
 /* ---------------------------------------------------------- água dos jatos --
    Dois tubos por bocal, um dentro do outro: o fio de água e a névoa à volta.
    position = (ao longo, ângulo, lado), casca = 0 fio, 1 névoa. */
-const DURA = .150;                                     // segundos de voo desenhados
+const DURA = .175;                                     // segundos de voo desenhados
 const VERT_JATO = /* glsl */`
 ${COMUM}
 attribute float casca;
@@ -338,7 +339,7 @@ void main() {
   float s = position.x, t = s * ${DURA.toFixed(3)}, a = position.y, lado = position.z;
   vec3 c = noJato(t, lado), T = normalize(vJato() - vec3(0., 9.8 * t, 0.)), U = normalize(vec3(-T.y, T.x, 0.));
   vec3 n = cos(a) * U + sin(a) * vec3(0., 0., 1.);
-  float r = mix(.0092 + .021 * pow(s, 1.25), .0105 + .046 * pow(s, .95), casca);
+  float r = mix(.0092 + .026 * s * sqrt(s), .0110 + .050 * s, casca);
   float g = textureLod(uRuido, vec2(s * .55 - uT * 2.3 + lado * .31, a * .159 + casca * .37), 1.).r - .5;
   r *= 1. + g * (.25 + 1.3 * s);
   c.z += (textureLod(uRuido, vec2(s * .3 - uT * 1.3, lado * .27), 2.).r - .5) * .03 * s;
@@ -359,7 +360,7 @@ void main() {
   float risca = texture2D(uRuido, w * vec2(1., 2.)).a, fina = texture2D(uRuido, w * vec2(2., 5.) + .37).a, m = texture2D(uRuido, w + .61).r;
   float p = risca * .55 + fina * .45, cheio = mix(1.25, .55, s) - vK * .62;
   float a = smoothstep(0., .45, p + cheio - .62 + (m - .5) * .8) * smoothstep(0., mix(.35, .85, vK), nv);
-  a *= vF * smoothstep(1., mix(.80, .60, vK), s) * smoothstep(.04, .25, uForca) * mix(.97, .55, vK);
+  a *= vF * (1. - smoothstep(mix(.80, .60, vK), 1., s)) * smoothstep(.04, .25, uForca) * mix(.97, .55, vK);
   if (a < .004) discard;
   float luz = max(dot(n, normalize(uSolB)) * .6 + .4, 0.);
   vec3 c = mix(vec3(.40, .60, .66), vec3(.60, .67, .72), smoothstep(.32, .74, p + s * .22)) * (.70 + .30 * n.y) + vec3(.52, .48, .41) * luz * (.30 + 1.0 * p);
@@ -405,6 +406,44 @@ void main() {
 const VAGA = [                                         // comprimento (m), direção (rad), altura (m)
   [4.30, -.25, .0105], [2.90, .40, .0085], [2.05, -.62, .0060], [1.45, .15, .0044], [1.05, .80, .0030], [.78, -.35, .0021]
 ];
+
+/* o jato e os salpicos, com os valores (u) da cena onde entram */
+function aguaDosJatos(u, leve, az) {
+  /* salpicos: a posição sai da fórmula, o processador não toca em nenhuma gota */
+  const ng = leve ? 420 : 1100, sem = new Float32Array(ng * 4).map(() => az()), gg = new THREE.BufferGeometry();
+  gg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(ng * 3), 3));
+  gg.setAttribute('semente', new THREE.BufferAttribute(sem, 4));
+  const uPx = { value: 800 };
+  const gotas = new THREE.Points(gg, new THREE.ShaderMaterial({
+    uniforms: { ...u, uPx: uPx },
+    vertexShader: VERT_GOTAS, fragmentShader: FRAG_GOTAS, transparent: true, depthWrite: false
+  }));
+  gotas.frustumCulled = false; gotas.renderOrder = 12;
+  /* água a sair dos bocais: quem monta a cena prende-a ao barco */
+  const na = leve ? 26 : 44, nr = leve ? 12 : 20, pj = [], cj = [], ij = [];
+  for (const casca of [0, 1]) for (const lado of [-1, 1]) {
+    const b0 = cj.length;
+    for (let i = 0; i <= na; i++) for (let k = 0; k <= nr; k++) { pj.push(i / na, k / nr * TAU, lado); cj.push(casca); }
+    for (let i = 0; i < na; i++) for (let k = 0; k < nr; k++) { const a = b0 + i * (nr + 1) + k, b = a + nr + 1; ij.push(a, a + 1, b, a + 1, b + 1, b); }
+  }
+  const gj = new THREE.BufferGeometry();
+  gj.setAttribute('position', new THREE.Float32BufferAttribute(pj, 3)); gj.setAttribute('casca', new THREE.Float32BufferAttribute(cj, 1)); gj.setIndex(ij);
+  const jato = new THREE.Mesh(gj, new THREE.ShaderMaterial({
+    uniforms: u, vertexShader: VERT_JATO, fragmentShader: FRAG_JATO, transparent: true, depthWrite: false, side: THREE.DoubleSide
+  }));
+  jato.frustumCulled = false; jato.renderOrder = 11;
+  return { jato, gotas, uPx };
+}
+
+/* Jatos para o visualizador: o barco está parado num espelho de água lisa. */
+export function jatosDeEstudio(nivel, leve, sol) {
+  const u = {
+    uT: { value: 0 }, uRuido: { value: ruido() }, uForca: { value: .9 }, uNivel: { value: nivel }, uBarco: { value: new THREE.Vector3() },
+    uG: { value: VAGA.map(() => new THREE.Vector4()) }, uEsteira: { value: null }, uCaminho: { value: 0 }, uSolB: { value: sol }
+  }, { jato, gotas, uPx } = aguaDosJatos(u, leve, sorteio(11)), malha = new THREE.Group();
+  malha.add(jato, gotas);
+  return { malha, avanca(dt) { u.uT.value += dt; }, escala(px) { uPx.value = px; } };
+}
 
 export class Mar {
   /* leve: caminho para telemóvel (menos resolução nos cálculos auxiliares) */
@@ -486,30 +525,9 @@ export class Mar {
     this.agua = new THREE.Mesh(geo, new THREE.ShaderMaterial({ uniforms: u, vertexShader: VERT_AGUA, fragmentShader: FRAG_AGUA, transparent: true, depthWrite: false }));
     this.agua.frustumCulled = false; this.agua.renderOrder = 10;
     cena.add(this.agua);
-    /* salpicos: a posição sai da fórmula, o processador não toca em nenhuma gota */
-    const ng = leve ? 420 : 1100, sem = new Float32Array(ng * 4).map(() => az()), gg = new THREE.BufferGeometry();
-    gg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(ng * 3), 3));
-    gg.setAttribute('semente', new THREE.BufferAttribute(sem, 4));
-    this.uPx = { value: 800 };
-    this.gotas = new THREE.Points(gg, new THREE.ShaderMaterial({
-      uniforms: { uT, ...u, uPx: this.uPx },
-      vertexShader: VERT_GOTAS, fragmentShader: FRAG_GOTAS, transparent: true, depthWrite: false
-    }));
-    this.gotas.frustumCulled = false; this.gotas.renderOrder = 12;
-    cena.add(this.gotas);
-    /* água a sair dos bocais: quem monta a cena prende-a ao barco */
-    const na = leve ? 26 : 44, nr = leve ? 12 : 20, pj = [], cj = [], ij = [];
-    for (const casca of [0, 1]) for (const lado of [-1, 1]) {
-      const b0 = cj.length;
-      for (let i = 0; i <= na; i++) for (let k = 0; k <= nr; k++) { pj.push(i / na, k / nr * TAU, lado); cj.push(casca); }
-      for (let i = 0; i < na; i++) for (let k = 0; k < nr; k++) { const a = b0 + i * (nr + 1) + k, b = a + nr + 1; ij.push(a, a + 1, b, a + 1, b + 1, b); }
-    }
-    const gj = new THREE.BufferGeometry();
-    gj.setAttribute('position', new THREE.Float32BufferAttribute(pj, 3)); gj.setAttribute('casca', new THREE.Float32BufferAttribute(cj, 1)); gj.setIndex(ij);
-    this.jato = new THREE.Mesh(gj, new THREE.ShaderMaterial({
-      uniforms: { ...u, uSolB: { value: this.solB } }, vertexShader: VERT_JATO, fragmentShader: FRAG_JATO, transparent: true, depthWrite: false, side: THREE.DoubleSide
-    }));
-    this.jato.frustumCulled = false; this.jato.renderOrder = 11;
+    const ag = aguaDosJatos({ ...u, uSolB: { value: this.solB } }, leve, az);
+    this.uPx = ag.uPx; this.jato = ag.jato;              // quem monta a cena prende o jato ao barco
+    cena.add(ag.gotas);
   }
 
   /* o que só se calcula uma vez (e outra, se o telemóvel deitar fora a memória gráfica) */

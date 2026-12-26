@@ -3518,3 +3518,12 @@ anterior; as cintas da caixa são a única que continua como proposta.
 
 #### Verificado
 - Capítulos 0 a 2 em computador e 0 e 1 em telemóvel simulado, sem erros. Sem placa gráfica real.
+
+#### Correção no mesmo dia — os jatos continuavam a não aparecer no telemóvel
+- A causa exata não foi confirmada: não há acesso ao telemóvel. Foram tratadas as três hipóteses:
+  1. **Ficheiros antigos guardados.** O browser podia juntar a página nova com o código antigo da água.
+     Cada ficheiro passa a levar a versão no endereço (`website/versao.mjs`).
+  2. **Contas que nem todas as placas gráficas aceitam** (potência de base negativa). Reescritas.
+  3. **O visualizador "Modelo 3D" nunca teve jatos**, só o espelho de água por baixo. Passa a tê-los com a
+     linha de água ligada.
+- No telemóvel, o enquadramento abre para trás, para os jatos caberem na imagem.

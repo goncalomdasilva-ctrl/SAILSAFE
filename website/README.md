@@ -163,3 +163,8 @@ Engenharia Eletrotécnica e de Computadores · Instituto Superior Técnico
 Documentação de arquitetura v1.13 · madeira v8, lista de corte R9 · eletrónica v1
 
 [three.js](https://threejs.org) r169 — licença MIT, incluída em `assets/vendor/three/LICENSE`.
+
+## Depois de mexer em `assets/`
+
+Correr `node versao.mjs` antes de guardar. Carimba no `index.html` a versão de cada ficheiro, para o
+browser não juntar ficheiros novos com antigos que tinha guardados.

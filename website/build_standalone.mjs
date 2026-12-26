@@ -43,7 +43,7 @@ const safe = s => s.replace(/<\/script/gi, '<\\/script');
 const html = fs.readFileSync(A('index.html'), 'utf8')
   .replace(/<!-- three\.js servido localmente[\s\S]*?<\/script>/, () => '')
   .replace(/<link rel="stylesheet"[^>]*>/, () => `<style>\n${css}\n</style>`)
-  .replace(/<script type="module" src="assets\/js\/app\.js"><\/script>/, () =>
+  .replace(/<script type="module" src="assets\/js\/app\.js[^"]*"><\/script>/, () =>
     `<script>window.__SAILSAFE_GLB__=${JSON.stringify(glb)};</script>\n`
     + `<script>\n${safe(js)}\n</script>`)
   .replace(/<meta property="og:(?:image|url)"[^>]*>\s*/g, () => '');

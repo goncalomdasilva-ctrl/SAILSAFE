@@ -236,6 +236,7 @@ export class Journey {
     const dist = d0 * (1 + estr * (.55 + .55 * suave(2.2, .8, d0))) + (1 - e) * 1.9 + Math.sin(k * Math.PI) * (this.ch === 2 || this.ch === 3 ? .35 : .1);
     const az = (L('az') + this.userAz) * Math.PI / 180, el = (el0 + this.userEl) * Math.PI / 180;
     const T = [0, 1, 2].map(i => mistura(a.alvo[i], b.alvo[i], k)), c = this.camera;
+    T[0] += estr * .13 * Math.max(0, 1 - Math.max(0, q - 1));      // ao alto, abre espaço para os jatos
     const mexe = CALMO ? 0 : Math.sin(this.t * .6) * .006 + forca * .0018 * Math.sin(this.t * 9.1);
     c.fov = L('fov');
     c.position.set(bx + T[0] + dist * Math.cos(el) * Math.cos(az), Math.max(NIVEL + .055, T[1] + dist * Math.sin(el) + mexe), T[2] + dist * Math.cos(el) * Math.sin(az));

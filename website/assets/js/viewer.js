@@ -4,14 +4,14 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { parte, SUBSYSTEMS } from './data.js';
 import { modelo } from './modelo.js';
 import { material, agua, studioEnvironment } from './materials.js';
-import { aguaDeEstudio, NIVEL } from './mar.js';
+import { aguaDeEstudio, jatosDeEstudio, NIVEL } from './mar.js';
 
 /* Peças que fecham o barco e escondem o que está dentro. "Ver interior"
    torna-as translúcidas; a espuma e o alojamento da bateria quase somem. */
 const CASCA = /^(casco|conves|escotilha|caixa_IP66|caixa_tampa|cintas_caixa|espuma|alojamento|reforco|travessa|apoios)/;
 const MIOLO = /^(espuma|alojamento|reforco|caixa_tampa)/;
 
-const SOBE = .125, RECUA = .72;                        // vista explodida: quanto sobe o centro da imagem (m) e recua a câmara
+const SOBE = .125, RECUA = .72, ATRAS = .17;                        // vista explodida: quanto sobe o centro da imagem (m) e recua a câmara
 
 /* Menos qualidade em ecrãs pequenos ou de toque: sombras e muitos pixels
    custam bateria. Pode ser forçado com window.__SS_MOBILE__ = true/false. */
@@ -74,6 +74,7 @@ export class Viewer {
     chao.rotation.x = -Math.PI / 2; chao.position.y = -.0015; chao.receiveShadow = true; sc.add(chao);
 
     this.agua = aguaDeEstudio(r, NIVEL); this.agua.malha.visible = false; sc.add(this.agua.malha);
+    this.jatos = jatosDeEstudio(NIVEL, LEVE, chave.position); this.jatos.malha.visible = false; sc.add(this.jatos.malha);
     this.ag = agua(-9);
     /* corta pelo casco de bombordo, 1 mm ao lado do eixo: há peças que acabam mesmo em cima dele */
     this.plano = new THREE.Plane(new THREE.Vector3(0, 0, -1), .116);
@@ -134,7 +135,7 @@ export class Viewer {
     if (this.hovered === n) return;
     this.hovered = n; this.canvas.style.cursor = n ? 'pointer' : 'grab'; this._pinta();
   }
-  select(nome) { this.selected = nome; this._pinta(); this.onSelect?.(nome); }
+  select(nome) { this.selected = nome; this._jatos(); this._pinta(); this.onSelect?.(nome); }
 
   _pinta() {
     for (const p of this.parts) {
@@ -156,7 +157,7 @@ export class Viewer {
     on ? this.visible.add(sub) : this.visible.delete(sub);
     this.parts.forEach(p => { p.o.visible = this.visible.has(p.sub); });
     if (this.selected && !this.visible.has(parte(this.selected)?.sub)) this.select(null);
-    this._sombras();
+    this._jatos(); this._sombras();
   }
   /* as peças afastam-se e a câmara recua o mesmo tanto, sem mudar de ângulo */
   setExplode(v) {
@@ -164,10 +165,17 @@ export class Viewer {
     if (this._anim) this.passo(9);
     c.sub(t).multiplyScalar(recuo(v) / recuo(this.explode));
     t.y += (v - this.explode) * SOBE; c.add(t);
-    this.explode = v; this.ground.position.y = -.0015 - .081 * v;
+    this.explode = v; this._jatos(); this.ground.position.y = -.0015 - .081 * v;
     this.parts.forEach(p => p.o.position.copy(p.casa).addScaledVector(p.vai, v)); this._sombras();
   }
-  setWaterline(on) { this.agua.malha.visible = on; this.ground.visible = !on; this.ag.uNivel.value = on ? NIVEL : -9; this._suja(); }
+  setWaterline(on) {
+    if (this._anim) this.passo(9);
+    const d = on === this.agua.malha.visible ? 0 : on ? ATRAS : -ATRAS;      // com água, a imagem abre para os jatos
+    this.camera.position.x += d; this.controls.target.x += d;
+    this.agua.malha.visible = on; this.ground.visible = !on; this.ag.uNivel.value = on ? NIVEL : -9; this._jatos(); this._suja();
+  }
+  /* só com água, o barco inteiro e nada em destaque */
+  _jatos() { this.jatos.malha.visible = this.agua.malha.visible && this.explode < .02 && !this.selected && this.visible.has('propulsion'); }
   setSection(on) {
     this.corte = on; this.ag.uCorte.value = on ? 1 : 0;
     this.parts.forEach(p => {
@@ -187,7 +195,8 @@ export class Viewer {
     /* num ecrã estreito os lados cortam: afasta a câmara */
     const k = Math.max(1, 1.36 / this.camera.aspect) * (1 + RECUA * this.explode), alvo = new THREE.Vector3(0, v === 'top' ? .06 : .10, 0);
     const para = new THREE.Vector3().fromArray(VISTAS[v] || VISTAS.iso).sub(alvo).multiplyScalar(k);
-    alvo.y += SOBE * this.explode; para.add(alvo);
+    alvo.y += SOBE * this.explode; if (this.agua.malha.visible) alvo.x += ATRAS;
+    para.add(alvo);
     if (!anima) { this.camera.position.copy(para); this.controls.target.copy(alvo); this._suja(); return; }
     this._anim = { de: this.camera.position.clone(), para, da: this.controls.target.clone(), alvo, t: 0 };
   }
@@ -198,6 +207,7 @@ export class Viewer {
     if (!w || !h) return;
     this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h;
+    this.jatos.escala(h * this.renderer.getPixelRatio() / (2 * Math.tan(this.camera.fov * Math.PI / 360)));
     this.camera.setViewOffset(w, h, 0, (this.tapado || 0) / 2, w, h);     // também refaz a projeção
     this._suja();
   }
@@ -212,7 +222,7 @@ export class Viewer {
       if (a.t >= 1) this._anim = null;
       this._suja();
     }
-    if (this.agua.malha.visible) { this.agua.avanca(dt); this._suja(); }
+    if (this.agua.malha.visible) { this.agua.avanca(dt); this.jatos.avanca(dt); this._suja(); }
     if (this._rato && this.ready) { const e = this._rato; this._rato = null; this._paira(this._acerta(e)); }
     this.controls.update(dt);
   }
