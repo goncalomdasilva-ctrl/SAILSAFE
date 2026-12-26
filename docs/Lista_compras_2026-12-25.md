@@ -136,3 +136,51 @@ Não encontrado na Mauser:
 - **Módulo MOSFET com optoacoplador.** Já não se compra: faz-se com peças soltas da Mauser (abaixo), para não pagar portes de outra loja.
 - **Cabo de 6 × 0,22 ao metro**: só rolos de 100 m. Alternativa por aprovar: cabo de rede redondo, flexível e de cobre, com 4 a 6 mm de diâmetro. Tem 8 fios, usam-se 6.
 - **Interruptor estanque para 5 A.** O de 12 mm IP65 só aguenta 2 A. Em bancada basta ligar e desligar a ficha XT60.
+
+## 6. Encomenda final (26-12, à noite) — usar esta
+
+Substitui as secções 1 e 5 no que for diferente. Preços e stock lidos pela pesquisa; confirmar no carrinho.
+
+### Mauser, levantar na loja de Lisboa
+
+Rua Engenheiro Manuel Rocha 33, Alvalade. Segunda a sexta, 9h–13h e 14h–18h. 218 435 990. Fechada a 26-12 e a 2-1.
+
+| Peça | Ref. | Qtd | Total |
+| --- | --- | --- | --- |
+| LilyGO T3 LoRa32 868 MHz V1.6.1 | 095-2527 | 2 | 46,40 € |
+| Relé Rayex AM3-12CF | 083-0025 | 2 | 11,12 € |
+| Cabo USB-A para USB-C, 0,5 m | 047-2228 | 1 | 3,39 € |
+| Cabo USB-A para micro-USB, 0,5 m | 047-2624 | 2 | 5,06 € |
+| Cabo de rede CAT6a U/UTP 3 m, **de cobre** (cortar as fichas: faz de cabo de 6 fios) | 015-0564 | 1 | 5,03 € |
+| PC817 | 001-0558 | 3 | 0,63 € |
+| IRFZ44N | 002-0738 | 3 | 3,57 € |
+| 1N4007 | 007-0209 | 10 | 0,98 € |
+| Resistência 330 Ω ¼ W | 104-7570 | 2 | 0,20 € |
+| Resistência 1 kΩ ¼ W (duas em série fazem os 2 kΩ dos divisores) | 104-6018 | 10 | 0,98 € |
+| Resistência 10 kΩ | 104-7048 | 6 | 0,66 € |
+| Condensador 1 µF 50 V | 004-0446 | 5 | 0,70 € |
+| Borne de 3 vias, 5,0 mm | 011-0910 | 4 | 1,32 € |
+| Barra de 20 pinos fêmea 2,54 mm | 012-0086 | 2 | 0,68 € |
+| Barra de 20 pinos macho 2,54 mm | 012-0065 | 1 | 0,23 € |
+| Fita da câmara, 15 vias, 30 cm | 016-0370 | 1 | 2,45 € |
+| **Soma do que tem preço** | | | **83,40 €** |
+| Placa perfurada | 096-1322 | 2 | ver |
+| Espaçador M2,5 × 10 fêmea/macho, latão | 096-4841 | 8 | ver |
+| Terminal Faston 9,5 mm / 6,3 mm | 011-0614 / 011-0387 | 6 + 6 | ver |
+| Manga termorretrátil, vários diâmetros | ver na loja | — | ver |
+
+O cabo CAT6a tem 8 fios de 26 AWG (cerca de 0,14 mm²), mais finos do que os 0,22 mm² previstos. Chega para sinais.
+O fio de 12 AWG já não se compra: há cabo de 6 mm².
+
+### Outros sítios
+
+| O quê | Onde |
+| --- | --- |
+| Câmara Module 3 normal (EAN 5056561803241) | Fnac, com o cartão |
+| Parafusos inox, anilhas, cintas, velcro, fio 2 × 1,5 mm² (3 m), tubo de silicone, borracha de 1,5 mm | Loja de ferragens |
+| Acrílico 3 mm, 64 × 32,5 mm | Loja de acrílicos |
+
+### Sem solução na Mauser, e sem pressa
+
+- Extensão SMA de painel (15 a 20 cm): só para fechar a caixa. Perguntar ao balcão.
+- Interruptor estanque de 5 A que caiba no furo de 12 mm: até lá, liga-se e desliga-se a XT60.
