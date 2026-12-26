@@ -183,7 +183,7 @@ uniform sampler2D uRuido; uniform float uCaminho;
 float larg(float sp) { return .040 + .105 * pow(sp, .72); }
 float jatos(vec2 q) {
   float s = q.x - .40, sp = max(s, 0.), g = (abs(q.y) - .117) / larg(sp);
-  return exp(-g * g) * exp(-sp * .50) * smoothstep(-.03, .02, s) * uForca;
+  return exp(-g * g) * exp(-sp * .50) * smoothstep(-.03, .02, s) * mix(.34, 1., smoothstep(.10, .27, s)) * uForca;     // cheia só onde o jato cai
 }
 vec2 presa(vec2 q) { return vec2((q.x + uCaminho) * .42, q.y) / .62; }
 float ferve(vec2 q, float lod) {
@@ -192,8 +192,12 @@ float ferve(vec2 q, float lod) {
 }
 float cova(vec2 q) {                                   // atrás da popa a água abre, e logo a seguir levanta-se
   float s = q.x - .40, l = (abs(q.y) - .117) / (.052 + .05 * max(s, 0.));
-  return uForca * exp(-l * l) * (-.022 * exp(-pow((s - .05) / .13, 2.)) + .020 * exp(-pow((s - .50) / .24, 2.)));
-}`;
+  return uForca * exp(-l * l) * (-.044 * exp(-pow((s - .10) / .13, 2.)) + .020 * exp(-pow((s - .60) / .24, 2.)));
+}
+/* o jato: sai do bocal (medido no modelo) e cai como qualquer água atirada */
+const vec3 BOCAL = vec3(.5005, .020, .117);
+vec3 vJato() { return vec3(3.3, .60, 0.) * sqrt(max(uForca, .02)); }
+vec3 noJato(float t, float lado) { return vec3(BOCAL.xy, BOCAL.z * lado) + vJato() * t - vec3(0., 4.9 * t * t, 0.); }`;
 const VERT_AGUA = /* glsl */`
 ${COMUM}
 uniform mat4 uInv; uniform vec3 uOlho;
@@ -202,7 +206,7 @@ void main() {
   /* a malha é uma grelha no ecrã projetada na água: fica sempre fina ao pé
      de quem olha e chega ao horizonte sem costura */
   float x = position.x * 2.5 - 1.25;
-  vec4 a = uInv * vec4(x, -1.25, 1., 1.), b = uInv * vec4(x, 1.25, 1., 1.);
+  vec4 a = uInv * vec4(x, -1.7, 1., 1.), b = uInv * vec4(x, 1.25, 1., 1.);
   vec3 da = a.xyz / a.w - uOlho, db = b.xyz / b.w - uOlho;
   float t = da.y >= 0. ? 0. : db.y < 0. ? 1. : da.y / (da.y - db.y);
   vec3 d = mix(da, db, t * position.y);
@@ -322,18 +326,64 @@ void main() {
   #include <colorspace_fragment>
 }`;
 
+/* ---------------------------------------------------------- água dos jatos --
+   Dois tubos por bocal, um dentro do outro: o fio de água e a névoa à volta.
+   position = (ao longo, ângulo, lado), casca = 0 fio, 1 névoa. */
+const DURA = .150;                                     // segundos de voo desenhados
+const VERT_JATO = /* glsl */`
+${COMUM}
+attribute float casca;
+varying vec3 vN, vW; varying vec2 vC; varying float vF, vK, vL;
+void main() {
+  float s = position.x, t = s * ${DURA.toFixed(3)}, a = position.y, lado = position.z;
+  vec3 c = noJato(t, lado), T = normalize(vJato() - vec3(0., 9.8 * t, 0.)), U = normalize(vec3(-T.y, T.x, 0.));
+  vec3 n = cos(a) * U + sin(a) * vec3(0., 0., 1.);
+  float r = mix(.0092 + .021 * pow(s, 1.25), .0105 + .046 * pow(s, .95), casca);
+  float g = textureLod(uRuido, vec2(s * .55 - uT * 2.3 + lado * .31, a * .159 + casca * .37), 1.).r - .5;
+  r *= 1. + g * (.25 + 1.3 * s);
+  c.z += (textureLod(uRuido, vec2(s * .3 - uT * 1.3, lado * .27), 2.).r - .5) * .03 * s;
+  vec4 w = modelMatrix * vec4(c + n * r, 1.);
+  vec2 q = w.xz - uBarco.xy; float h = 0.;
+  for (int i = 0; i < NG; i++) { vec4 o = uG[i]; h += o.z * sin(dot(o.xy, w.xz) + o.w); }
+  vF = smoothstep(-.010, .006, w.y - uNivel - h - cova(q));   // o que já entrou na água deixa de se ver
+  vN = mat3(modelMatrix) * n; vW = w.xyz; vC = vec2(s, a * .159155); vK = casca; vL = lado;
+  gl_Position = projectionMatrix * viewMatrix * w;
+}`;
+const FRAG_JATO = /* glsl */`
+uniform sampler2D uRuido; uniform float uT, uForca; uniform vec3 uSolB;
+varying vec3 vN, vW; varying vec2 vC; varying float vF, vK, vL;
+void main() {
+  vec3 n = normalize(vN), V = normalize(cameraPosition - vW); if (dot(n, V) < 0.) discard; float nv = clamp(dot(n, V), 0., 1.), s = vC.x;
+  /* riscos esticados, a correr à velocidade da água */
+  vec2 w = vec2(s * .50 - uT * ${(.50 / DURA).toFixed(3)} + vL * .23, vC.y);
+  float risca = texture2D(uRuido, w * vec2(1., 2.)).a, fina = texture2D(uRuido, w * vec2(2., 5.) + .37).a, m = texture2D(uRuido, w + .61).r;
+  float p = risca * .55 + fina * .45, cheio = mix(1.25, .55, s) - vK * .62;
+  float a = smoothstep(0., .45, p + cheio - .62 + (m - .5) * .8) * smoothstep(0., mix(.35, .85, vK), nv);
+  a *= vF * smoothstep(1., mix(.80, .60, vK), s) * smoothstep(.04, .25, uForca) * mix(.97, .55, vK);
+  if (a < .004) discard;
+  float luz = max(dot(n, normalize(uSolB)) * .6 + .4, 0.);
+  vec3 c = mix(vec3(.40, .60, .66), vec3(.60, .67, .72), smoothstep(.32, .74, p + s * .22)) * (.70 + .30 * n.y) + vec3(.52, .48, .41) * luz * (.30 + 1.0 * p);
+  gl_FragColor = vec4(c, a);
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
+}`;
+
 /* ------------------------------------------------------------- salpicos -- */
 const VERT_GOTAS = /* glsl */`
-attribute vec4 semente; uniform float uT, uForca, uNivel, uPx; uniform vec3 uBarco; varying float vA;
+${COMUM}
+attribute vec4 semente; uniform float uPx; varying float vA;
 float h(float x) { return fract(sin(x * 91.345) * 47453.545); }
 void main() {
   float ciclo = mix(.26, .52, semente.x), n = floor(uT / ciclo + semente.w * 7.), t = fract(uT / ciclo + semente.w * 7.) * ciclo;
   float a = h(semente.y * 13. + n), b = h(semente.z * 17. + n * 1.7), c = h(semente.w * 29. + n * 2.3);
   float lado = semente.y < .5 ? -1. : 1.; vec3 p, v;
-  if (semente.x > .20) {                               // dos jatos: nascem onde a água branca se levanta
+  if (semente.x > .58) {                               // soltam-se do próprio jato e seguem com ele
+    float o = a * .11; p = noJato(o, lado); p.y -= uNivel; p.yz += (vec2(b, c) - .5) * (.012 + o * .30);
+    v = vJato() * (.8 + .3 * c) + vec3(0., (b - .30) * .75 - 9.8 * o, (c - .5) * .8);
+  } else if (semente.x > .20) {                        // nascem onde o jato cai e a água branca se levanta
     float s = a * a * .55;
-    p = vec3(.50 + s, .012 + .02 * smoothstep(0., .4, s), lado * .117 + (b - .5) * (.03 + s * .16));
-    v = vec3(.9 + c * 1.2, .22 + .60 * b * c, (a - .5) * .42);
+    p = vec3(.70 + s, .012 + .02 * smoothstep(0., .4, s), lado * .117 + (b - .5) * (.03 + s * .16));
+    v = vec3(.9 + c * 1.2, .25 + .85 * b * c, (a - .5) * .42);
   } else {                                             // das proas
     p = vec3(-.36 + a * .10, .008, lado * .117 + sign(b - .5) * (.012 + a * .03));
     v = vec3(1.1 + c * .5, .16 + .34 * c, sign(b - .5) * (.12 + .22 * a));
@@ -437,16 +487,29 @@ export class Mar {
     this.agua.frustumCulled = false; this.agua.renderOrder = 10;
     cena.add(this.agua);
     /* salpicos: a posição sai da fórmula, o processador não toca em nenhuma gota */
-    const ng = leve ? 220 : 640, sem = new Float32Array(ng * 4).map(() => az()), gg = new THREE.BufferGeometry();
+    const ng = leve ? 420 : 1100, sem = new Float32Array(ng * 4).map(() => az()), gg = new THREE.BufferGeometry();
     gg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(ng * 3), 3));
     gg.setAttribute('semente', new THREE.BufferAttribute(sem, 4));
     this.uPx = { value: 800 };
     this.gotas = new THREE.Points(gg, new THREE.ShaderMaterial({
-      uniforms: { uT, uForca: u.uForca, uNivel: u.uNivel, uBarco: u.uBarco, uPx: this.uPx },
+      uniforms: { uT, ...u, uPx: this.uPx },
       vertexShader: VERT_GOTAS, fragmentShader: FRAG_GOTAS, transparent: true, depthWrite: false
     }));
     this.gotas.frustumCulled = false; this.gotas.renderOrder = 12;
     cena.add(this.gotas);
+    /* água a sair dos bocais: quem monta a cena prende-a ao barco */
+    const na = leve ? 26 : 44, nr = leve ? 12 : 20, pj = [], cj = [], ij = [];
+    for (const casca of [0, 1]) for (const lado of [-1, 1]) {
+      const b0 = cj.length;
+      for (let i = 0; i <= na; i++) for (let k = 0; k <= nr; k++) { pj.push(i / na, k / nr * TAU, lado); cj.push(casca); }
+      for (let i = 0; i < na; i++) for (let k = 0; k < nr; k++) { const a = b0 + i * (nr + 1) + k, b = a + nr + 1; ij.push(a, a + 1, b, a + 1, b + 1, b); }
+    }
+    const gj = new THREE.BufferGeometry();
+    gj.setAttribute('position', new THREE.Float32BufferAttribute(pj, 3)); gj.setAttribute('casca', new THREE.Float32BufferAttribute(cj, 1)); gj.setIndex(ij);
+    this.jato = new THREE.Mesh(gj, new THREE.ShaderMaterial({
+      uniforms: { ...u, uSolB: { value: this.solB } }, vertexShader: VERT_JATO, fragmentShader: FRAG_JATO, transparent: true, depthWrite: false, side: THREE.DoubleSide
+    }));
+    this.jato.frustumCulled = false; this.jato.renderOrder = 11;
   }
 
   /* o que só se calcula uma vez (e outra, se o telemóvel deitar fora a memória gráfica) */

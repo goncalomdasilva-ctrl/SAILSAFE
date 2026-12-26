@@ -78,7 +78,7 @@ export class Journey {
     Object.assign(s.shadow.camera, { left: -.62, right: .62, top: .55, bottom: -.55, near: .5, far: 3.5 });
     s.shadow.bias = -.0004; s.shadow.normalBias = .0035; s.shadow.radius = LEVE ? 2 : 3;
     s.target.position.set(0, .1, 0);
-    b.add(s, s.target);
+    b.add(s, s.target, this.mar.jato);
   }
 
   async load(fonte) {

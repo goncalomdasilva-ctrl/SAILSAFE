@@ -3500,3 +3500,21 @@ anterior; as cintas da caixa são a única que continua como proposta.
 #### Próximo passo
 - Encomendar a rádio e os relés, imprimir as peças e mandar a R9 ao carpinteiro.
 - OPEN-019 (reinício do ESP32 encravado) foi adiada pelo Gonçalo. Continua obrigatória antes da água.
+
+---
+
+### 2026-12-26 (sessão 3 — os jatos do site passam a deitar água)
+
+#### Problema
+- No site só havia espuma à superfície. O bocal está 8 mm abaixo da linha de água, por isso não se via
+  água a sair dele. Apontado pelo Gonçalo ao ver o site no telemóvel.
+
+#### Decisão
+- Desenhar o jato a partir do centro do bocal, medido no modelo (Ø20 mm, 20 mm acima do fundo), com
+  trajetória de água atirada ao ar. A espuma forte começa onde o jato cai.
+- A água atrás da popa abre mais com a potência e deixa o bocal a descoberto.
+- **É uma ilustração, não um cálculo:** a velocidade da água, a ligeira subida do jato e a cova atrás da
+  popa foram escolhidas para se ver bem. O que o barco faz mesmo mede-se na água.
+
+#### Verificado
+- Capítulos 0 a 2 em computador e 0 e 1 em telemóvel simulado, sem erros. Sem placa gráfica real.
