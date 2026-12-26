@@ -15,12 +15,13 @@ Z quilha->cima. Convés a z = 146.
 Uso:  python3 build_madeira_v8.py [saida.step]
 Requer: cadquery (pip install cadquery)
 """
+import os
 import sys
 import cadquery as cq
 
 from lista_corte_4mm import EIXO, PECAS, T_ALT, T_COMP, T_LARG
 
-OUT = sys.argv[1] if len(sys.argv) > 1 else "SAILSAFE_madeira_v8.step"
+OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "SAILSAFE_madeira_v8.step")
 
 COR = {
     "contraplacado": cq.Color(0.86, 0.72, 0.50),
@@ -114,10 +115,11 @@ def casco(lado):
     xps = xps.cut(box(254.5, 427.5, 88, 158, 76, 142))   # alojamento da bateria
     xps = xps.cut(box(615, 792, 89.5, 144.5, 20, 142))   # cavidade do motor + ESC
     xps = xps.cut(lon_proa).cut(lon_re)
-    xps = hole_z(xps, 485, 85, 24)                       # passagem dos cabos
     # dois canais abertos por cima, a fazer à mão antes de colar o convés
-    xps = xps.cut(box(473, 615, 74, 100, 118, 142))      # cabo de 6 fios: furo -> cavidade do motor
+    xps = xps.cut(box(473, 615, 74, 100, 118, 142))      # cabo de 6 fios: do furo do convés à cavidade do motor
     xps = xps.cut(box(427.5, 615, 129, 145, 112, 142))   # bateria -> chave de corte -> cavidade do motor
+    xps = xps.cut(box(508, 566, 129, 160, 110, 142))     # alargamento por baixo da chave de corte
+    xps = xps.cut(box(748, 792, 92, 142, 4, 142))        # motor e camisa: até à pele do fundo
     p["XPS_nucleo"] = xps
 
     # proa X 0..200: cunha com 4 faces planas, pele de 4 mm por fora
@@ -198,22 +200,34 @@ def cil_x(x0, x1, d, y=117, z=EIXO):
     return cq.Workplane("YZ").center(y, z).circle(d / 2).extrude(x1 - x0).translate((x0, 0, 0))
 
 
+def cone_x(x0, x1, d0, d1, y=117, z=EIXO):
+    return cq.Workplane(cq.Solid.makeCone(d0 / 2, d1 / 2, x1 - x0, cq.Vector(x0, y, z), cq.Vector(1, 0, 0)))
+
+
 def motor_e_jato():
     """formas simplificadas, com medidas do jato e de fotografias; só referência."""
     x = 805                                            # ponta do motor, 1 mm para lá da P4
-    motor = cil_x(x - 41, x, 24)
-    camisa = cil_x(x - 32, x - 5, 32).cut(cil_x(x - 32, x - 5, 24))
-    bico = box(x - 16, x - 9.5, 113.75, 120.25, EIXO + 15, EIXO + 23)
+    motor = cil_x(x - 41, x, 24).edges("<X").chamfer(1)
+    # camisa D24-L25: duas abas de 32 com uma cintura no meio, como nas fotografias
+    camisa = (cil_x(x - 32, x - 21.5, 32).union(cone_x(x - 21.5, x - 20, 32, 28)).union(cil_x(x - 20, x - 15.5, 28))
+              .union(cone_x(x - 15.5, x - 14, 28, 32)).union(cil_x(x - 14, x - 5, 32)).cut(cil_x(x - 32, x - 5, 24)))
+    # os dois cotovelos de latão. O "Out" (do lado do jato) vira para a frente, como na fotografia; o
+    # outro vem virado para o jato e aqui está rodado para cima, senão o tubo batia na P5.
+    bicos = (box(x - 16, x - 9.5, 113.75, 120.25, EIXO + 15, EIXO + 23)
+             .union(cil_x(x - 23, x - 16, 4.4, z=EIXO + 19.6))
+             .union(box(x - 26.6, x - 20.6, 95, 102, EIXO - 3, EIXO + 3))
+             .union(cq.Workplane("XY").circle(2.2).extrude(7).translate((x - 23.6, 98, EIXO + 3))))
     b = EIXO - 17                                      # base do jato
     chapa = (box(x, x + 3, 102.5, 131.5, b, EIXO).union(cil_x(x, x + 3, 29).intersect(
         box(x, x + 3, 100, 134, EIXO, b + 30))))
     alma = box(x + 3, x + 58, 115.5, 118.5, b, b + 30).cut(box(x + 3, x + 24, 110, 124, EIXO - 6, EIXO + 6))
-    conduta = (cq.Workplane("XZ").polyline([(x + 20, b), (x + 103, b), (x + 103, EIXO + 4), (x + 58, EIXO + 8),
+    conduta = (cq.Workplane("XZ").polyline([(x + 20, b), (x + 90, b), (x + 90, EIXO + 5), (x + 58, EIXO + 8),
                                             (x + 58, EIXO)]).close().extrude(24).translate((0, 129, 0)))
     jato = (chapa.union(alma).union(conduta).union(box(x, x + 95, 102.5, 131.5, b, b + 3))
-            .union(cil_x(x + 24, x + 60, 10)).union(cil_x(x + 55, x + 92, 28, z=b + 15))
-            .union(cil_x(x + 92, x + 102, 20, z=b + 15)))
-    return {"motor": motor, "camisa": camisa.union(bico), "jato": jato, "acoplador": cil_x(x + 5, x + 24, 9)}
+            .union(cil_x(x + 24, x + 60, 10)).union(cil_x(x + 55, x + 91, 28, z=b + 15))
+            .union(cone_x(x + 91, x + 103, 25, 18, z=b + 15)).cut(cil_x(x + 86, x + 110, 14, z=b + 15)))
+    jato = jato.union(cq.Workplane("XY").circle(1.8).extrude(9).translate((x + 71, 117, b + 28.6)))   # saída de água, por confirmar
+    return {"motor": motor, "camisa": camisa, "bicos": bicos, "jato": jato, "acoplador": cil_x(x + 5, x + 24, 9)}
 
 
 def tampa_jato():

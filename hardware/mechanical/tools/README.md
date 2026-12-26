@@ -40,8 +40,23 @@ Madeira de 4 mm (a geometria que está a ser construída):
 |---|---|---|
 | `lista_corte_4mm.py` | tabela única das peças; escreve o PDF do carpinteiro e o CSV | `reportlab` |
 | `build_madeira_v8.py` | modelo montado (STEP e GLB); lê as aberturas dessa tabela | `cadquery` |
-| `build_eletronica_v1.py` | câmara, rádio, antena, relés, bucins e cabos, nas coordenadas do barco | `cadquery` |
+| `build_eletronica_v1.py` | componentes e cabos da eletrónica, nas coordenadas do barco; escreve STEP, GLB, `Lista_de_fios.csv` e as peças a imprimir | `cadquery` |
+| `pecas_eletronica.py` | biblioteca usada pelo anterior: desenho de cada componente, com portas onde os fios ligam, e dos cabos | `cadquery` |
+| `confere_eletronica.py` | cada fio toca numa peça em cada ponta, nenhum atravessa outro, a madeira ou a espuma, nenhuma curva é apertada de mais | `cadquery` |
 | `ver_3d.py` + `ver_3d.html` | página 3D leve, num só ficheiro, a partir dos dois modelos | `cadquery` |
+
+Depois de mexer na madeira ou na eletrónica, correr por esta ordem (cerca de um minuto ao todo):
+
+```bash
+cd hardware/mechanical
+python3 tools/build_madeira_v8.py        # só se a madeira mudou
+cp SAILSAFE_madeira_v8.step madeira_corte_4mm/02_Modelo_montado_v8.step
+python3 tools/build_eletronica_v1.py
+python3 tools/confere_eletronica.py      # tem de acabar em "0 erros"
+python3 tools/ver_3d.py                  # escreve madeira_corte_4mm/05_Barco_em_3D.html
+```
+
+Modelo de conceito, anterior à madeira de 4 mm:
 
 ```bash
 cd hardware/mechanical

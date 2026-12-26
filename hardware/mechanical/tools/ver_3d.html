@@ -3,254 +3,809 @@
 <head>
 <meta charset="utf-8">
 <title>SAILSAFE em 3D</title>
-<meta name="claude:search" content="Modelo 3D do catamarã SAILSAFE em contraplacado de 4 mm. Roda-se com o dedo ou o rato, abre-se por dentro, vê-se a eletrónica, a câmara, a antena, os bucins e o caminho dos cabos, e separam-se as peças. Tocar numa peça mostra o nome e as medidas. Visualizador 3D, vista explodida, modelo CAD.">
+<meta name="claude:search" content="Modelo 3D do catamarã autónomo SAILSAFE, com madeira, metal e sombras realistas. Roda-se com o dedo ou o rato e abre-se a caixa estanque, a chave de corte e o motor. Cada fio vai de ficha a ficha e, ao tocar-lhe, diz de onde vem, para onde vai, a secção e o comprimento. Visualizador 3D, vista explodida, modelo CAD.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
-:root{color-scheme:light}
+:root{color-scheme:light dark;--fundo:light-dark(#f1efeb,#1d1d1c);--tinta:light-dark(#161615,#f2f1ed);--fraco:light-dark(#5d5b56,#aeaca6);--risco:light-dark(#d3d0ca,#3d3c3a);--placa:light-dark(#fff,#2a2a28);--marca:#ffe100}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%}
-body{display:flex;flex-direction:column;height:100dvh;font:16px/1.4 system-ui,sans-serif;color:#1d2429;background:#fff}
-#v{flex:1;min-height:0;position:relative;overflow:hidden;background:#eef1f3}
+body{display:flex;flex-direction:column;background:var(--fundo);color:var(--tinta);font:16px/1.4 "Helvetica Neue",Arial,system-ui,sans-serif;overflow:hidden}
+main{flex:1;min-height:0;position:relative;overflow:hidden}
 canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
-#info{flex:none;height:64px;padding:0 14px;display:flex;align-items:center;font-weight:600;border-top:1px solid #d5dbe0}
-nav{flex:none;display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 12px}
-nav i{flex-basis:100%;height:0}
-button{font:inherit;font-size:15px;min-height:44px;padding:0 13px;border:1px solid #b8c1c8;border-radius:8px;background:#fff;color:#1d2429;cursor:pointer}
-button[aria-pressed=true]{background:#1f3a5f;border-color:#1f3a5f;color:#fff}
-button:focus-visible{outline:3px solid #7aa7dd;outline-offset:1px}
-.et{position:absolute;left:0;top:0;padding:3px 7px;border:1px solid #8b959c;border-radius:6px;background:#fff;font-size:13px;font-weight:600;white-space:nowrap;pointer-events:none;display:none}
-@media(max-width:600px){.et{font-size:10px;padding:2px 5px}}
+canvas:active{cursor:grabbing}
+canvas:focus-visible{outline:3px solid var(--tinta);outline-offset:-3px}
+header{position:absolute;left:0;top:0;right:0;padding:12px 16px 24px;pointer-events:none;background:linear-gradient(var(--fundo) 45%,transparent)}
+h1{margin:0;font-size:22px;line-height:1.1;letter-spacing:-.01em}
+header p{margin:3px 0 0;font-size:14px;line-height:1.3;color:var(--fraco)}
+svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+svg path{fill:none;stroke:var(--tinta);stroke-width:1;opacity:.65}
+svg circle{fill:var(--marca);stroke:var(--tinta);stroke-width:1}
+#nomes button{position:absolute;left:0;top:0;min-height:0;height:24px;padding:0 7px;border:1px solid var(--tinta);border-radius:3px;font-size:13px;line-height:1;white-space:nowrap}
+#nomes,svg{transition:opacity .15s}
+.anda #nomes,.anda svg{opacity:0;pointer-events:none}
+#info{flex:none;height:76px;padding:8px 16px 0;border-top:1px solid var(--risco);overflow:auto;font-size:14px;line-height:1.35;color:var(--fraco)}
+#info b{display:block;font-size:16px;color:var(--tinta)}
+nav{flex:none;display:flex;flex-wrap:wrap;gap:6px;padding:8px 16px 14px}
+nav span{flex-basis:100%;height:0}
+button{font:inherit;font-size:15px;min-height:44px;padding:0 13px;border:1px solid var(--risco);border-radius:4px;background:var(--placa);color:var(--tinta);cursor:pointer}
+button[aria-pressed=true]{background:var(--marca);border-color:#161615;color:#161615;font-weight:600}
+button:focus-visible{outline:3px solid var(--tinta);outline-offset:2px}
+@media(min-width:1000px){button{font-size:14px;padding:0 11px}nav{align-items:center}nav span{flex:1;height:auto}#info{height:64px}}
+@media(max-width:480px){button{padding:0 10px}nav{gap:5px}h1{font-size:19px}}
+@media(prefers-reduced-motion:reduce){#nomes,svg{transition:none}}
 </style>
 </head>
 <body>
-<div id="v"><canvas id="c" aria-label="Modelo 3D do barco"></canvas></div>
-<div id="info" role="status">A abrir o modelo…</div>
-<nav>
-<button data-m="fora">Montado</button><button data-m="dentro">Por dentro</button><button data-m="espuma">Com espuma</button><button data-m="cabos">Cabos</button><button data-m="pecas">Peças separadas</button><i></i>
-<button data-v="tras">De trás</button><button data-v="frente">Da frente</button><button data-v="cima">De cima</button><button data-v="jato">Jato</button>
+<main id="v">
+<canvas id="c" tabindex="0" aria-label="Modelo 3D do barco. As setas rodam, mais e menos aproximam."></canvas>
+<header id="cab"><h1>SAILSAFE</h1><p id="legenda">A abrir o modelo…</p></header>
+<svg id="riscos" aria-hidden="true"></svg><div id="nomes"></div>
+</main>
+<div id="info" role="status"></div>
+<nav aria-label="O que ver e de onde">
+<button data-m="fora">Montado</button><button data-m="dentro">Por dentro</button><button data-m="caixa">Caixa</button><button data-m="chave">Chave</button><button data-m="motor">Motor</button><button data-m="cabos">Cabos</button><button data-m="espuma">Espuma</button><button data-m="pecas">Peças</button><span></span>
+<button data-v="tras">Trás</button><button data-v="frente">Frente</button><button data-v="cima">Cima</button><button data-v="jato">Jato</button><button id="bn" aria-pressed="false">Nomes</button>
 </nav>
 <script>
 {
-const PECAS = "@PECAS@";
-const NOMES = "@NOMES@";
-const DADOS = "@DADOS@";
-const AJUDA = 'Toca numa peça para ver o nome e as medidas.';
-const info = document.getElementById('info'), caixa = document.getElementById('v'), tela = document.getElementById('c');
-const REDUZ = matchMedia('(prefers-reduced-motion: reduce)').matches;
-addEventListener('error', e => { info.textContent = 'Não consegui abrir o modelo: ' + e.message; });
+const D = "@MODELO@";
+const MALHAS = "@MALHAS@";
 
-// ---------------------------------------------------------------- vetores
+const $ = i => document.getElementById(i), info = $('info'), caixa = $('v'), tela = $('c'), legenda = $('legenda');
+const REDUZ = matchMedia('(prefers-reduced-motion: reduce)').matches;
+addEventListener('error', e => { legenda.textContent = 'Não consegui abrir o modelo: ' + e.message; });
+
+// ================================================================ vetores
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 const soma = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k];
 const vet = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const esc = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-const uni = a => { const m = Math.hypot(...a) || 1; return [a[0] / m, a[1] / m, a[2] / m]; };
+const uni = a => { const m = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / m, a[1] / m, a[2] / m]; };
+const lado = a => uni(vet(a, Math.abs(a[2]) < .9 ? [0, 0, 1] : [1, 0, 0]));
 
-// ------------------------------------------------- ler a malha (0,1 mm)
-const bytes = Uint8Array.from(atob(DADOS), c => c.charCodeAt(0));
+// ======================================== a malha, feita a partir das medidas
+// cada vértice: posição (3 x 4 bytes), normal e cota na espessura (4), cor e material (4), peça (2), folga (2)
+const VIDRO = 6, MADEIRA = 8;
+let nv = 0, cap = 1 << 17, vf, vi, vu, vh, cor = [0, 0, 0, 0], peca = 0, sy = 1;
+const vistas4 = b => { vf = new Float32Array(b); vi = new Int8Array(b); vu = new Uint8Array(b); vh = new Uint16Array(b); };
+vistas4(new ArrayBuffer(cap * 24));
+const lista = () => ({n: 0, a: new Uint32Array(1 << 18)});
+const opaco = lista(), vidro = lista(), riscos = [], textos = [];
+
+function ponto(x, y, z, a, b, c, esp = 0) {
+  if (nv === cap) { const v = vf; cap *= 2; vistas4(new ArrayBuffer(cap * 24)); vf.set(v); }
+  const f = nv * 6, q = nv * 24;
+  vf[f] = x; vf[f + 1] = y * sy; vf[f + 2] = z;
+  vi[q + 12] = a * 127; vi[q + 13] = b * sy * 127; vi[q + 14] = c * 127; vi[q + 15] = esp;
+  vu[q + 16] = cor[0]; vu[q + 17] = cor[1]; vu[q + 18] = cor[2]; vu[q + 19] = cor[3]; vh[nv * 12 + 10] = peca;
+  return nv++;
+}
+function tri(a, b, c) {                              // vira cada triângulo para o lado das normais
+  const A = a * 6, B = b * 6, C = c * 6, q = a * 24 + 12, r = b * 24 + 12, s = c * 24 + 12;
+  const ux = vf[B] - vf[A], uy = vf[B + 1] - vf[A + 1], uz = vf[B + 2] - vf[A + 2], wx = vf[C] - vf[A], wy = vf[C + 1] - vf[A + 1], wz = vf[C + 2] - vf[A + 2];
+  const k = (uy * wz - uz * wy) * (vi[q] + vi[r] + vi[s]) + (uz * wx - ux * wz) * (vi[q + 1] + vi[r + 1] + vi[s + 1]) + (ux * wy - uy * wx) * (vi[q + 2] + vi[r + 2] + vi[s + 2]);
+  const L = cor[3] === VIDRO ? vidro : opaco;
+  if (L.n + 3 > L.a.length) { const v = L.a; L.a = new Uint32Array(v.length * 2); L.a.set(v); }
+  L.a[L.n++] = a; L.a[L.n++] = k < 0 ? c : b; L.a[L.n++] = k < 0 ? b : c;
+}
+const quad = (a, b, c, d) => { tri(a, b, c); tri(a, c, d); };
+
+function bloco(c, X, Z, dim, r) {                    // caixa com as arestas boleadas: 24 vértices
+  const E = [X, vet(Z, X), Z], h = dim.map(x => x / 2), b = nv;
+  for (let e = 0; e < 3; e++) for (const s of [-1, 1]) for (const u of [-1, 1]) for (const w of [-1, 1]) {
+    const f = (e + 1) % 3, g = (e + 2) % 3, n = E[e];
+    let p = soma(c, n, s * h[e]);
+    p = soma(p, E[f], u * (h[f] - r)); p = soma(p, E[g], w * (h[g] - r));
+    ponto(...p, n[0] * s, n[1] * s, n[2] * s);
+  }
+  const V = (e, s, u, w) => b + e * 8 + (s > 0 ? 4 : 0) + (u > 0 ? 2 : 0) + (w > 0 ? 1 : 0);
+  for (let e = 0; e < 3; e++) for (const s of [-1, 1]) quad(V(e, s, -1, -1), V(e, s, 1, -1), V(e, s, 1, 1), V(e, s, -1, 1));
+  if (r < .02) return;
+  for (let e = 0; e < 3; e++) for (const s of [-1, 1]) for (const u of [-1, 1])       // aresta entre a face e e a face e+1
+    quad(V(e, s, u, -1), V(e, s, u, 1), V((e + 1) % 3, u, 1, s), V((e + 1) % 3, u, -1, s));
+  for (const x of [-1, 1]) for (const y of [-1, 1]) for (const z of [-1, 1]) tri(V(0, x, y, z), V(1, y, z, x), V(2, z, x, y));
+}
+const cilindros = d => d < 1 ? 6 : d < 2.6 ? 8 : d < 5 ? 12 : d < 13 ? 18 : 28;
+function rolo(p, e, d, d2, h) {                       // cilindro ou cone, com um chanfro fino nas pontas
+  const n = cilindros(Math.max(d, d2)), u = lado(e), w = vet(e, u), r = d / 2, s = d2 / 2, k = (r - s) / h, m = Math.hypot(1, k);
+  const c = d > 2.2 ? Math.min(.35, h * .25, Math.min(r, s) * .25) : 0, b = nv;
+  for (let i = 0; i < n; i++) {
+    const a = 2 * Math.PI * i / n, v = [0, 1, 2].map(j => u[j] * Math.cos(a) + w[j] * Math.sin(a)), t = [0, 1, 2].map(j => (v[j] + e[j] * k) / m);
+    ponto(...soma(p, v, r - c), -e[0], -e[1], -e[2]);
+    ponto(...soma(soma(p, v, r), e, c), ...t);
+    ponto(...soma(soma(p, v, s), e, h - c), ...t);
+    ponto(...soma(soma(p, v, s - c), e, h), ...e);
+  }
+  for (let i = 0; i < n; i++) {
+    const a = b + 4 * i, q = b + 4 * ((i + 1) % n);
+    quad(a + 1, q + 1, q + 2, a + 2);
+    if (c) { quad(a, q, q + 1, a + 1); quad(a + 2, q + 2, q + 3, a + 3); }
+    if (i > 1) { tri(b, a - 4, a); tri(b + 3, a - 1, a + 3); }
+  }
+}
+function fio(d, q) {                                   // tubo ao longo da linha do cabo, sem torcer
+  const n = d > 4 ? 12 : d > 2.5 ? 10 : 7, L = [[q[0] / 10, q[1] / 10, q[2] / 10]], b = nv, r = d / 2;
+  for (let i = 3; i < q.length; i += 3) L.push(soma(L[L.length - 1], [q[i], q[i + 1], q[i + 2]], .1));
+  const T = L.map((p, i) => uni(soma(i ? uni(sub(p, L[i - 1])) : [0, 0, 0], i < L.length - 1 ? uni(sub(L[i + 1], p)) : [0, 0, 0])));
+  let u = lado(T[0]);
+  L.forEach((p, i) => {
+    u = uni(soma(u, T[i], -esc(u, T[i])));
+    const w = vet(T[i], u);
+    for (let j = 0; j < n; j++) {
+      const a = 2 * Math.PI * j / n, v = [0, 1, 2].map(k => u[k] * Math.cos(a) + w[k] * Math.sin(a));
+      ponto(...soma(p, v, r), ...v);
+    }
+    if (i) for (let j = 0; j < n; j++) quad(b + (i - 1) * n + j, b + (i - 1) * n + (j + 1) % n, b + i * n + (j + 1) % n, b + i * n + j);
+  });
+  for (const [i, s] of [[0, -1], [L.length - 1, 1]]) {
+    const c = nv;
+    for (let j = 0; j < n; j++) { const f = (b + i * n + j) * 6; ponto(vf[f], vf[f + 1] * sy, vf[f + 2], T[i][0] * s, T[i][1] * s, T[i][2] * s); }
+    for (let j = 2; j < n; j++) tri(c, c + j - 1, c + j);
+  }
+}
+const bin = Uint8Array.from(atob(MALHAS), c => c.charCodeAt(0)).buffer, onde = new Map();
 let pos = 0;
-const ler = (T, n) => { const r = new T(bytes.buffer, pos, n); pos += n * 2; return r; };
-const pecas = PECAS.map(([grupo, nome, ref, tipo, cor, d, nv, nt, nl]) => {
-  const v = ler(Int16Array, nv * 3), t = ler(Uint16Array, nt * 3), l = ler(Uint16Array, nl * 2);
-  const P = i => [v[i * 3] / 10, v[i * 3 + 1] / 10, v[i * 3 + 2] / 10];
-  const pts = Array.from({length: nv}, (_, i) => P(i));
-  const min = [1e9, 1e9, 1e9], max = [-1e9, -1e9, -1e9];
-  for (const p of pts) for (let k = 0; k < 3; k++) { min[k] = Math.min(min[k], p[k]); max[k] = Math.max(max[k], p[k]); }
-  return {grupo, nome, ref, tipo, d, pts, t, l, min, max, ver: true,
-          cor: [0, 2, 4].map(i => parseInt(cor.slice(i, i + 2), 16) / 255)};
+for (const p of D.partes) if (Array.isArray(p[5])) for (const f of p[5]) if (f[0] === 2) { onde.set(f, pos); pos += f[2] * 6 + f[3] * 6 + f[4] * 4; }
+function forma(f) {                                    // madeira e peças de forma livre: vêm com a malha feita
+  const o = onde.get(f), v = new Int16Array(bin, o, f[2] * 3), t = new Uint16Array(bin, o + f[2] * 6, f[3] * 3), l = new Uint16Array(bin, o + f[2] * 6 + f[3] * 6, f[4] * 2);
+  const nt = f[3], N = new Float32Array(nt * 3), U = new Float32Array(nt * 3), de = new Int32Array(f[2] + 1), em = new Int32Array(nt * 3);
+  for (let i = 0; i < nt; i++) {
+    const a = t[i * 3] * 3, b = t[i * 3 + 1] * 3, c = t[i * 3 + 2] * 3;
+    const n = vet([v[b] - v[a], v[b + 1] - v[a + 1], v[b + 2] - v[a + 2]], [v[c] - v[a], v[c + 1] - v[a + 1], v[c + 2] - v[a + 2]]), u = uni(n);
+    for (let k = 0; k < 3; k++) { N[i * 3 + k] = n[k]; U[i * 3 + k] = u[k]; de[t[i * 3 + k] + 1]++; }
+  }
+  for (let i = 0; i < f[2]; i++) de[i + 1] += de[i];
+  const vai = de.slice();
+  for (let i = 0; i < nt * 3; i++) em[vai[t[i]]++] = i / 3 | 0;
+  const fino = cor[3] >= MADEIRA ? (cor[3] - MADEIRA) / 3 | 0 : -1, feitos = Array.from({length: f[2]}, () => []);
+  let m0 = 1e9;
+  if (fino >= 0) for (let i = fino; i < v.length; i += 3) m0 = Math.min(m0, v[i]);
+  const id = [0, 0, 0];
+  for (let i = 0; i < nt; i++) {
+    for (let k = 0; k < 3; k++) {
+      const j = t[i * 3 + k], n = [0, 0, 0];           // arredonda só as dobras suaves (tubos, furos, cantos)
+      for (let e = de[j]; e < de[j + 1]; e++) {
+        const g = em[e] * 3;
+        if (U[g] * U[i * 3] + U[g + 1] * U[i * 3 + 1] + U[g + 2] * U[i * 3 + 2] > .64) { n[0] += N[g]; n[1] += N[g + 1]; n[2] += N[g + 2]; }
+      }
+      const u = uni(n), h = feitos[j].find(h => Math.abs(h[0] - u[0]) + Math.abs(h[1] - u[1]) + Math.abs(h[2] - u[2]) < .02);
+      if (h) id[k] = h[3];
+      else { id[k] = ponto(v[j * 3] / 20, v[j * 3 + 1] / 20, v[j * 3 + 2] / 20, ...u, fino >= 0 ? Math.min(127, (v[j * 3 + fino] - m0) / 2) : 0); feitos[j].push([...u, id[k]]); }
+    }
+    tri(id[0], id[1], id[2]);
+  }
+  for (const i of l) riscos.push(v[i * 3] / 20, v[i * 3 + 1] / 20 * sy, v[i * 3 + 2] / 20, peca);
+}
+const FAZ = [
+  f => bloco([f[2], f[3], f[4]], D.eixos[f[5]], D.eixos[f[6]], [f[7], f[8], f[9]], f[10]),
+  f => rolo([f[2], f[3], f[4]], D.eixos[f[5]], f[6], f[7], f[8]),
+  f => forma(f),
+  f => { const u = D.eixos[f[5]], v = D.eixos[f[6]].slice(), n = vet(u, v); v[1] *= sy; n[1] *= sy; textos.push({t: f[1], c: [f[2], f[3] * sy, f[4]], u: vet(v, n), v, n, l: f[7], a: f[8], tinta: f[9], fundo: f[10], peca}); },
+  f => fio(f[2], f[3])];
+const pecas = D.partes.map(([nome, tipo, titulo, nota, d, formas], i) => {
+  const igual = typeof formas === 'number';
+  peca = i; sy = igual ? -1 : 1;
+  const p = {i, nome, tipo, titulo, nota, d, v0: nv, o0: opaco.n, g0: vidro.n, min: [1e9, 1e9, 1e9], max: [-1e9, -1e9, -1e9], est: 1};
+  for (const f of igual ? D.partes[formas][5] : formas) { if (f[0] !== 3) cor = D.cores[f[1]]; FAZ[f[0]](f); }
+  p.o1 = opaco.n; p.g1 = vidro.n;
+  for (let v = p.v0; v < nv; v++) for (let k = 0; k < 3; k++) { const x = vf[v * 6 + k]; if (x < p.min[k]) p.min[k] = x; if (x > p.max[k]) p.max[k] = x; }
+  return p;
 });
-const tri = [], lin = [];
-for (const p of pecas) {
-  const ns = [], em = p.pts.map(() => []);
-  for (let i = 0; i < p.t.length; i += 3) {
-    const [a, b, c] = [p.pts[p.t[i]], p.pts[p.t[i + 1]], p.pts[p.t[i + 2]]], n = uni(vet(sub(b, a), sub(c, a)));
-    for (let k = 0; k < 3; k++) em[p.t[i + k]].push(n);
-    ns.push(n);
-  }
-  p.t0 = tri.length / 6; p.l0 = lin.length / 3;
-  for (let i = 0; i < p.t.length; i++) {
-    const n = ns[i / 3 | 0];                       // arredonda só as dobras suaves (tubos, furos)
-    tri.push(...p.pts[p.t[i]], ...uni(em[p.t[i]].reduce((s, m) => esc(m, n) > .64 ? soma(s, m) : s, [0, 0, 0])));
-  }
-  for (const i of p.l) lin.push(...p.pts[i]);
-}
+const porNome = new Map(pecas.map(p => [p.nome, p]));
+// chão: um quadrado muito grande, na última linha da tabela das peças
+peca = pecas.length; sy = 1; cor = [0, 0, 0, 255];
+const chao0 = opaco.n;
+{ const a = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([x, y]) => ponto(500 + x * 9000, y * 9000, 0, 0, 0, 1)); quad(...a); }
+const nOpaco = chao0, nTudo = opaco.n;
 
-// ---------------------------------------------------------------- WebGL
-const gl = tela.getContext('webgl', {antialias: true, alpha: false}) || tela.getContext('experimental-webgl');
-let pr, U, bT, bL;
+// =============================================================== shaders
+const TOM = `
+vec3 tom(vec3 x){x*=.62;x=clamp(x*(2.51*x+.03)/(x*(2.43*x+.59)+.14),0.,1.);return pow(x,vec3(1./2.2));}`;
+const VS = `#version 300 es
+precision highp float;precision highp sampler2D;
+layout(location=0) in vec3 p;layout(location=1) in vec4 n;layout(location=2) in vec4 c;layout(location=3) in float id;layout(location=4) in vec2 uv;
+uniform mat4 M;uniform sampler2D T;uniform float fantasma;
+out vec3 P,Q,N;out float E;out vec2 W;flat out vec4 C;flat out vec2 S;
+void main(){
+  vec4 t=texelFetch(T,ivec2(int(id+.5),0),0);
+  Q=p;P=p+t.xyz;N=n.xyz;E=n.w*12.7;C=c;W=uv;S=vec2(t.w,fract(sin(id*12.9898)*43758.5453));
+  bool ver=fantasma>.5?t.w>2.5:t.w>.5&&t.w<2.5;
+  gl_Position=ver?M*vec4(P,1.):vec4(2.,2.,2.,1.);
+}`;
+const FS = `#version 300 es
+precision highp float;precision highp int;precision highp sampler2D;precision highp sampler2DShadow;precision highp sampler2DArrayShadow;
+in vec3 P,Q,N;in float E;in vec2 W;flat in vec4 C;flat in vec2 S;
+uniform vec3 olho,LK,fundo,fundoS;uniform mat4 MK;uniform sampler2DShadow SK;uniform float eK,direto,camada,forca;
+uniform sampler2D R,A;
+#if CEU
+uniform mat4 MC[8];uniform vec3 LC[8];uniform int nC;uniform sampler2DArrayShadow SC;uniform float eC;
+#endif
+out vec4 cor;
+${TOM}
+float fora(vec3 q){return step(q.x,0.)+step(1.,q.x)+step(q.y,0.)+step(1.,q.y);}
+float le(vec3 q){return textureGrad(SK,q,vec2(0.),vec2(0.));}
+float sombraK(vec3 n){
+  vec3 q=(MK*vec4(P+n*eK*1.7,1.)).xyz;q.z=min(q.z,.9999);
+  if(fora(q)>.5)return 1.;
+  if(direto<.5)return le(q);
+  float e=1.3/float(textureSize(SK,0).x);
+  return .25*(le(q+vec3(-.6,-1.,0.)*e)+le(q+vec3(1.,-.6,0.)*e)+le(q+vec3(.6,1.,0.)*e)+le(q+vec3(-1.,.6,0.)*e));
+}
+vec3 estudio(vec3 r,float g){                          // o que um metal ou um verniz reflete: chão escuro, paredes claras e um painel de luz
+  vec3 c=mix(vec3(.16,.155,.15),vec3(.60,.61,.63),smoothstep(-.3-g,.3+g,r.z));
+  vec2 h=r.xy/(abs(r.z)+.3);
+  float b=smoothstep(.95+g,.55-g*.6,max(abs(h.x*.8-.25),abs(h.y-.2)*1.5))*smoothstep(-.1,.35,r.z);
+  return c+vec3(1.9,1.88,1.82)*b*(1.-.55*g);
+}
+vec2 plano(vec3 q,vec3 n){vec3 a=abs(n);return a.z>a.x&&a.z>a.y?q.xy:a.x>a.y?q.yz:q.xz;}
+#if SIMPLES
+void main(){                                           // para computadores sem placa gráfica: menos contas por ponto, a mesma luz
+  vec3 n=normalize(N);int m=int(C.w*255.+.5);
+  if(camada>.5&&camada<1.5){cor=vec4(.93,.85,.75,.10);return;}
+  if(camada>1.5){cor=vec4(C.rgb,S.x>1.5?.4:.2);return;}
+  float nl=max(dot(n,LK),0.),k=nl>0.?sombraK(n):0.;
+  if(m==255){float r=(1.55*LK.z*k+1.)/(1.55*LK.z+1.);cor=vec4(fundoS*mix(1.,sqrt(r),forca*.3),1.);return;}
+  vec3 a=C.rgb;
+  if(m==254)a=texture(A,W).rgb;
+  else if(m>=8){int f=(m-8)/3,v=(m-8)%3;vec3 q=Q;a=vec3(.785,.655,.49)*(.86+.24*texture(R,vec2(q[v]*.0024+S.y*3.,q[3-f-v]*.05)).g);if(abs(N[f])<.5)a*=.82;}
+  if(S.x>1.5)a=mix(a,vec3(.2,.55,1.),.6);
+  cor=vec4(min(vec3(1.),a*sqrt(.36+.38*(.5+.5*n.z)+.95*nl*k)),1.);
+}
+#else
+void main(){
+  vec3 n=normalize(N),V=normalize(olho-P);
+  if(dot(n,V)<0.&&camada>.5)n=-n;
+  int m=int(C.w*255.+.5);
+  if(camada>.5&&camada<1.5){                           // madeira transparente
+    float f=pow(1.-abs(dot(n,V)),2.);
+    cor=vec4(pow(vec3(.80,.58,.40),vec3(2.2))*1.5,.07+.16*f);
+    if(direto>.5)cor.rgb=tom(cor.rgb);return;
+  }
+  if(camada>1.5){                                      // plástico transparente
+    float f=pow(1.-abs(dot(n,V)),3.);
+    vec3 c=mix(pow(C.rgb,vec3(2.2))*1.3,estudio(reflect(-V,n),.03),.55);
+    if(S.x>1.5)c=mix(c,vec3(.02,.35,1.6),.7);
+    cor=vec4(c,.10+.55*f+(S.x>1.5?.2:0.));
+    if(direto>.5)cor.rgb=tom(cor.rgb);return;
+  }
+  vec3 a=C.rgb;float g=.45,metal=0.,br=1.;
+  if(m>=8&&m<17){                                      // contraplacado: veio na face, folhas na borda
+    int fino=(m-8)/3,veio=(m-8)%3,o=3-fino-veio;vec3 q=Q;
+    float v=q[veio]+S.y*613.,t=q[o]+S.y*977.,on=texture(R,vec2(v*.0009,t*.0021)).r-.5;
+    float v1=texture(R,vec2(v*.0008,t*.0125+on*.22)).r,v2=texture(R,vec2(v*.0032,t*.085+on*1.1)).g,v3=texture(R,vec2(v*.013,t*.33+on*4.)).g;
+    vec3 k=mix(vec3(.735,.525,.375),vec3(.85,.665,.505),smoothstep(.22,.78,v1))*(.87+.13*v2+.10*v3);
+    k*=.955+.09*fract(S.y*7.3);
+    if(abs(N[fino])<.5){
+      float z=mod(E,4.),fw=clamp(1.5-fwidth(E)*.9,0.,1.);
+      float miolo=smoothstep(.95,1.15,z)*smoothstep(3.05,2.85,z);
+      k*=mix(1.,mix(.92,.66,miolo)*(1.-.3*smoothstep(.2,.05,min(abs(z-1.05),abs(z-2.95)))),fw)*mix(.86,1.,fw);
+      k*=.86+.26*texture(R,vec2(v*.05,q[fino]*.21+t*.05)).g;
+    }
+    a=k;g=.5;br=.8;
+  }else if(m==7){a*=.965+.07*texture(R,plano(Q,N)*.031).b;g=.9;br=.3;}
+  else if(m==1){g=.62;br=.75;}
+  else if(m==2){metal=1.;g=.22;}
+  else if(m==3||m==4){
+    vec2 q=plano(Q,N);g=.30;
+    if(m==4){
+      vec2 h=(fract(q/2.54)-.5)*2.54;float d=length(h),fw=fwidth(q.x)+fwidth(q.y);
+      float an=smoothstep(.95+fw,.85-fw,d);a=mix(a,vec3(.80,.60,.33),an*.85*clamp(1.6-fw,0.,1.));a*=1.-.8*smoothstep(.5+fw,.4-fw,d)*clamp(1.6-fw,0.,1.);
+    }else{
+      float fw=fwidth(q.x)+fwidth(q.y),b=texture(R,floor(q/5.)*.137).b;vec2 l=b>.5?q.xy:q.yx;
+      a*=1.+.22*step(.35,b)*smoothstep(.36,.3,abs(fract(l.x/1.27)-.5))*clamp(1.2-fw*2.,0.,1.);
+    }
+  }else if(m==5){g=.12;br=1.6;}
+  else if(m==254){a=texture(A,W).rgb;g=.5;br=.6;}
+  a=pow(a,vec3(2.2));
+  if(S.x>1.5&&m!=255){a=mix(a,vec3(.03,.30,1.),.62);metal*=.4;}
+  float nl=max(dot(n,LK),0.),k=nl>0.?sombraK(n):0.,ceu=.5+.5*n.z,oc=1.;
+#if CEU
+  float s=0.,t=1e-4;
+  for(int i=0;i<8;i++)if(i<nC){
+    float w=dot(n,LC[i]);
+    if(w>0.){vec3 q=(MC[i]*vec4(P+n*eC*1.9,1.)).xyz;q.z=min(q.z,.9999);s+=w*(fora(q)>.5?1.:textureGrad(SC,vec4(q.xy,float(i),q.z),vec2(0.),vec2(0.)));t+=w;}
+  }
+  if(nC>0){oc=s/t;ceu=direto>.5?ceu*oc:2.*s/float(nC);}
+#endif
+  const float KK=1.55;
+  if(m==255){                                          // chão: a cor do fundo, só com as sombras
+    float r=(KK*LK.z*k+ceu)/(KK*LK.z+1.);
+    vec3 c=fundo*mix(1.,r,forca);
+    cor=vec4(direto>.5?tom(c):c,1.);return;
+  }
+  vec3 amb=vec3(1.,1.,1.02)*ceu+vec3(.40,.375,.35)*(.62-.38*n.z)*(.30+.70*oc);
+  vec3 luz=vec3(1.,.97,.92)*KK*nl*k;
+  float nv=max(dot(n,V),0.),fr=pow(1.-nv,5.);
+  vec3 env=estudio(reflect(-V,n),g)*(.25+.75*oc),h=normalize(LK+V);
+  float pw=2./max(.0015,g*g*g*g)-2.,br2=(pw+2.)*.125*pow(max(dot(n,h),0.),pw)*nl*k*KK;
+  vec3 c=a*(amb+luz)*(1.-.88*metal);
+  c+=metal>.1?a*(env*1.15+min(br2,6.)*.6):vec3((.04+.5*fr*(1.-g))*br)*(env+min(br2,12.));
+  cor=vec4(direto>.5?tom(c):c,1.);
+}
+#endif`;
+const VSOMBRA = VS.replace(/out vec3 P[^;]*;.*\n/, 'vec3 P,Q,N;float E;vec2 W;vec4 C;vec2 S;\n');
+const FSOMBRA = `#version 300 es
+precision mediump float;void main(){}`;
+const VLINHA = `#version 300 es
+precision highp float;precision highp sampler2D;layout(location=0) in vec4 p;uniform mat4 M;uniform sampler2D T;flat out float e;
+void main(){vec4 t=texelFetch(T,ivec2(int(p.w+.5),0),0);e=t.w;gl_Position=t.w>.5?M*vec4(p.xyz+t.xyz,1.):vec4(2.,2.,2.,1.);}`;
+const FLINHA = `#version 300 es
+precision mediump float;flat in float e;uniform float direto;uniform vec3 c;uniform vec2 al;out vec4 cor;${TOM}
+void main(){cor=vec4(direto>.5?tom(c):c,e>2.5?al.y:al.x);}`;
+const VTELA = `#version 300 es
+void main(){vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);gl_Position=vec4(p,0.,1.);}`;
+const FTELA = `#version 300 es
+precision highp float;uniform highp sampler2D X;uniform float k;out vec4 cor;${TOM}
+void main(){
+  vec4 a=texelFetch(X,ivec2(gl_FragCoord.xy),0);
+  float r=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5;
+  cor=k>0.?vec4(tom(a.rgb*k)+r/255.,1.):a;
+}`;
+
+// ================================================================= WebGL
+// nível 2: tudo; 1: placa fraca (menos pontos, sombras do céu só com o barco parado); 0: sem placa gráfica (versão simples a mexer, melhor ao parar)
+const N_CEU = 8, PROG = 24;                            // luzes do céu em movimento; imagens que se somam com o barco parado
+let g = null, nivel = 2, fino = false;
+{
+  const t = document.createElement('canvas').getContext('webgl2'), x = t && t.getExtension('WEBGL_debug_renderer_info');
+  if (x && /swiftshader|llvmpipe|software|basic render/i.test(t.getParameter(x.UNMASKED_RENDERER_WEBGL))) nivel = 0;
+  if (t) t.getExtension('WEBGL_lose_context')?.loseContext();
+  if (window.NIVEL !== undefined) nivel = window.NIVEL;  // só para testes
+}
+const gl = tela.getContext('webgl2', {antialias: nivel > 0, alpha: false, stencil: false});
+const compila = (vs, fs, def = '') => {
+  const p = gl.createProgram();
+  for (const [t, s] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs.replace(/(#version 300 es\n)/, '$1' + def)]]) {
+    const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); gl.attachShader(p, x);
+  }
+  gl.linkProgram(p);
+  return {p, u: null};
+};
+const junta = P => {                                   // só aqui se espera pela compilação
+  if (P.u) return P;
+  if (!gl.getProgramParameter(P.p, gl.LINK_STATUS)) throw new Error('shader: ' + (gl.getProgramInfoLog(P.p) || '') + gl.getAttachedShaders(P.p).map(s => gl.getShaderInfoLog(s) || '').join(' '));
+  P.u = {};
+  for (let i = 0, n = gl.getProgramParameter(P.p, gl.ACTIVE_UNIFORMS); i < n; i++) { const a = gl.getActiveUniform(P.p, i).name.replace('[0]', ''); P.u[a] = gl.getUniformLocation(P.p, a); }
+  gl.useProgram(P.p);
+  for (const [k, v] of [['T', 0], ['SK', 1], ['SC', 2], ['R', 3], ['A', 4], ['X', 5]]) if (P.u[k]) gl.uniform1i(P.u[k], v);
+  return P;
+};
+const VERSAO = {simples: '#define SIMPLES 1\n#define CEU 0\n', cena: '#define SIMPLES 0\n#define CEU 0\n', rica: '#define SIMPLES 0\n#define CEU 1\n'};
+function textura(un, alvo, f) { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + un); gl.bindTexture(alvo, t); for (const [k, v] of Object.entries(f)) gl.texParameteri(alvo, gl[k], gl[v]); return t; }
+
+function ruido() {                                     // textura de ruído que se repete: veio, poros e grão
+  const n = 256, a = new Uint8Array(n * n * 4);
+  let s = 7; const az = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  const camada = m => { const g = Float32Array.from({length: m * m}, az), k = m / n; return (x, y) => {
+    const X = x * k, Y = y * k, i = X | 0, j = Y | 0, u = X - i, v = Y - j, p = u * u * (3 - 2 * u), q = v * v * (3 - 2 * v), I = (i + 1) % m, J = (j + 1) % m;
+    return (g[j * m + i] * (1 - p) + g[j * m + I] * p) * (1 - q) + (g[J * m + i] * (1 - p) + g[J * m + I] * p) * q; }; };
+  const c = [camada(8), camada(32), camada(64), camada(128)];
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    const i = (y * n + x) * 4;
+    a[i] = 255 * (c[0](x, y) * .5 + c[1](x, y) * .32 + c[2](x, y) * .18); a[i + 1] = 255 * (c[2](x, y) * .45 + c[3](x, y) * .55); a[i + 2] = 255 * az(); a[i + 3] = 255;
+  }
+  const t = textura(3, gl.TEXTURE_2D, {TEXTURE_MIN_FILTER: 'LINEAR_MIPMAP_LINEAR', TEXTURE_MAG_FILTER: 'LINEAR'});
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, n, n, 0, gl.RGBA, gl.UNSIGNED_BYTE, a); gl.generateMipmap(gl.TEXTURE_2D);
+  const x = nivel && gl.getExtension('EXT_texture_filter_anisotropic'); if (x) gl.texParameterf(gl.TEXTURE_2D, x.TEXTURE_MAX_ANISOTROPY_EXT, 8);
+  return t;
+}
+function letreiros() {                                 // os letreiros das peças, todos numa só imagem
+  const n = 1024, k = document.createElement('canvas'), c = k.getContext('2d'); k.width = k.height = n;
+  const feitos = new Map(), v = [];
+  let x = 2, y = 2, alto = 0;
+  for (const t of textos) {
+    const chave = t.t + t.fundo;
+    if (!feitos.has(chave)) {
+      const e = Math.min(500 / t.l, 170 / t.a, 22), w = Math.ceil(t.l * e), h = Math.ceil(t.a * e), L = t.t.split('\n');
+      if (x + w + 2 > n) { x = 2; y += alto + 4; alto = 0; }
+      c.fillStyle = '#' + t.fundo; c.fillRect(x - 2, y - 2, w + 4, h + 4);
+      c.fillStyle = '#' + t.tinta; c.textAlign = 'center'; c.textBaseline = 'middle';
+      L.forEach((s, i) => {
+        let q = h / (L.length + .35) * (i ? .72 : .84);
+        c.font = `700 ${q}px "Helvetica Neue",Arial,sans-serif`; q *= Math.min(1, w * .9 / c.measureText(s).width);
+        c.font = `700 ${q}px "Helvetica Neue",Arial,sans-serif`; c.fillText(s, x + w / 2, y + h * (i + .62) / (L.length + .2));
+      });
+      feitos.set(chave, [x / n, y / n, w / n, h / n]); x += w + 4; alto = Math.max(alto, h);
+    }
+    const [a, b, w, h] = feitos.get(chave), i = v.length / 9;
+    for (const [p, q] of [[-1, 1], [1, 1], [1, -1], [-1, -1]]) v.push(...soma(soma(t.c, t.u, p * t.l / 2), t.v, q * t.a / 2), ...t.n, a + w * (p + 1) / 2, b + h * (1 - q) / 2, t.peca);
+  }
+  textura(4, gl.TEXTURE_2D, {TEXTURE_MIN_FILTER: 'LINEAR_MIPMAP_LINEAR', TEXTURE_MAG_FILTER: 'LINEAR', TEXTURE_WRAP_S: 'CLAMP_TO_EDGE', TEXTURE_WRAP_T: 'CLAMP_TO_EDGE'});
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, k); gl.generateMipmap(gl.TEXTURE_2D);
+  const x2 = nivel && gl.getExtension('EXT_texture_filter_anisotropic'); if (x2) gl.texParameterf(gl.TEXTURE_2D, x2.TEXTURE_MAX_ANISOTROPY_EXT, 8);
+  return new Float32Array(v);
+}
+const tabela = new Float32Array(4 * (pecas.length + 1));
 function prepara() {
-  const sh = (t, s) => { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); gl.attachShader(pr, x); };
-  pr = gl.createProgram();
-  sh(gl.VERTEX_SHADER, 'attribute vec3 p,n;uniform mat4 m;uniform vec3 d;varying vec3 N;void main(){N=n;gl_Position=m*vec4(p+d,1.);}');
-  sh(gl.FRAGMENT_SHADER, 'precision mediump float;varying vec3 N;uniform vec4 c;uniform float liso;void main(){vec3 n=normalize(N);float l=.62+.2*n.z+.3*max(0.,dot(n,normalize(vec3(.55,.45,.7))))+.1*max(0.,dot(n,normalize(vec3(-.7,-.6,.2))));gl_FragColor=vec4(c.rgb*mix(l,1.,liso),c.a);}');
-  gl.bindAttribLocation(pr, 0, 'p'); gl.bindAttribLocation(pr, 1, 'n'); gl.linkProgram(pr); gl.useProgram(pr);
-  U = Object.fromEntries(['m', 'd', 'c', 'liso'].map(k => [k, gl.getUniformLocation(pr, k)]));
-  const buf = a => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(a), gl.STATIC_DRAW); return b; };
-  bT = buf(tri); bL = buf(lin);
-  gl.enable(gl.DEPTH_TEST); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1, 1);
-  gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.clearColor(.933, .945, .953, 1);
+  g = {sombra: compila(VSOMBRA, FSOMBRA), linha: compila(VLINHA, FLINHA), cena: compila(VS, FS, VERSAO.cena)};
+  if (!nivel) g.simples = compila(VS, FS, VERSAO.simples);
+  const buf = (alvo, a) => { const b = gl.createBuffer(); gl.bindBuffer(alvo, b); gl.bufferData(alvo, a, gl.STATIC_DRAW); };
+  const atr = (i, n, t, norma, passo, o) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, t, norma, passo, o); };
+  g.v = gl.createVertexArray(); gl.bindVertexArray(g.v);
+  buf(gl.ARRAY_BUFFER, new Uint8Array(vf.buffer, 0, nv * 24));
+  atr(0, 3, gl.FLOAT, false, 24, 0); atr(1, 4, gl.BYTE, true, 24, 12); atr(2, 4, gl.UNSIGNED_BYTE, true, 24, 16); atr(3, 1, gl.UNSIGNED_SHORT, false, 24, 20);
+  const I = new Uint32Array(opaco.n + vidro.n); I.set(opaco.a.subarray(0, opaco.n)); I.set(vidro.a.subarray(0, vidro.n), opaco.n);
+  buf(gl.ELEMENT_ARRAY_BUFFER, I);
+  g.l = gl.createVertexArray(); gl.bindVertexArray(g.l); buf(gl.ARRAY_BUFFER, new Float32Array(riscos)); atr(0, 4, gl.FLOAT, false, 16, 0);
+  g.tab = textura(0, gl.TEXTURE_2D, {TEXTURE_MIN_FILTER: 'NEAREST', TEXTURE_MAG_FILTER: 'NEAREST'});
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, pecas.length + 1, 1, 0, gl.RGBA, gl.FLOAT, tabela);
+  ruido();
+  const L = letreiros();
+  g.t = gl.createVertexArray(); gl.bindVertexArray(g.t); buf(gl.ARRAY_BUFFER, L);
+  atr(0, 3, gl.FLOAT, false, 36, 0); atr(1, 3, gl.FLOAT, false, 36, 12); atr(4, 2, gl.FLOAT, false, 36, 24); atr(3, 1, gl.FLOAT, false, 36, 32); gl.vertexAttrib4f(2, 1, 1, 1, 254 / 255);
+  buf(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(textos.flatMap((_, i) => [0, 2, 1, 0, 3, 2].map(k => k + 4 * i))));
+  gl.bindVertexArray(null);
+  // mapas de sombra: um para a luz principal e oito para o céu
+  const comp = {TEXTURE_COMPARE_MODE: 'COMPARE_REF_TO_TEXTURE', TEXTURE_MIN_FILTER: 'LINEAR', TEXTURE_MAG_FILTER: 'LINEAR', TEXTURE_WRAP_S: 'CLAMP_TO_EDGE', TEXTURE_WRAP_T: 'CLAMP_TO_EDGE'};
+  g.tk = 2048; g.sk = textura(1, gl.TEXTURE_2D, comp); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT24, g.tk, g.tk);
+  g.fk = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, g.fk); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, g.sk, 0); gl.drawBuffers([gl.NONE]);
+  g.comp = comp; g.temFloat = !!(gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float'));
+  gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE); gl.polygonOffset(1, 1);
+}
+function preparaCheio() {                              // o resto só se compila depois de já haver barco no ecrã
+  const px = gl.getExtension('KHR_parallel_shader_compile');
+  const c = [compila(VS, FS, VERSAO.rica), compila(VTELA, FTELA)];
+  const espera = () => {
+    if (px && !c.every(p => gl.getProgramParameter(p.p, px.COMPLETION_STATUS_KHR))) return void setTimeout(espera, 40);
+    if (gl.isContextLost()) return;
+    c.forEach(junta);
+    g.tc = 1024; g.sc = textura(2, gl.TEXTURE_2D_ARRAY, g.comp); gl.texStorage3D(gl.TEXTURE_2D_ARRAY, 1, gl.DEPTH_COMPONENT16, g.tc, g.tc, N_CEU);
+    g.fc = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, g.fc); gl.drawBuffers([gl.NONE]);
+    [g.rica, g.tela] = c; g.vazio = gl.createVertexArray(); g.cheio = true;
+    sombraVelha = true; muda();
+  };
+  setTimeout(espera, 0);
 }
 
-// --------------------------------------------------------------- câmara
-const FOV = Math.tan(16 * Math.PI / 180);
-const VISTAS = {tras: [1, .75, .62], frente: [-1, .8, .6], cima: [.02, 0, 1], jato: [1, .55, .4], lado: [.45, 1, .55], cabos: [.75, .42, 1]};
-let az = 0, el = 0, dist = 1000, alvo = [0, 0, 0], foco = '', modo = 'fora', abre = 0, abreAlvo = 0, sel = null, pedido = 0;
-let eixos, mat;
+// ================================================================ câmara
+const FOV = Math.tan(15 * Math.PI / 180), ALTO = 28;           // ALTO: altura de cada nome, em píxeis
+const VISTAS = {tras: [1, .78, .62], frente: [-1, .8, .6], cima: [.02, 0, 1], jato: [1, .55, .4], lado: [.42, 1, .55], cabos: [.62, .55, 1], espuma: [.36, .74, 1], caixa: [.62, .30, 1], chave: [.20, 1, .82], motor: [.10, 1, .62]};
+// zona que cada botão enquadra: [mínimo, máximo]; sem zona, enquadra tudo o que se vê
+const ZONAS = {caixa: [[248, -80, 158], [472, 82, 236]], chave: [[262, 62, 86], [566, 172, 196]], motor: [[612, 86, 14], [908, 146, 138]], jato: [[790, 78, 0], [912, 158, 82]], cabos: [[258, -150, 4], [905, 150, 236]]};
+let larg = 0, alt = 0, az = 0, el = 0, dist = 1000, alvo = [0, 0, 0], foco = '', modo = 'fora', abre = 0, abreAlvo = 0, sel = null, eixos, mat, LK = [0, 0, 1];
+let cenaC = [400, 0, 100], cenaR = 700, chaoZ = 0;
+const mul = (A, B) => { const M = new Float32Array(16); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) for (let k = 0; k < 4; k++) M[i * 4 + j] += A[k * 4 + j] * B[i * 4 + k]; return M; };
 function camara() {
   const z = [Math.cos(el) * Math.cos(az), Math.cos(el) * Math.sin(az), Math.sin(el)], x = uni(vet([0, 0, 1], z)), y = vet(z, x);
-  const o = soma(alvo, z, dist), as = tela.width / tela.height, a = dist / 40, b = dist * 6 + 2000, f = 1 / FOV;
+  const o = soma(alvo, z, dist), as = larg / alt, a = dist / 30, b = dist * 5 + 3000, f = 1 / FOV;
   eixos = {x, y, z, o};
-  const V = [x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0, -esc(x, o), -esc(y, o), -esc(z, o), 1];
-  const Q = [f / as, 0, 0, 0, 0, f, 0, 0, 0, 0, (a + b) / (a - b), -1, 0, 0, 2 * a * b / (a - b), 0];
-  mat = new Float32Array(16);
-  for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) for (let k = 0; k < 4; k++) mat[i * 4 + j] += Q[k * 4 + j] * V[i * 4 + k];
+  mat = mul([f / as, 0, 0, 0, 0, f, 0, 0, 0, 0, (a + b) / (a - b), -1, 0, 0, 2 * a * b / (a - b), 0],
+    [x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0, -esc(x, o), -esc(y, o), -esc(z, o), 1]);
 }
 function vista(nome) {
-  const d = uni(VISTAS[nome]); az = Math.atan2(d[1], d[0]); el = Math.asin(d[2]); foco = nome === 'jato' || nome === 'cabos' ? nome : '';
+  const d = uni(VISTAS[nome]); az = Math.atan2(d[1], d[0]); el = Math.asin(d[2]);
+  const a = az + .95; LK = uni([Math.cos(a) * .72, Math.sin(a) * .72, .86]); sombraVelha = true;      // a luz vem da esquerda de quem olha
 }
-function enquadra() {
+function limites(so) {                                 // caixa à volta das peças à vista, já separadas
   const min = [1e9, 1e9, 1e9], max = [-1e9, -1e9, -1e9];
-  for (const p of pecas) {
-    if (!p.ver || foco === 'jato' && !(p.grupo === 'tampa_jato_EB' || /^(jato|motor)_EB/.test(p.nome)) || foco === 'cabos' && !(p.grupo === 'T2' || p.nome === 'caixa_IP66')) continue;
-    for (let k = 0; k < 3; k++) { min[k] = Math.min(min[k], p.min[k] + p.d[k] * abreAlvo); max[k] = Math.max(max[k], p.max[k] + p.d[k] * abreAlvo); }
+  for (const p of so || pecas) if (p.est) for (let k = 0; k < 3; k++) { min[k] = Math.min(min[k], p.min[k] + p.d[k] * abreAlvo); max[k] = Math.max(max[k], p.max[k] + p.d[k] * abreAlvo); }
+  return [min, max];
+}
+function enquadra(zona) {                              // aproxima e centra até tudo caber na parte livre do ecrã
+  const z = zona || ZONAS[foco], cantos = [], W = caixa.clientWidth, H = caixa.clientHeight;
+  for (const [min, max] of z ? [z] : pecas.filter(p => p.est).map(p => [soma(p.min, p.d, abreAlvo), soma(p.max, p.d, abreAlvo)]))
+    for (let i = 0; i < 8; i++) cantos.push([i & 1 ? max[0] : min[0], i & 2 ? max[1] : min[1], i & 4 ? max[2] : min[2]]);
+  const filas = nomes && W < 600 ? 3 * ALTO : 0, a = 2 * (nomes && W >= 600 ? Math.min(150, W * .18) : 14) / W, cima = 1 - 2 * ($('cab').offsetHeight - 5 + filas) / H, baixo = -1 + 2 * (12 + filas) / H;
+  alvo = cantos.reduce((s, q) => soma(s, q, 1 / cantos.length), [0, 0, 0]); dist = 1500;
+  for (let n = 0; n < 9; n++) {
+    camara();
+    const fx = FOV * larg / alt;
+    let x0 = 9, x1 = -9, y0 = 9, y1 = -9;
+    for (const c of cantos) { const q = sub(c, eixos.o), w = -esc(q, eixos.z), x = esc(q, eixos.x) / w / fx, y = esc(q, eixos.y) / w / FOV; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+    alvo = soma(soma(alvo, eixos.x, (x0 + x1) / 2 * dist * fx), eixos.y, ((y0 + y1) / 2 - (cima + baixo) / 2) * dist * FOV);
+    dist = Math.max(60, dist * Math.max((x1 - x0) / (2 - 2 * a), (y1 - y0) / (cima - baixo)));
   }
-  alvo = [0, 1, 2].map(k => (min[k] + max[k]) / 2);
-  camara();
-  dist = 1;
-  for (let i = 0; i < 8; i++) {
-    const q = sub([i & 1 ? max[0] : min[0], i & 2 ? max[1] : min[1], i & 4 ? max[2] : min[2]], alvo);
-    dist = Math.max(dist, esc(q, eixos.z) + 1.04 * Math.max(Math.abs(esc(q, eixos.y)) / FOV, Math.abs(esc(q, eixos.x)) / (FOV * tela.width / tela.height)));
-  }
-  pede();
+  muda();
 }
 
-// -------------------------------------------- o que se vê em cada botão
-const TAPA = /^(P1_pele_lateral_ext|P3|P9|P10|P11|junta)/;
+// ============================================== o que se vê em cada botão
+const DIZ = {fora: 'O barco montado, com a caixa estanque transparente.', dentro: 'Casco de estibordo aberto, da bateria ao jato.',
+  caixa: 'A caixa estanque sem tampa.', chave: 'Da bateria do motor ao fusível e à chave de corte.', motor: 'Relé, ESC, motor e as três fases.',
+  cabos: 'Madeira transparente, para seguir cada fio.', espuma: 'O que se escava na espuma. Toca num nome para ver as medidas.', pecas: 'As peças do plano de corte, separadas.'};
+const TAPA = /^casco_EB\/(P1_pele_lateral_ext|P3|P9|P10|P11|junta)|^tampa_jato_EB\/(J1_lado_b|J2)/;
+const AJUDA = 'Toca numa peça ou num fio para saber o que é. Dois toques aproximam.';
+let nomes = false;
 function mostra(m) {
-  modo = m; abreAlvo = m === 'pecas' ? 1 : 0;
+  modo = m; foco = ZONAS[m] ? m : ''; abreAlvo = m === 'pecas' ? 1 : 0;
   if (REDUZ) abre = abreAlvo;
   for (const p of pecas) {
-    const casco = p.grupo === 'casco_EB' && TAPA.test(p.nome);
-    let v = p.tipo !== 'espuma';
-    if (m === 'dentro') v = v && !casco && !(p.grupo === 'tampa_jato_EB' && /lado_b|cima/.test(p.nome));
-    if (m === 'espuma') v = !casco && !/^P12/.test(p.nome) || p.grupo !== 'casco_EB';
-    if (m === 'cabos') v = v && !casco && p.grupo !== 'T3' && !/TR5_cima|TR4_face_re/.test(p.nome) && !(p.grupo === 'casco_EB' && p.ref[0] === 'L');
-    if (p.tipo === 'cabo') v = m === 'cabos' || m === 'dentro';
-    if (p.tipo === 'elet' && m === 'espuma' || p.nome.startsWith('antena') && m === 'cabos') v = false;
-    p.ver = v;
+    const mad = p.tipo === 'madeira' || p.tipo === 'junta', ele = p.tipo === 'elet' || p.tipo === 'cabo';
+    let e = p.tipo === 'espuma' ? 0 : 1;
+    if (/dentro|chave|motor|espuma/.test(m) && TAPA.test(p.nome)) e = 0;
+    if (m === 'caixa' && /^caixa_IP66_tampa|^T2\/TR5_cima/.test(p.nome)) e = 0;
+    if (m === 'chave' && /^casco_EB\/P7_parede_comprida_b/.test(p.nome)) e = 0;
+    if (/caixa|chave|motor/.test(m) && p.nome === 'antena_LoRa_868') e = 0;
+    if (m === 'cabos' && mad) e = /^caixa_IP66_apoio/.test(p.nome) ? 0 : 3;
+    if (m === 'espuma') e = /^casco_EB\/(XPS|P1_pele_lateral_int|P2|P4|P5)/.test(p.nome) ? 1 : 0;      // só o bloco de um casco e a madeira que lhe toca
+    if (m === 'pecas' && p.tipo === 'cabo') e = 0;
+    p.est = e;
   }
   for (const b of document.querySelectorAll('[data-m]')) b.setAttribute('aria-pressed', b.dataset.m === m);
-  marca(null); enquadra();
+  const [a, b] = limites();
+  cenaC = [0, 1, 2].map(k => (a[k] + b[k]) / 2); cenaR = Math.hypot(...sub(b, a)) / 2; chaoZ = a[2] - .4;
+  legenda.textContent = DIZ[m];
+  marca(null); poeNomes(); enquadra();
 }
-function marca(p) {
-  sel = p;
-  const outros = {motor: 'Motor', camisa: 'Camisa de água', jato: 'Jato (forma simplificada)', acoplador: 'Peça prateada que liga os veios', caixa: 'Caixa estanque', bucim: 'Bucim PG9: aperta e veda o cabo no furo da caixa',
-    cabo_6_fios: 'Cabo com 6 fios lá dentro, de cores diferentes', fio1: 'Fio 1, amarelo: sinal do ESP32 para o ESC', fio2: 'Fio 2, preto: GND do ESC', fio3: 'Fio 3, azul: sinal da placa LoRa para o relé', fio4: 'Fio 4, branco: GND do módulo do relé', fio5: 'Fio 5, vermelho: tensão da bateria, para o ADC', fio6: 'Fio 6, verde: reserva',
-    resistencia: 'Resistência de 10k', borne_GND: 'Ligador do GND comum', borne_modulo: 'Entrada do módulo do relé', cabo_propulsao: 'Cabo da bateria do motor', bucim_PG9_reserva: 'Bucim de reserva, tapado', ficha_ESC: 'Ficha do ESC',
-    janela: 'Janela da câmara', camara: 'Câmara', bateria: 'Bateria da eletrónica, 3S 2200', raspberry: 'Raspberry Pi 4', esp32: 'ESP32 dos motores', bno055: 'BNO055 (rumo)', gps: 'GPS',
-    conversor: 'Conversor DC-DC de 5 V', condensador: 'Condensador dos 5 V', fusivel: 'Fusível de 40 A do casco', fusivel_eletronica: 'Fusível da bateria de 2200', ads1015: 'ADC ADS1015 (mede as tensões)',
-    radio: 'Placa de rádio LoRa', antena: 'Antena LoRa 868 MHz', rele: 'Relé de 80 A', modulo: 'Módulo que liga o relé', ESC: 'ESC de 40 A', LiPo: 'Bateria do motor, 3S 5000'};
-  const outro = p && (Object.keys(outros).filter(k => p.nome.startsWith(k)).sort((a, b) => b.length - a.length)[0]);
-  info.textContent = !p ? AJUDA : p.tipo === 'espuma' ? 'Espuma (corta-se à mão)' : p.tipo === 'junta' ? 'Junta de neopreno, 3 mm' : NOMES[p.ref] || outros[outro] || p.nome;
-  pede();
+function marca(p, t = 'SAILSAFE, 800 × 350 mm', nota = AJUDA) {
+  sel = p; info.textContent = '';
+  const b = document.createElement('b'); b.textContent = p ? p.titulo : t; info.append(b, p ? p.nota || '' : nota); info.scrollTop = 0;
+  muda();
+}
+function guarda() {                                    // posição e estado de cada peça, para a placa gráfica
+  pecas.forEach((p, i) => { const o = p.d; tabela[i * 4] = o[0] * abre; tabela[i * 4 + 1] = o[1] * abre; tabela[i * 4 + 2] = o[2] * abre; tabela[i * 4 + 3] = p === sel && p.est ? 2 : p.est; });
+  const i = pecas.length * 4; tabela[i + 2] = chaoZ; tabela[i + 3] = 1;
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, g.tab); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, pecas.length + 1, 1, gl.RGBA, gl.FLOAT, tabela);
 }
 
-// ---------------------------------------------------------- etiquetas
-const etiquetas = [['Caixa estanque', [290, 0, 250]], ['3 bucins PG9', [440, 0, 178]], ['3 furos de 20 (TR4)', [512, 0, 140]],
-  ['Travessa do meio, oca', [485, -140, 186]], ['Desce para o casco, 30 × 24', [540, 90, 125]], ['Chave de corte (rasgo D)', [526, -145, 146]], ['Relé e ESC', [690, 117, 134]]].map(([t, q]) => {
-  const e = document.createElement('div'); e.className = 'et'; e.textContent = t; caixa.appendChild(e); return [e, q];
-});
-function etiqueta() {
-  const W = caixa.clientWidth, H = caixa.clientHeight;
-  for (const [e, q] of etiquetas) {
-    e.style.display = modo === 'cabos' ? 'block' : 'none';
-    if (modo !== 'cabos') continue;
-    const r = [0, 1, 3].map(j => mat[j] * q[0] + mat[4 + j] * q[1] + mat[8 + j] * q[2] + mat[12 + j]), w = e.offsetWidth / 2 + 4;
-    const x = Math.max(w, Math.min(W - w, (r[0] / r[2] * .5 + .5) * W)), y = (.5 - r[1] / r[2] * .5) * H;
-    e.style.transform = `translate(${x}px,${y}px) translate(-50%,-135%)`;
+// =============================================================== desenhar
+let pedido = 0, mexe = true, sombraVelha = true, tAntes = 0, tMexeu = 0, media = 16, conta = 0, nAc = 0, reg = null, fixas = null;
+const pede = () => { if (!pedido) pedido = requestAnimationFrame(quadro); };
+const muda = () => { mexe = true; pede(); };
+const DOURO = Math.PI * (3 - Math.sqrt(5));
+const ceuFixo = Array.from({length: N_CEU}, (_, i) => { const z = (i + .5) / N_CEU, r = Math.sqrt(1 - z * z); return [r * Math.cos(i * DOURO), r * Math.sin(i * DOURO), z]; });
+const frac = x => x - Math.floor(x);
+function ceuSolto(i) { const z = .03 + .97 * frac(.5 + i * .7548776662), a = 2 * Math.PI * frac(.5 + i * .5698402910), r = Math.sqrt(1 - z * z); return [r * Math.cos(a), r * Math.sin(a), z]; }
+
+function projeta(d, c, R) {                            // matriz da luz: [corte -1..1, textura 0..1]
+  const x = lado(d), y = vet(d, x), D2 = 2 * cenaR + 20, k = esc(cenaC, d) + cenaR + 10;
+  const f = (e, m) => [e[0] * m / R, e[1] * m / R, e[2] * m / R, -esc(e, c) * m / R];
+  const faz = (a, b, z, o, oz) => new Float32Array([a[0], b[0], -d[0] * z, 0, a[1], b[1], -d[1] * z, 0, a[2], b[2], -d[2] * z, 0, a[3] + o, b[3] + o, k * z + oz, 1]);
+  return [faz(f(x, 1), f(y, 1), 2 / D2, 0, -1), faz(f(x, .5), f(y, .5), 1 / D2, .5, 0)];
+}
+function mapa(fbo, camada, tam, d, c, R) {
+  const [M, S] = projeta(d, c, R);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+  if (camada >= 0) gl.framebufferTextureLayer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, g.sc, 0, camada);
+  gl.viewport(0, 0, tam, tam); gl.clear(gl.DEPTH_BUFFER_BIT);
+  gl.uniformMatrix4fv(g.sombra.u.M, false, M); gl.drawElements(gl.TRIANGLES, nOpaco, gl.UNSIGNED_INT, 0);
+  return S;
+}
+function sombras(dk, ceus, c, R) {
+  junta(g.sombra); gl.useProgram(g.sombra.p); gl.uniform1f(g.sombra.u.fantasma, 0); gl.bindVertexArray(g.v);
+  gl.depthMask(true); gl.disable(gl.BLEND); gl.disable(gl.CULL_FACE); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1.5, 2);
+  const r = {dk, ceus, c, R, MK: mapa(g.fk, -1, g.tk, dk, c, R), MC: ceus.map((d, i) => mapa(g.fc, i, g.tc, d, c, R))};
+  gl.polygonOffset(1, 1); gl.enable(gl.CULL_FACE);
+  return r;
+}
+function pontos(k) {                                   // resolução da imagem: menor enquanto se mexe, nos aparelhos fracos
+  const e = Math.min(devicePixelRatio || 1, [1, 1.5, 2][nivel]) * k, w = Math.max(1, Math.round(larg * e)), h = Math.max(1, Math.round(alt * e));
+  if (tela.width !== w || tela.height !== h) { tela.width = w; tela.height = h; }
+}
+function imagem() {                                    // uma imagem direta no ecrã
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, tela.width, tela.height); gl.clearColor(...fundo, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  cena(mat, fixas, 1);
+}
+function zonaLuz() {                                   // o que a luz tem de cobrir: o que está no ecrã, ou o barco todo
+  const v = dist * FOV * Math.max(1, larg / alt) * 1.35;
+  return v < cenaR * .8 ? {c: alvo, R: v} : {c: cenaC, R: cenaR * 1.12 + 10};
+}
+let fundo = [.9, .9, .9], fundoLin = [1, 1, 1], escuro = false;
+function tema() {
+  fundo = getComputedStyle(document.body).backgroundColor.match(/[\d.]+/g).slice(0, 3).map(x => x / 255);
+  escuro = fundo[0] < .5;
+  fundoLin = fundo.map(s => { const y = Math.min(.985, s ** 2.2), a = 2.51 - 2.43 * y, b = .03 - .59 * y; return (-b + Math.sqrt(b * b + 4 * a * .14 * y)) / (2 * a) / .62; });
+  muda();
+}
+function cena(M, L, direto) {
+  const u = P => {
+    junta(P); gl.useProgram(P.p); const U = P.u;
+    gl.uniformMatrix4fv(U.M, false, M); gl.uniform3fv(U.olho, eixos.o); gl.uniform3fv(U.LK, L.dk); gl.uniformMatrix4fv(U.MK, false, L.MK); gl.uniform1f(U.eK, 2 * L.R / g.tk);
+    gl.uniform1f(U.direto, direto); gl.uniform3fv(U.fundo, fundoLin); if (U.fundoS) gl.uniform3fv(U.fundoS, fundo); gl.uniform1f(U.forca, escuro ? .92 : .8); gl.uniform1f(U.fantasma, 0); gl.uniform1f(U.camada, 0);
+    if (U.nC) { gl.uniform1i(U.nC, L.MC.length); gl.uniform1f(U.eC, 2 * L.R / g.tc); if (L.MC.length) { const m = new Float32Array(16 * L.MC.length); L.MC.forEach((x, i) => m.set(x, i * 16)); gl.uniformMatrix4fv(U.MC, false, m); gl.uniform3fv(U.LC, L.ceus.flat()); } }
+    return U;
+  };
+  if (!nivel && !g.simples) g.simples = compila(VS, FS, VERSAO.simples);
+  const P = direto && !nivel && !fino ? g.simples : g.cheio && L.MC.length ? g.rica : g.cena;
+  gl.enable(gl.POLYGON_OFFSET_FILL); gl.depthMask(true); gl.disable(gl.BLEND);
+  const U = u(P);
+  gl.bindVertexArray(g.t); gl.vertexAttrib4f(2, 1, 1, 1, 254 / 255); gl.drawElements(gl.TRIANGLES, textos.length * 6, gl.UNSIGNED_SHORT, 0);
+  gl.bindVertexArray(g.v);
+  if (modo === 'cabos') {                              // a madeira transparente fica por trás de tudo, para não sujar as cores dos fios
+    gl.drawElements(gl.TRIANGLES, 6, gl.UNSIGNED_INT, chao0 * 4);
+    gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); gl.uniform1f(U.fantasma, 1); gl.uniform1f(U.camada, 1);
+    gl.drawElements(gl.TRIANGLES, nOpaco, gl.UNSIGNED_INT, 0);
+    gl.disable(gl.BLEND); gl.depthMask(true); gl.uniform1f(U.fantasma, 0); gl.uniform1f(U.camada, 0);
+    gl.drawElements(gl.TRIANGLES, nOpaco, gl.UNSIGNED_INT, 0);
+  } else gl.drawElements(gl.TRIANGLES, nTudo, gl.UNSIGNED_INT, 0);
+  gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
+  junta(g.linha); gl.useProgram(g.linha.p); gl.uniformMatrix4fv(g.linha.u.M, false, M); gl.uniform1f(g.linha.u.direto, direto);
+  gl.uniform3fv(g.linha.u.c, modo === 'cabos' && escuro ? [.5, .4, .3] : [.045, .028, .016]); gl.uniform2f(g.linha.u.al, .30, .26);
+  gl.bindVertexArray(g.l); gl.drawArrays(gl.LINES, 0, riscos.length / 4);
+  gl.useProgram(P.p); gl.bindVertexArray(g.v);
+  gl.uniform1f(U.camada, 2);
+  for (const f of [gl.FRONT, gl.BACK]) { gl.cullFace(f); gl.drawElements(gl.TRIANGLES, vidro.n, gl.UNSIGNED_INT, opaco.n * 4); }
+  gl.cullFace(gl.BACK); gl.depthMask(true); gl.disable(gl.BLEND);
+}
+function alvos() {                                     // onde se somam as imagens com o barco parado
+  if (g.w === tela.width && g.h === tela.height) return;
+  for (const t of [g.x1, g.x2]) if (t) gl.deleteTexture(t); if (g.pr) gl.deleteRenderbuffer(g.pr);
+  g.w = tela.width; g.h = tela.height;
+  const t = () => { const x = textura(5, gl.TEXTURE_2D, {TEXTURE_MIN_FILTER: 'NEAREST', TEXTURE_MAG_FILTER: 'NEAREST'}); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA16F, g.w, g.h); return x; };
+  g.x1 = t(); g.x2 = t(); g.pr = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, g.pr); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, g.w, g.h);
+  g.f1 = g.f1 || gl.createFramebuffer(); g.f2 = g.f2 || gl.createFramebuffer();
+  gl.bindFramebuffer(gl.FRAMEBUFFER, g.f1); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, g.x1, 0); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, g.pr);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, g.f2); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, g.x2, 0);
+}
+function acumula(i) {
+  alvos();
+  const z = zonaLuz(), ceus = [0, 1, 2, 3].map(k => ceuSolto(i * 4 + k)), a = 2 * Math.PI * frac(i * .618034), r = .055 * Math.sqrt((i + .5) / PROG), x = lado(LK), y = vet(LK, x);
+  const L = sombras(uni(soma(soma(LK, x, r * Math.cos(a)), y, r * Math.sin(a))), ceus, z.c, z.R);
+  const M = mat.slice(), jx = (frac(.5 + i * .7548776662) - .5) * 2.1 / g.w, jy = (frac(.5 + i * .5698402910) - .5) * 2.1 / g.h;
+  for (let k = 0; k < 4; k++) { M[k * 4] += jx * M[k * 4 + 3]; M[k * 4 + 1] += jy * M[k * 4 + 3]; }
+  gl.bindFramebuffer(gl.FRAMEBUFFER, g.f1); gl.viewport(0, 0, g.w, g.h); gl.clearColor(...fundoLin, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  cena(M, L, 0);
+  gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.disable(gl.POLYGON_OFFSET_FILL); gl.useProgram(g.tela.p); gl.bindVertexArray(g.vazio); gl.activeTexture(gl.TEXTURE5);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, g.f2); if (!i) { gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); }
+  gl.bindTexture(gl.TEXTURE_2D, g.x1); gl.uniform1f(g.tela.u.k, 0); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.disable(gl.BLEND);
+  if (i > 6) { gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.bindTexture(gl.TEXTURE_2D, g.x2); gl.uniform1f(g.tela.u.k, 1 / (i + 1)); gl.drawArrays(gl.TRIANGLES, 0, 3); }
+  gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE);
+}
+function quadro(t) {
+  pedido = 0;
+  if (!g || gl.isContextLost()) return;
+  if (abre !== abreAlvo) { abre += (abreAlvo - abre) * .16; if (Math.abs(abreAlvo - abre) < .003) abre = abreAlvo; mexe = sombraVelha = true; }
+  if (mexe) {
+    mexe = false; caixa.classList.add('anda');
+    camara(); guarda();
+    const z = zonaLuz(), longe = fixas && (Math.hypot(...sub(z.c, fixas.c)) + z.R * .75 > fixas.R || z.R < fixas.R * .4);
+    if (sombraVelha || !fixas || longe) { fixas = sombras(LK, nivel === 2 && g.cheio ? ceuFixo : [], z.c, z.R * (z.c === alvo ? 1.25 : 1)); sombraVelha = false; }
+    fino = false; pontos(nivel ? 1 : larg * alt > 3e5 ? .5 : .7); imagem();
+    // se este aparelho não acompanha, simplifica-se
+    const dt = t - tAntes; if (dt < 500 && t - tMexeu < 500) { media += (dt - media) * .2; if (++conta > 5 && media > 33 && nivel && window.NIVEL === undefined) { nivel = media > 90 ? 0 : nivel - 1; conta = 0; media = 16; sombraVelha = true; } }
+    tMexeu = t; tAntes = t; nAc = 0; window.PRONTO = true; window.FINAL = false;
+    if (abre !== abreAlvo) mexe = true;
+    pede(); return;
+  }
+  tAntes = t;
+  if (t - tMexeu < 110) return pede();
+  if (caixa.classList.contains('anda')) { caixa.classList.remove('anda'); etiqueta(); }
+  if (nivel && g.temFloat) {
+    if (!g.cheio) return;                              // quando acabar de compilar, volta aqui
+    if (nAc < PROG) { sombraVelha = true; acumula(nAc++); return pede(); }
+  } else if (!fino) { fino = true; pontos(1); imagem(); }
+  window.FINAL = true;
+}
+
+// ================================================================= nomes
+let marcas = [];
+function poeNomes() {
+  $('nomes').textContent = ''; marcas = [];
+  if (!nomes) return;
+  for (const [t, q, x] of D.etiquetas[modo]) {          // texto, onde aponta, o que abre ao tocar
+    const p = typeof q === 'number' ? pecas[q] : null;
+    if (p && !p.est) continue;
+    const b = document.createElement('button'); b.textContent = t;
+    b.onclick = () => typeof x === 'string' ? marca(null, t, x) : marca(p || pecas[x]);
+    $('nomes').append(b); marcas.push({b, p, q: p ? meio(p) : q});
   }
 }
-
-// ------------------------------------- desenhar, só quando é preciso
-function pede() { if (!pedido) pedido = requestAnimationFrame(desenha); }
-function desenha() {
-  pedido = 0;
-  if (abre !== abreAlvo) { abre += (abreAlvo - abre) * .18; if (Math.abs(abreAlvo - abre) < .004) abre = abreAlvo; else pede(); }
-  camara();
-  gl.viewport(0, 0, tela.width, tela.height); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.uniformMatrix4fv(U.m, false, mat);
-  const des = p => gl.uniform3f(U.d, p.d[0] * abre, p.d[1] * abre, p.d[2] * abre), vis = pecas.filter(p => p.ver);
-  const cheio = (p, a) => { des(p); const s = p === sel ? .55 : 0, c = p.cor; gl.uniform4f(U.c, c[0] * (1 - s) + .9 * s, c[1] * (1 - s) + .3 * s, c[2] * (1 - s) + .05 * s, a); gl.drawArrays(gl.TRIANGLES, p.t0, p.t.length); };
-  gl.enableVertexAttribArray(0); gl.enableVertexAttribArray(1);
-  const triangulos = () => { gl.bindBuffer(gl.ARRAY_BUFFER, bT); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 24, 0); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 24, 12); gl.uniform1f(U.liso, 0); };
-  triangulos();
-  for (const p of vis) if (p.nome !== 'caixa_IP66') cheio(p, 1);
-  gl.enable(gl.BLEND);
-  gl.bindBuffer(gl.ARRAY_BUFFER, bL); gl.disableVertexAttribArray(1); gl.vertexAttrib3f(1, 0, 0, 1); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 12, 0); gl.uniform1f(U.liso, 1);
-  for (const p of vis) { des(p); gl.uniform4f(U.c, .23, .16, .09, p.tipo === 'espuma' ? .25 : .6); gl.drawArrays(gl.LINES, p.l0, p.l.length); }
-  gl.depthMask(false); triangulos();
-  for (const p of vis) if (p.nome === 'caixa_IP66') cheio(p, .38);
-  gl.depthMask(true); gl.disable(gl.BLEND);
-  etiqueta();
+function meio(p) {                                     // meio da peça; se aí houver um buraco, o ponto da peça mais perto
+  const c = [0, 1, 2].map(k => (p.min[k] + p.max[k]) / 2);
+  if (p.tipo !== 'madeira') return c;
+  let d = 1e9, r = c;
+  for (let i = p.o0; i < p.o1; i += 3) { const v = [0, 1, 2].map(k => (vf[opaco.a[i] * 6 + k] + vf[opaco.a[i + 1] * 6 + k] + vf[opaco.a[i + 2] * 6 + k]) / 3), e = Math.hypot(...sub(v, c)); if (e < d) { d = e; r = v; } }
+  return r;
+}
+function etiqueta() {                                  // nomes à volta do modelo, com um risco até à peça
+  const W = caixa.clientWidth, H = caixa.clientHeight, topo = $('cab').offsetHeight - 20, L = [];
+  let r = '';
+  for (const m of marcas) {
+    const q = m.p ? soma(m.q, m.p.d, abre) : m.q, w = [0, 1, 3].map(j => mat[j] * q[0] + mat[4 + j] * q[1] + mat[8 + j] * q[2] + mat[12 + j]);
+    m.x = (w[0] / w[2] * .5 + .5) * W; m.y = (.5 - w[1] / w[2] * .5) * H;
+    const ve = w[2] > 0 && m.x > 0 && m.x < W && m.y > 0 && m.y < H;
+    m.b.style.display = ve ? '' : 'none';
+    if (ve) { m.w = m.b.offsetWidth; L.push(m); }
+  }
+  const poe = (m, x, y, risco) => {
+    m.b.style.transform = `translate(${Math.round(x)}px,${Math.round(y + 2)}px)`;
+    r += `<path d="${risco}L${m.x.toFixed(1)} ${m.y.toFixed(1)}"/><circle cx="${m.x.toFixed(1)}" cy="${m.y.toFixed(1)}" r="3"/>`;
+  };
+  if (W < 600) {                                       // ecrã estreito: filas por cima e por baixo
+    const ys = L.map(m => m.y).sort((a, b) => a - b), corte = ys[ys.length >> 1];
+    for (const cima of [true, false]) {
+      const filas = [[], [], []], soma1 = [0, 0, 0];
+      for (const m of L.filter(m => m.y < corte === cima)) {          // os mais importantes primeiro, até encher
+        const k = soma1.indexOf(Math.min(...soma1));
+        if (soma1[k] + m.w + 6 > W - 14) { m.b.style.display = 'none'; continue; }
+        filas[k].push(m); soma1[k] += m.w + 6;
+      }
+      filas.forEach((F, k) => {
+        F.sort((a, b) => a.x - b.x);
+        let x = 10;
+        for (const m of F) { m.e = Math.max(x, m.x - m.w / 2); x = m.e + m.w + 6; }
+        for (let i = F.length - 1, f = W - 10; i >= 0; i--) { F[i].e = Math.min(F[i].e, f - F[i].w); f = F[i].e - 6; }
+        for (const m of F) { const y = cima ? topo + k * ALTO : H - 6 - (k + 1) * ALTO; poe(m, m.e, y, `M${(m.e + m.w / 2).toFixed(1)} ${cima ? y + 26 : y + 2}`); }
+      });
+    }
+  } else {                                             // ecrã largo: uma coluna de cada lado
+    const x0 = Math.min(...L.map(m => m.x)), x1 = Math.max(...L.map(m => m.x)), cabe = Math.floor((H - topo - 6) / ALTO);
+    for (const c of [0, 1]) {
+      const F = L.filter(m => +(m.x >= W / 2) === c).filter((m, i) => i < cabe || void (m.b.style.display = 'none')).sort((a, b) => a.y - b.y);
+      let y = topo;
+      for (const m of F) { m.h = Math.max(y, m.y - ALTO / 2); y = m.h + ALTO; }
+      for (let i = F.length - 1, f = H - 6; i >= 0; i--) { F[i].h = Math.min(F[i].h, f - ALTO); f = F[i].h; }
+      for (const m of F) {
+        const x = c ? Math.min(W - 10 - m.w, Math.max(x1 + 46, m.x + 24)) : Math.max(10, Math.min(x0 - 46, m.x - 24) - m.w);
+        poe(m, x, m.h, `M${(c ? x : x + m.w).toFixed(1)} ${(m.h + ALTO / 2).toFixed(1)}h${c ? -12 : 12}`);
+      }
+    }
+  }
+  $('riscos').innerHTML = r;
 }
 
-// ------------------------------------------------------ dedos e rato
+// =========================================================== dedos e rato
 const dedos = new Map();
-let mexeu = 0, junto = null;
+let mexeu = 0, junto = null, toque = 0;
+const perto = k => { dist = Math.max(45, Math.min(9000, dist * k)); muda(); };
 function arrasta(dx, dy) { const k = 2 * dist * FOV / caixa.clientHeight; alvo = soma(soma(alvo, eixos.x, -dx * k), eixos.y, dy * k); }
+const roda = (dx, dy) => { az -= dx; el = Math.max(-1.5, Math.min(1.55, el + dy)); muda(); };
 tela.addEventListener('contextmenu', e => e.preventDefault());
 tela.addEventListener('pointerdown', e => { tela.setPointerCapture(e.pointerId); dedos.set(e.pointerId, [e.clientX, e.clientY]); if (dedos.size === 1) mexeu = 0; junto = null; });
 tela.addEventListener('pointermove', e => {
   const a = dedos.get(e.pointerId); if (!a) return;
   const dx = e.clientX - a[0], dy = e.clientY - a[1]; dedos.set(e.pointerId, [e.clientX, e.clientY]); mexeu += Math.abs(dx) + Math.abs(dy);
-  if (dedos.size === 1) {
-    if (e.buttons & 2 || e.shiftKey) arrasta(dx, dy);
-    else { az -= dx * .008; el = Math.max(-1.5, Math.min(1.55, el + dy * .008)); }
-  } else {
-    const [p, q] = [...dedos.values()], n = {d: Math.hypot(p[0] - q[0], p[1] - q[1]), x: (p[0] + q[0]) / 2, y: (p[1] + q[1]) / 2};
-    if (junto) { dist = Math.max(60, Math.min(9000, dist * junto.d / n.d)); arrasta(n.x - junto.x, n.y - junto.y); }
-    junto = n;
-  }
-  pede();
+  if (mexeu < 4) return;
+  if (dedos.size === 1) { if (e.buttons & 2 || e.shiftKey) { arrasta(dx, dy); muda(); } else roda(dx * .008, dy * .008); return; }
+  const [p, q] = [...dedos.values()], n = {d: Math.hypot(p[0] - q[0], p[1] - q[1]), x: (p[0] + q[0]) / 2, y: (p[1] + q[1]) / 2};
+  if (junto) { arrasta(n.x - junto.x, n.y - junto.y); perto(junto.d / n.d); }
+  junto = n;
 });
 for (const t of ['pointerup', 'pointercancel']) tela.addEventListener(t, e => {
   const um = dedos.size === 1; dedos.delete(e.pointerId); junto = null;
-  if (t === 'pointerup' && um && mexeu < 8) toca(e);
+  if (t !== 'pointerup' || !um || mexeu > 7) return;
+  const p = toca(e); marca(p);
+  if (p && e.timeStamp - toque < 350) { const [a, b] = limites([p]), c = [0, 1, 2].map(k => (a[k] + b[k]) / 2), r = Math.max(28, Math.hypot(...sub(b, a)) / 2); enquadra([c.map(x => x - r * .6), c.map(x => x + r * .6)]); toque = 0; }
+  else toque = e.timeStamp;
 });
-tela.addEventListener('wheel', e => { e.preventDefault(); dist = Math.max(60, Math.min(9000, dist * Math.exp(e.deltaY * .0012))); pede(); }, {passive: false});
-function toca(e) {
+tela.addEventListener('wheel', e => { e.preventDefault(); perto(Math.exp(e.deltaY * .0012)); }, {passive: false});
+tela.addEventListener('keydown', e => {
+  const k = {ArrowLeft: () => roda(-.1, 0), ArrowRight: () => roda(.1, 0), ArrowUp: () => roda(0, .08), ArrowDown: () => roda(0, -.08), '+': () => perto(.87), '-': () => perto(1.15), Escape: () => marca(null)}[e.key];
+  if (k) { e.preventDefault(); k(); }
+});
+function toca(e) {                                     // que peça está por baixo do dedo; o plástico transparente só conta se não houver mais nada
   const r = tela.getBoundingClientRect(), a = ((e.clientX - r.left) / r.width * 2 - 1) * FOV * r.width / r.height, b = (1 - (e.clientY - r.top) / r.height * 2) * FOV;
-  const dir = uni(soma(soma(soma([0, 0, 0], eixos.x, a), eixos.y, b), eixos.z, -1));
-  let perto = 1e9, quem = null, vidro = null;          // a caixa é transparente: conta o que está lá dentro
+  const d = uni(soma(soma(soma([0, 0, 0], eixos.x, a), eixos.y, b), eixos.z, -1)), melhor = [[1e9, null], [1e9, null], [1e9, null]];
   for (const p of pecas) {
-    if (!p.ver) continue;
+    if (!p.est) continue;
     const o = soma(eixos.o, p.d, -abre);
-    for (let i = 0; i < p.t.length; i += 3) {
-      const A = p.pts[p.t[i]], u = sub(p.pts[p.t[i + 1]], A), v = sub(p.pts[p.t[i + 2]], A), h = vet(dir, v), k = esc(u, h);
+    let t0 = 0, t1 = 1e9;
+    for (let k = 0; k < 3; k++) { const i = 1 / (d[k] || 1e-9), u = (p.min[k] - .5 - o[k]) * i, v = (p.max[k] + .5 - o[k]) * i; t0 = Math.max(t0, Math.min(u, v)); t1 = Math.min(t1, Math.max(u, v)); }
+    if (t0 > t1) continue;
+    for (const [L, i0, i1, c] of [[opaco.a, p.o0, p.o1, p.est === 3 ? 1 : 0], [vidro.a, p.g0, p.g1, 2]]) for (let i = i0; i < i1; i += 3) {
+      const A = L[i] * 6, B = L[i + 1] * 6, C = L[i + 2] * 6;
+      const ux = vf[B] - vf[A], uy = vf[B + 1] - vf[A + 1], uz = vf[B + 2] - vf[A + 2], wx = vf[C] - vf[A], wy = vf[C + 1] - vf[A + 1], wz = vf[C + 2] - vf[A + 2];
+      const hx = d[1] * wz - d[2] * wy, hy = d[2] * wx - d[0] * wz, hz = d[0] * wy - d[1] * wx, k = ux * hx + uy * hy + uz * hz;
       if (Math.abs(k) < 1e-9) continue;
-      const s = sub(o, A), m = esc(s, h) / k; if (m < 0 || m > 1) continue;
-      const q = vet(s, u), n = esc(dir, q) / k; if (n < 0 || m + n > 1) continue;
-      const t = esc(v, q) / k; if (t <= 0) continue;
-      if (p.nome === 'caixa_IP66') vidro = p; else if (t < perto) { perto = t; quem = p; }
+      const sx = o[0] - vf[A], S = o[1] - vf[A + 1], sz = o[2] - vf[A + 2], m = (sx * hx + S * hy + sz * hz) / k; if (m < 0 || m > 1) continue;
+      const qx = S * uz - sz * uy, qy = sz * ux - sx * uz, qz = sx * uy - S * ux, n = (d[0] * qx + d[1] * qy + d[2] * qz) / k; if (n < 0 || m + n > 1) continue;
+      const t = (wx * qx + wy * qy + wz * qz) / k; if (t > 0 && t < melhor[c][0]) melhor[c] = [t, p];
     }
   }
-  marca(quem || vidro);
+  return melhor[0][1] || melhor[2][1] || melhor[1][1];
 }
 
-// -------------------------------------------------------------- arranque
-for (const b of document.querySelectorAll('[data-m]')) b.onclick = () => { vista({cabos: 'cabos', dentro: 'lado', espuma: 'lado'}[b.dataset.m] || 'tras'); mostra(b.dataset.m); };
-for (const b of document.querySelectorAll('[data-v]')) b.onclick = () => { vista(b.dataset.v); enquadra(); };
+// =============================================================== arranque
+const VEM = {dentro: 'lado', espuma: 'espuma', caixa: 'caixa', chave: 'chave', motor: 'motor', cabos: 'cabos'};
+let escolheu = false;                                  // enquanto não se mexe no botão, os nomes aparecem onde fazem falta
+for (const b of document.querySelectorAll('[data-m]')) b.onclick = () => { const m = b.dataset.m; if (!escolheu) poeBotao((caixa.clientWidth < 600 ? /caixa|chave|motor/ : /caixa|chave|motor|cabos|espuma|pecas/).test(m)); vista(VEM[m] || 'tras'); mostra(m); };
+for (const b of document.querySelectorAll('[data-v]')) b.onclick = () => { const v = b.dataset.v; vista(v); foco = v === 'jato' ? 'jato' : ZONAS[modo] ? modo : ''; enquadra(); };
+function poeBotao(v) { nomes = v; $('bn').setAttribute('aria-pressed', v); }
+$('bn').onclick = () => { escolheu = true; poeBotao(!nomes); poeNomes(); enquadra(); };
 function tamanho() {
-  const k = Math.min(devicePixelRatio || 1, 2), w = Math.max(1, Math.round(caixa.clientWidth * k)), h = Math.max(1, Math.round(caixa.clientHeight * k));
-  if (w === tela.width && h === tela.height) return;
-  tela.width = w; tela.height = h; enquadra();
+  const w = caixa.clientWidth, h = caixa.clientHeight;
+  if (w === larg && h === alt) return;
+  larg = w || 1; alt = h || 1; enquadra();
 }
-if (!gl) info.textContent = 'Este ecrã não consegue mostrar 3D. Abre o ficheiro no Chrome ou no Safari.';
+if (!gl) legenda.textContent = 'Este ecrã não consegue mostrar 3D. Abre o ficheiro num Chrome, Edge ou Safari recente.';
 else {
-  prepara(); vista('tras'); tamanho(); mostra('fora');
+  prepara(); tema(); vista('tras'); tamanho(); mostra('fora');
   const aoMudar = new ResizeObserver(tamanho); aoMudar.observe(caixa);
-  tela.addEventListener('webglcontextlost', e => e.preventDefault());
-  tela.addEventListener('webglcontextrestored', () => { prepara(); pede(); });
-  window.PRONTO = true;
+  const aoTema = new MutationObserver(tema); aoTema.observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']});
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', tema);
+  if (nivel) requestAnimationFrame(() => setTimeout(preparaCheio, 60));
+  tela.addEventListener('webglcontextlost', e => { e.preventDefault(); g = null; });
+  tela.addEventListener('webglcontextrestored', () => { prepara(); fixas = null; sombraVelha = true; muda(); if (nivel) preparaCheio(); });
 }
 }
 </script>

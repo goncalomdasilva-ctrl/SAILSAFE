@@ -1,0 +1,55 @@
+﻿Fio;De;Para;Cor;Secção;Comprimento a cortar (mm);Casco
+Alimentação do Pi, +5 V;conversor de 5 V (saída +);pino 2 do Raspberry Pi;vermelho;0,75 mm²;60;caixa
+Alimentação do Pi, +5 V;conversor de 5 V (saída +);pino 4 do Raspberry Pi;vermelho;0,75 mm²;60;caixa
+Alimentação do Pi, GND;conversor de 5 V (saída −);pino 6 do Raspberry Pi;preto;0,75 mm²;70;caixa
+Alimentação do Pi, GND;conversor de 5 V (saída −);pino 14 do Raspberry Pi;preto;0,75 mm²;60;caixa
+BNO055, 3,3 V;placa de ligações;BNO055;vermelho;0,22 mm²;80;caixa
+BNO055, GND;placa de ligações;BNO055;preto;0,22 mm²;80;caixa
+BNO055, dados (SDA);placa de ligações;BNO055;azul;0,22 mm²;80;caixa
+BNO055, relógio (SCL);placa de ligações;BNO055;amarelo;0,22 mm²;80;caixa
+GPS, 3,3 V;GPS;pino 17 do Raspberry Pi;vermelho;0,22 mm²;230;caixa
+GPS, GND;GPS;pino 20 do Raspberry Pi;preto;0,22 mm²;230;caixa
+GPS, RX do GPS para TX do Pi;GPS;pino 8 do Raspberry Pi;verde;0,22 mm²;210;caixa
+GPS, TX do GPS para RX do Pi;GPS;pino 10 do Raspberry Pi;amarelo;0,22 mm²;220;caixa
+Leitura da bateria de 2200;positivo depois do interruptor;resistência de 10 kΩ e entrada A2 do ADC;vermelho;0,22 mm²;120;caixa
+Negativo da bateria de 2200;bateria de 2200 (−);ficha XT60;preto;1,5 mm²;90;caixa
+Negativo da eletrónica;ficha XT60;conversor de 5 V (entrada −);preto;1,5 mm²;130;caixa
+Placa de rádio, GND;placa de rádio;placa de ligações;preto;0,22 mm²;80;caixa
+Placa de rádio, corte de bombordo;placa de rádio;placa de ligações;azul;0,22 mm²;80;caixa
+Placa de rádio, corte de estibordo;placa de rádio;placa de ligações;azul;0,22 mm²;80;caixa
+Positivo da bateria de 2200;bateria de 2200 (+);ficha XT60;vermelho;1,5 mm²;90;caixa
+Positivo da eletrónica;ficha XT60;fusível de 10 A;vermelho;1,5 mm²;40;caixa
+Positivo da eletrónica;fusível de 10 A;interruptor;vermelho;1,5 mm²;110;caixa
+Positivo da eletrónica;interruptor;conversor de 5 V (entrada +);vermelho;1,5 mm²;220;caixa
+Sensores (I²C), 3,3 V;pino 1 do Raspberry Pi;placa de ligações, para o ADC e o BNO055;vermelho;0,22 mm²;110;caixa
+Sensores (I²C), GND;pino 9 do Raspberry Pi;placa de ligações, para o ADC e o BNO055;preto;0,22 mm²;80;caixa
+Sensores (I²C), dados (SDA);pino 3 do Raspberry Pi;placa de ligações, para o ADC e o BNO055;azul;0,22 mm²;100;caixa
+Sensores (I²C), relógio (SCL);pino 5 do Raspberry Pi;placa de ligações, para o ADC e o BNO055;amarelo;0,22 mm²;90;caixa
+Arco da chave de corte;contacto 1;contacto 2;vermelho;12 AWG (3,3 mm²) ou mais grosso;80;bombordo
+Bobina do relé;módulo (LOAD);relé, terminal 85;azul;0,75 mm²;140;bombordo
+Bobina do relé e alimentação do módulo;relé, terminal 86;módulo (+);vermelho;0,75 mm²;160;bombordo
+Cabo de 6 fios, bombordo;caixa estanque;zona do motor;cinzento;6 × 0,22 mm², Ø4,5;1000;bombordo
+GND da saída do módulo;módulo (−);negativo do motor;preto;0,75 mm²;160;bombordo
+Negativo do motor;ficha XT90;ESC (−);preto;12 AWG (3,3 mm²) ou mais grosso;590;bombordo
+Ponte entre o 30 e o 86;relé, terminal 30;relé, terminal 86;vermelho;0,75 mm²;70;bombordo
+Positivo do motor;ficha XT90;fusível de 30 A;vermelho;12 AWG (3,3 mm²) ou mais grosso;30;bombordo
+Positivo do motor;fusível de 30 A;chave de corte, contacto 1;vermelho;12 AWG (3,3 mm²) ou mais grosso;190;bombordo
+Positivo do motor;chave de corte, contacto 2;relé, terminal 30;vermelho;12 AWG (3,3 mm²) ou mais grosso;280;bombordo
+Positivo do motor, já cortado;relé, terminal 87;ESC (+);vermelho;12 AWG (3,3 mm²) ou mais grosso;170;bombordo
+Tubo de água (percurso por confirmar);jato, por fora;ESC;transparente;Ø5;190;bombordo
+Tubo de água (percurso por confirmar);ESC;camisa do motor, bico de entrada;transparente;Ø5;90;bombordo
+Tubo de água (percurso por confirmar);camisa do motor, bico Out;fora do barco;transparente;Ø5;140;bombordo
+Arco da chave de corte;contacto 1;contacto 2;vermelho;12 AWG (3,3 mm²) ou mais grosso;80;estibordo
+Bobina do relé;módulo (LOAD);relé, terminal 85;azul;0,75 mm²;140;estibordo
+Bobina do relé e alimentação do módulo;relé, terminal 86;módulo (+);vermelho;0,75 mm²;160;estibordo
+Cabo de 6 fios, estibordo;caixa estanque;zona do motor;cinzento;6 × 0,22 mm², Ø4,5;1000;estibordo
+GND da saída do módulo;módulo (−);negativo do motor;preto;0,75 mm²;160;estibordo
+Negativo do motor;ficha XT90;ESC (−);preto;12 AWG (3,3 mm²) ou mais grosso;590;estibordo
+Ponte entre o 30 e o 86;relé, terminal 30;relé, terminal 86;vermelho;0,75 mm²;70;estibordo
+Positivo do motor;ficha XT90;fusível de 30 A;vermelho;12 AWG (3,3 mm²) ou mais grosso;30;estibordo
+Positivo do motor;fusível de 30 A;chave de corte, contacto 1;vermelho;12 AWG (3,3 mm²) ou mais grosso;190;estibordo
+Positivo do motor;chave de corte, contacto 2;relé, terminal 30;vermelho;12 AWG (3,3 mm²) ou mais grosso;280;estibordo
+Positivo do motor, já cortado;relé, terminal 87;ESC (+);vermelho;12 AWG (3,3 mm²) ou mais grosso;170;estibordo
+Tubo de água (percurso por confirmar);jato, por fora;ESC;transparente;Ø5;190;estibordo
+Tubo de água (percurso por confirmar);ESC;camisa do motor, bico de entrada;transparente;Ø5;90;estibordo
+Tubo de água (percurso por confirmar);camisa do motor, bico Out;fora do barco;transparente;Ø5;140;estibordo

@@ -1,21 +1,29 @@
-SAILSAFE  /  CÂMARA, RÁDIO E CORTE  /  v1  /  25.12.2026
+SAILSAFE  /  ELETRÓNICA, RÁDIO E CORTE  /  v1.1  /  26.12.2026
 
 Desenhado sobre o modelo SAILSAFE_madeira_v8 (madeira R8) e nas mesmas coordenadas.
 Nada disto foi impresso, furado ou montado. A explicação está em
 docs/Camara_radio_corte_v1.md e as compras em docs/Lista_compras_2026-12-25.md.
+Para ver, o mais fácil é ../madeira_corte_4mm/05_Barco_em_3D.html: abre no telemóvel.
 
-SAILSAFE_eletronica_v1.step / .glb   Caixa IP66 com janela, câmara, rádio e antena,
-                                     3 bucins, e em cada casco bateria, fusível, relé,
-                                     módulo MOSFET, ESC e um cabo de 6 fios.
-                                     Abre por cima do SAILSAFE_madeira_v8.step.
-*_bucins.png                         Os 3 bucins vistos de dentro da caixa.
+SAILSAFE_eletronica_v1.step / .glb   Tudo o que vai na caixa e nos dois cascos, com cada
+                                     fio de ficha a ficha. Abre por cima do
+                                     SAILSAFE_madeira_v8.step.
+Lista_de_fios.csv                    Cada fio de um casco e da caixa: de onde para onde,
+                                     cor, secção e comprimento a cortar.
+*_caixa.png                          A caixa sem tampa, com os nomes.
+*_chave.png                          Bateria do motor, fusível e chave de corte.
+*_reles.png                          Relé, ESC, motor e as três fases.
+*_espuma.png                         O que se escava na espuma.
+*_bucins.png                         A travessa do meio aberta: os cabos a sair da caixa.
 *_bucim_corte.png                    Um bucim cortado ao meio: o que fica dentro e fora.
 *_cabos.png                          Caminho do cabo, da caixa ao casco.
 *_fios_na_caixa.png                  Os 6 fios do cabo, do lado da caixa.
 *_fios_no_casco.png                  Os 6 fios do cabo, do lado do casco.
-*_montado, _pormenor, _corte, _reles Outras imagens.
+*_montado, _pormenor, _corte         Outras imagens.
 imprimir/janela_aro_exterior.stl     PETG, 0,2 mm, 4 paredes, 40 %. Chanfro para cima.
 imprimir/janela_suporte_camara.stl   Igual. Os 4 apoios para cima.
+imprimir/chave_corte_base.stl        2 unidades, PETG, com a aba na mesa. Medir antes a XT90-S:
+                                     a abertura está feita para uma ficha típica.
 imprimir/janela_acrilico_3mm.dxf     60 x 40 mm, 4 furos de 3,5 mm.
 imprimir/janela_junta_EPDM_1_5mm.dxf Borracha de 1,5 mm.
 imprimir/gabarito_furacao_caixa_IP66_A4.pdf   2 folhas. Imprimir a 100 % e medir a régua.
@@ -27,6 +35,12 @@ MEDIR NA CAIXA ANTES DE FURAR:
 - Se as faces da frente, de trás e da direita têm fecho, charneira ou nervuras.
 - Medidas por fora em baixo e em cima, e por dentro entre os pilares dos cantos.
 
+PROPOSTO A 26.12.2026, POR APROVAR (não muda nenhuma ligação elétrica):
+- Tabuleiro de 3 mm dentro da caixa, placa de ligações de 90 x 70, painel do motor de
+  150 x 80 x 4 em cada casco, base da chave de corte e lugar do interruptor estanque.
+  Está explicado na secção 11 de docs/Camara_radio_corte_v1.md.
+- O furo do interruptor (12,2 mm, na face de trás) ainda não está no gabarito.
+
 ACERTO COM A MADEIRA R8 (25.12.2026):
 - A caixa assenta 2 mm mais abaixo (calços de 4 mm). O modelo, as imagens e o gabarito já
   estão nessa posição. A travessa T1 tapa até 36 mm do fundo.
@@ -37,4 +51,4 @@ ACERTO COM A MADEIRA R8 (25.12.2026):
 - Não há distribuidor de fusíveis: a 2200 tem um fusível em linha. O ADS1015 mudou de sítio
   para o bucim da direita caber.
 
-O gerador é hardware/mechanical/tools/build_eletronica_v1.py (requer cadquery).
+Os geradores estão em hardware/mechanical/tools/ (ver o README de lá; requerem cadquery).
