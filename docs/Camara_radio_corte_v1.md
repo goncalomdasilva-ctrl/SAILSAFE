@@ -86,6 +86,20 @@ Regras:
 4. As saídas não podem ser geradas por LEDC, pela razão de OPEN-019.
 5. As loop keys mantêm-se. Protegem as mãos; o rádio protege o barco.
 
+### Voltar para trás sem sinal (pedido do Gonçalo, 27-12) · OPEN-022
+
+Choca com a primeira linha da tabela: com os relés abertos ao fim de 3 s, o barco fica parado e não pode voltar.
+Proposta, em dois modos:
+
+| Modo | Sem rádio durante 3 s | Quando os relés abrem na mesma |
+| --- | --- | --- |
+| **Ensaio** (o de origem, a cada arranque) | Relés abertos | Sempre |
+| **Regresso** (escolhido em terra antes de sair) | O Pi volta pelo caminho percorrido, devagar | Fim do tempo máximo, GPS ou rumo inválidos, distância a casa a aumentar, Pi calado, ou ordem de corte assim que o rádio volte |
+
+- O limite de tempo é contado pela placa de rádio, e não pelo Pi que está a conduzir.
+- Em regresso e sem rádio **não há corte à distância**: só em água fechada, sem pessoas nem outros barcos.
+- O modo Regresso só se programa depois de OPEN-019, do rumo real e do caminho gravado, com o modo Ensaio provado na água.
+
 **Alternativa que respeita a regra original:** um conjunto RC barato usado só para o corte, com o LoRa para as coordenadas. Custa mais e acrescenta um aparelho na mão.
 
 ## 5. Rádio
