@@ -184,3 +184,17 @@ O fio de 12 AWG já não se compra: há cabo de 6 mm².
 
 - Extensão SMA de painel (15 a 20 cm): só para fechar a caixa. Perguntar ao balcão.
 - Interruptor estanque de 5 A que caiba no furo de 12 mm: até lá, liga-se e desliga-se a XT60.
+
+## 7. Encomendado na Mauser (27-12), a levantar na loja de Lisboa
+
+Pago pelo Gonçalo: 15 referências da secção 6, carrinho de 89,15 €. Diferenças para a secção 6:
+
+- **Não vieram:** cabos micro-USB, resistências de 10 kΩ (já há), espaçadores (imprimem-se em 3D), pinos macho
+  (esgotados: usar fios jumper) e manga termorretrátil (pedir ao balcão).
+- **R1 do interruptor do relé passa a 220 Ω**, que já há, em vez de 330 Ω. São 9,5 mA no LED do PC817, dentro do que a
+  placa de rádio e o PC817 aguentam.
+- Quantidades por múltiplos: 10 Faston de 6,3 mm e 5 bornes.
+- O relé está anunciado como 80/60 A. Com fusível de 30 A por casco, qualquer dos valores chega.
+- Já há em casa: fio de 1,5 mm² e de 6 mm², acrílico para a janela (confirmar 3 mm) e um kit Arduino.
+
+Falta comprar: câmara (Fnac), parafusos, cintas, velcro, tubo e borracha (ferragens), extensão SMA.
