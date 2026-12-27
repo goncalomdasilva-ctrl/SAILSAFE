@@ -3553,6 +3553,6 @@ anterior; as cintas da caixa são a única que continua como proposta.
 
 - **Antena:** fica a que vem com a placa. A de 19,5 cm do modelo está esgotada. Hipótese a ensaiar: de pé, dentro da
   caixa de plástico, sem furo. Estimativa em água aberta: 350 a 500 m, contra 600 a 700 m com a grande por fora.
-  O alcance é dominado pela altura das antenas (cresce com a raiz do ganho e da altura, não a direito). Não furar já.
+  O alcance é dominado pela altura das antenas (cresce com a raiz da altura e só com a raiz quarta do ganho). Não furar já.
 - **OPEN-022, aberta:** o Gonçalo quer que o barco volte quando perde o sinal. Isso contraria o corte aos 3 s sem rádio
   (OPEN-020). Proposta de dois modos em `docs/Camara_radio_corte_v1.md`, secção 4. Nada programado.
