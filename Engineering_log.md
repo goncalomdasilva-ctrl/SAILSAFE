@@ -3599,3 +3599,20 @@ anterior; as cintas da caixa são a única que continua como proposta.
 - **Página ensaiada pelo Gonçalo no telemóvel**, com as duas placas em modo de bancada: abre, liga e corta, e a luz da placa
   do barco acompanha.
 - **Limitações:** falta ensaiar com relés, na rua e com o Pi. O `main.py` ainda não fala com esta placa.
+
+### 2026-12-29 (o Raspberry Pi e o corte à distância)
+
+- **`communication/radio_link.py` e `main.py --radio`:** o Pi diz à placa em que estado está, duas vezes por segundo e logo
+  que muda, e ouve dela se os relés estão fechados.
+- **Decisões:**
+  - Só se arma com os relés fechados. Ao contrário, a placa recusava ligar por encontrar o Pi armado.
+  - Relés abertos desarmam. Sem isto, um Pi em NAV continuava a mandar em ESCs sem corrente, e se ela voltasse os motores
+    arrancavam.
+  - Placa calada conta como relés abertos: "não sei" não é "sim".
+  - Com `--radio` pedido e a placa ausente, o programa corre mas não arma.
+  - O programa do Pi não sabe a palavra que põe a placa em modo de bancada, e um teste confirma-o.
+  - Posição e rumo de simulação não seguem para o telemóvel, onde pareciam medidos.
+- **Verificação:** 19 testes novos, quatro voltas seguidas sem falhas, cinco deles com o `main.py` inteiro contra placas
+  falsas; os testes anteriores e o `system_bench` continuam a passar. As linhas exatas do Pi foram enviadas do PC à placa
+  verdadeira, que as leu bem e recusou um estado inventado.
+- **Limitações:** ainda não correu no Raspberry Pi. O estado do Pi muda-se pelo teclado ou pelo FIFO, e não pela página.

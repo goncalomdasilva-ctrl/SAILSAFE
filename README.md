@@ -217,6 +217,7 @@ python3 software/raspberry_pi/tests/test_real_position.py
 python3 software/raspberry_pi/tests/test_return_point.py
 python3 software/raspberry_pi/tests/test_gps_home.py
 python3 software/raspberry_pi/tests/test_trava_esp32.py   # needs pyserial for the full run
+python3 software/raspberry_pi/tests/test_radio_link.py    # needs pyserial for the full run
 
 # ESP32 safety logic (runs on a PC, no board needed)
 g++ -std=c++11 -Wall -o /tmp/tms software/esp32/tests/test_motor_safety.cpp && /tmp/tms
@@ -233,9 +234,10 @@ arduino-cli compile --fqbn esp32:esp32:esp32 software/esp32   # the real thing
 python3 software/raspberry_pi/main.py               # DISARMED/ARMED only
 python3 software/raspberry_pi/main.py --sim         # NAV in simulation, no propulsion sent
 python3 software/raspberry_pi/main.py --sim-motores # NAV in simulation, motors DO run
+python3 software/raspberry_pi/main.py --radio /dev/serial/by-id/...  # remote cut: arms only with relays closed
 ```
 
-245 Python tests and 182 C++ checks, none of which need hardware.
+264 Python tests, plus C++ checks for motor safety (182) and the remote cut-off (1,416). None need hardware.
 
 There is also an end-to-end rehearsal of the whole process against fake serial
 hardware — two pseudo-terminals, one feeding NMEA as the NEO-8M, the other

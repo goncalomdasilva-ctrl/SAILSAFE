@@ -26,6 +26,9 @@ Maquina de estados: DISARMED <-> ARMED / NAV.
   no log. Ver communication/serial_link.py.
 - ARMAR exige confirmacao de que a trava do ESP32 abriu. Sem prova de que
   a propulsao esta destravada, o sistema fica DISARMED.
+- Com --radio, o corte a distancia faz parte da maquina de estados: so se
+  arma com os reles fechados, e reles abertos (ou placa calada) desarmam.
+  Ver communication/radio_link.py.
 - O controlo nao depende de terminal: FIFO e SIGUSR1 funcionam debaixo de
   systemd ou nohup. Ver commands.py.
 
@@ -42,6 +45,7 @@ import time
 from collections import namedtuple
 
 from commands import CommandBus, DEFAULT_FIFO
+from communication.radio_link import RadioLink
 from communication.serial_link import SerialLink, is_lock_notice
 from telemetry.logger import SessionLogger
 from control.heading import HeadingController
@@ -133,6 +137,18 @@ def qualidade(valor, fmt=".2f"):
     imprimir 0 seria pior, porque parecia uma medicao.
     """
     return "n/d" if valor is None else format(valor, fmt)
+
+
+def rumo_medido(boat):
+    """Rumo para mostrar em terra, ou None se nao for uma medicao.
+
+    O rumo sintetico serve para fechar a malha em simulacao. Na pagina do
+    telemovel parecia o do barco.
+    """
+    fonte = getattr(boat, "heading_source", None)
+    if fonte is None or is_synthetic(fonte):
+        return None
+    return fonte.read_or_none()
 
 
 NavStep = namedtuple("NavStep", "left right bearing dist done lat lon")
@@ -323,6 +339,10 @@ def parse_args(argv=None):
                         "(/dev/ttyUSB0). Um nome estavel de "
                         "/dev/serial/by-id/ evita que dois dispositivos USB "
                         "troquem de numero entre arranques.")
+    p.add_argument("--radio", default=None, dest="radio_port", metavar="PORTA",
+                   help="porta serie da placa de radio do barco (corte a "
+                        "distancia). Usar o nome de /dev/serial/by-id/. Com "
+                        "isto, so se arma com os reles fechados.")
     p.add_argument("--gps", action="store_true",
                    help="usa o GPS real (NEO-8M) como fonte de posicao. Sem "
                         "isto a posicao e a do barco sintetico.")
@@ -350,6 +370,14 @@ def main(argv=None):
     print(f"[STATE] {state}", flush=True)
 
     link = SerialLink(args.esp32_port) if args.esp32_port else SerialLink()
+    radio = RadioLink(args.radio_port) if args.radio_port else None
+    if radio is not None and (os.path.realpath(radio.port)
+                              == os.path.realpath(link.port)):
+        print(f"[ALERTA] --radio e o ESP32 dos motores na mesma porta "
+              f"({link.port}). Indicar tambem --esp32-port.", flush=True)
+        log.log("ALERTA", state, "radio e esp32 na mesma porta")
+        log.close()
+        raise SystemExit(2)
     if link.connect():
         print("[INFO] Ligacao serie ao ESP32 ativa", flush=True)
         log.log("SERIAL", state, "conectado")
@@ -357,8 +385,23 @@ def main(argv=None):
         print("[INFO] Sem ESP32; a continuar sem ligacao serie", flush=True)
         log.log("SERIAL", state, "ausente")
 
+    if radio is None:
+        print("[AVISO] Sem --radio: nao ha corte a distancia. So na bancada.",
+              flush=True)
+        log.log("RADIO", state, "nao pedido")
+    else:
+        if radio.connect():
+            print(f"[RADIO] placa em {args.radio_port}", flush=True)
+        else:
+            print(f"[AVISO] {radio.problem}. Sem a placa de radio nao se arma.",
+                  flush=True)
+        log.log("RADIO", state, f"porta {args.radio_port}: "
+                + ("aberta" if radio.is_open else radio.problem))
+
     last_hb = 0.0
-    last_reconnect = time.monotonic()
+    last_reconnect = last_radio = time.monotonic()
+    radio_dito = None      # o que ja se disse no ecra sobre a placa de radio
+    pos = None
     last_gps = 0.0
     last_gps_log = 0.0
     last_gps_print = 0.0
@@ -478,6 +521,14 @@ def main(argv=None):
                                   f"por gravar - {motivo_regresso}", flush=True)
                             log.log("WARN", state,
                                     f"arm recusado: regresso - {motivo_regresso}")
+                        elif radio is not None and not radio.relays:
+                            # Primeiro a corrente, depois o ARM. Ao
+                            # contrario, a placa recusava ligar os reles por
+                            # encontrar o Pi armado.
+                            motivo = radio.why_open()
+                            print(f"[WARN] ARM recusado: {motivo}. Ligar "
+                                  "primeiro os motores na pagina.", flush=True)
+                            log.log("WARN", state, f"arm recusado: {motivo}")
                         elif link.is_open:
                             # O ESP32 arranca com a propulsao travada e volta a
                             # travar sempre que o failsafe dispara. A trava so
@@ -537,6 +588,12 @@ def main(argv=None):
                         print("[WARN] NAV so a partir de DISARMED", flush=True)
                     elif precisa_serie and not link.is_open:
                         print("[WARN] Nao e possivel NAV sem ligacao serie", flush=True)
+                    elif (precisa_serie and radio is not None
+                            and not radio.relays):
+                        motivo = radio.why_open()
+                        print(f"[WARN] NAV recusado: {motivo}. Ligar primeiro "
+                              "os motores na pagina.", flush=True)
+                        log.log("WARN", state, f"nav recusado: {motivo}")
                     else:
                         # Com propulsao em jogo, a trava tem de confirmar
                         # abertura antes de a missao comecar -- mesma regra
@@ -662,6 +719,37 @@ def main(argv=None):
                     print("[WARN] Ligacao serie perdida -> DISARMED", flush=True)
                     print(f"[STATE] {state}", flush=True)
 
+                # Placa de radio. Reles abertos ou placa calada desarmam: o
+                # corte veio de terra e so uma pessoa o desfaz. Aqui manda-se
+                # STOP, ao contrario do que se faz com a trava do ESP32,
+                # porque com a placa calada nao se sabe se ha corrente nos
+                # ESCs. O STOP abre a trava, mas em DISARMED nao se manda mais
+                # nada e o failsafe volta a fecha-la 1 s depois.
+                if radio is not None:
+                    if not radio.is_open and now - last_radio >= RECONNECT_S:
+                        last_radio = now
+                        radio.connect()
+                    for linha in radio.poll():
+                        print(f"[RADIO] {linha}", flush=True)
+                        log.log("RADIO", state, linha)
+                    st = radio.status
+                    dito = ("motores com corrente" if radio.relays
+                            else radio.why_open())
+                    if st is not None and st.bench:
+                        dito += " [MODO DE BANCADA: nao usar na agua]"
+                    if dito != radio_dito:
+                        radio_dito = dito
+                        print(f"[RADIO] {dito}", flush=True)
+                        log.log("RADIO", state, dito)
+                    if (state in (ARMED, NAV) and not sem_propulsao
+                            and not radio.relays):
+                        state = DISARMED
+                        stop_confirmado(link, log, state, "corte")
+                        log.log("ALERTA", state, f"corte: {dito}")
+                        print(f"[ALERTA] {dito} -> DISARMED. Ligar os motores "
+                              "na pagina e armar outra vez.", flush=True)
+                        print(f"[STATE] {state}", flush=True)
+
                 if state == ARMED and now - last_hb >= HEARTBEAT_S:
                     last_hb = now
                     link.send_motors(0, 0)
@@ -724,9 +812,16 @@ def main(argv=None):
                               f"bearing={step.bearing:5.1f}  heading={boat.heading:5.1f}  "
                               f"L={step.left:.0f} R={step.right:.0f}{marca}", flush=True)
 
+                # No fim da volta, para a placa saber logo de uma mudanca de
+                # estado. So segue o que foi medido.
+                if radio is not None and radio.due(state):
+                    radio.tell(state, position=pos, heading=rumo_medido(boat))
+
                 time.sleep(0.02)
         finally:
             link.close()
+            if radio is not None:
+                radio.close()
             log.log("SHUTDOWN", state, "")
             log.close()
             print("[INFO] SAILSAFE terminado em seguranca.", flush=True)

@@ -68,8 +68,32 @@ g++ -std=c++11 -Wall -Wextra -o /tmp/tc software/radio/tests/test_corte.cpp && /
 
 Abrir a porta série pode reiniciar a placa, e reiniciar corta.
 
+## Com o Raspberry Pi
+
+Ligar a placa BARCO por USB e ver o nome dela, que não muda entre arranques:
+
+```bash
+ls -l /dev/serial/by-id/
+```
+
+É o que tem `595D003916`. Depois, dentro de `software/raspberry_pi`, com esse nome no fim:
+
+```bash
+python3 main.py --radio /dev/serial/by-id/NOME_DA_PLACA
+```
+
+A ordem é sempre esta:
+
+1. O Pi arranca em DISARMED e a página passa a dizer "desarmado".
+2. **Ligar os motores na página.** A placa só aceita com o Pi em DISARMED.
+3. **Armar no Pi** (`a`). O `main.py` recusa se os relés não estiverem fechados.
+
+Se os relés abrirem, ou se a placa se calar 2,5 s, o Pi manda parar e volta a DISARMED. Para continuar, repete-se tudo: página e depois Pi.
+
+A posição só aparece com `--gps`. O rumo e as tensões ainda não seguem para a página: o `main.py` não lê o BNO055 nem o ADS1015. O rumo simulado nunca é mostrado.
+
 ## O que falta
 
-- O `main.py` ainda não fala com esta placa. Sem ele, o barco só liga em modo de bancada.
+- Experimentar com o Raspberry Pi a sério. Até aqui foi com placas simuladas, e com as linhas do Pi enviadas do PC à placa verdadeira.
 - Mandar coordenadas pela página.
 - Ensaiar com os relés ligados (TEST-012 e TEST-016) e medir o alcance na rua.
