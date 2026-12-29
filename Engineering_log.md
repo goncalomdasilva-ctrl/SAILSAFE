@@ -3576,3 +3576,24 @@ anterior; as cintas da caixa são a única que continua como proposta.
   da antena de origem, da posição ou da própria leitura a sinais fortes. Só o ensaio na rua diz se afeta o alcance, por
   isso os 350 a 500 m continuam a ser estimativa.
 - Abrir a porta série reinicia a placa. No barco, o programa do Pi tem de contar com isso.
+
+### 2026-12-29 (corte à distância: programa e ensaio na mesa)
+
+- **`software/radio`:** um só programa para as duas placas; o papel e a chave ficam gravados ao emparelhar. A decisão está em
+  `corte.h`, sem Arduino, como no `motor_safety.h`.
+- **Decisões:**
+  - Só a terra toma a iniciativa. O barco responde, e por isso uma ordem de corte não choca com ele.
+  - Cada mensagem leva um código de 64 bits (SipHash) sobre a chave, o número de sequência e a sessão, que muda a cada
+    arranque do barco. Gravar e repetir uma mensagem não liga nada.
+  - Se a terra deixa de ouvir o barco, deixa também de mandar seguir. Um barco que ouve e não se faz ouvir ficava ligado
+    sem ninguém o saber.
+  - Uma ordem LIGAR que se atrase no Wi-Fi e chegue depois de um CORTAR é recusada.
+  - O interruptor de terra trabalha fechado: um fio partido corta.
+  - Rádio, relés e watchdog têm tarefa própria. Ecrã, série e página não atrasam um corte.
+  - Perder o telemóvel não corta: a ligação que conta é a da placa de terra.
+- **Verificação em PC:** 1416 verificações, com as duas pontas num rádio simulado que perde um terço das mensagens. Desliguei
+  as regras uma a uma, dez ao todo: duas passavam despercebidas e ganharam testes próprios.
+- **Ensaio nas placas, sem relés:** CORTAR em 0,16 s, uma vez 0,41 s (5 vezes); terra apagada, corta em 1,9 a 2,7 s
+  (5 vezes); placa encravada reinicia em 2,0 s com as saídas em baixo; voltar a ter rádio não liga nada. Medido pela linha que
+  a placa escreve ao mudar as saídas, e não no pino nem no relé.
+- **Limitações:** falta ensaiar com relés, na rua e com o Pi. O `main.py` ainda não fala com esta placa.

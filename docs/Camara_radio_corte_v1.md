@@ -1,6 +1,6 @@
 # SAILSAFE · Câmara, rádio LoRa e corte à distância
 
-Versão 1.2 · 26 de dezembro de 2026 · Trabalho de secretária, com assistência de IA. **Nada disto está comprado, montado ou ensaiado.**
+Versão 1.3 · 29 de dezembro de 2026 · Com assistência de IA. **As placas de rádio têm programa e foram ensaiadas na mesa, sem relés** (secção 9). O resto continua por montar.
 
 Desenho 3D em `hardware/mechanical/eletronica_v1/` e na página `hardware/mechanical/madeira_corte_4mm/05_Barco_em_3D.html`. Compras em `docs/Lista_compras_2026-12-25.md`. O que fazer a seguir em `docs/Tarefas_2026-12-26.md`.
 
@@ -105,9 +105,9 @@ Proposta, em dois modos:
 ## 5. Rádio
 
 - **Frequência:** 869,4–869,65 MHz, que permite 10 % de tempo de emissão e 500 mW ERP. Em 868,0–868,6 MHz o limite é 1 %.
-- **Batimento de terra:** uma mensagem de 16 bytes por segundo, SF7 e 125 kHz, ocupa 51,5 ms, ou seja 5,2 %. Cabe na primeira faixa e **não cabe** na segunda.
+- **Batimento de terra:** uma mensagem de 14 bytes por segundo, SF7 e 125 kHz, ocupa 46 ms, ou seja 4,6 %. Cabe na primeira faixa e **não cabe** na segunda.
 - **Conteúdo:** identificador, número de sequência, seguir ou cortar, comando pendente e código de autenticação. O LoRa simples não é cifrado e qualquer pessoa pode emitir.
-- **Do barco para terra**, de 2 em 2 s: posição, estado e tensões.
+- **Do barco para terra**, em resposta a cada batimento: posição, estado e tensões, 7,7 %. O barco nunca toma a iniciativa, para não falar por cima de uma ordem de corte. Só se anuncia quando não ouve ninguém, já com os relés abertos.
 - **Antena:** passagem SMA na face de trás da caixa, ao centro, a 52 mm do fundo (furo de 6,5 mm), com a antena na vertical. Fica a cerca de 13 cm do GPS. Nunca ligar a placa sem antena.
 - O GPS fica por dentro da tampa, com a antena numa mesa impressa, a cerca de 1 cm dela. A secção 18.2 da arquitetura põe a antena por fora. Com tampa de plástico não é preciso furar; confirmar com `gps_bench`, tampa aberta e fechada.
 - O BNO055 deve ser calibrado depois de montar rádio, antena e relés.
@@ -155,10 +155,10 @@ A autonomia da eletrónica é hoje de 2,7 h a 7,2 W. A câmara a gravar deve som
 
 ## 8. O que ainda falta no software
 
-Nada disto existe ainda:
+O programa das duas placas e a página do telemóvel já existem, em `software/radio` (29-12). Falta:
 
-- firmware das duas placas de rádio e página do telemóvel;
-- entrada de coordenadas no `main.py` a partir da placa de rádio;
+- o `main.py` dizer à placa de rádio em que estado está. Sem isso, os relés só ligam em modo de bancada;
+- mandar coordenadas pela página e recebê-las no `main.py`;
 - **rumo real no `main.py`.** Enquanto for simulado, o `nav_guard` recusa mandar propulsão, e o barco não vai a lado nenhum sozinho;
 - gravação da câmara.
 
@@ -169,9 +169,9 @@ O Pi passa a ter duas placas ESP32 por USB. Confirmar que o `by-id` as distingue
 | ID | Ensaio | Passa se |
 | --- | --- | --- |
 | TEST-012 | Relé em bancada, sem ESC: ligar e desligar pela placa | Abre sempre que o sinal desaparece |
-| TEST-013 | Desligar a placa de terra com os relés fechados | Os dois abrem em 3 s ou menos |
-| TEST-014 | Encravar de propósito o firmware da placa de rádio | O watchdog reinicia-a e os relés abrem |
-| TEST-015 | Repor a ligação depois do corte | Os relés **não** fecham sozinhos |
+| TEST-013 | Desligar a placa de terra com os relés fechados | Os dois abrem em 3 s ou menos. **Placas: passou a 29-12, 1,9 a 2,7 s em 5 vezes.** Falta com relés |
+| TEST-014 | Encravar de propósito o firmware da placa de rádio | O watchdog reinicia-a e os relés abrem. **Placas: passou a 29-12, 2,0 s.** Falta com relés |
+| TEST-015 | Repor a ligação depois do corte | Os relés **não** fecham sozinhos. **Placas: passou a 29-12, 5 vezes.** Falta com relés |
 | TEST-016 | Tensão a jusante do relé aberto | 0 V nos dois cascos |
 | TEST-017 | Caixa vazia, com janela e SMA montados e papel lá dentro, 10 min de chuveiro ou mangueira de todos os lados | Papel seco. IP66 cobre jatos de água, não submersão: não mergulhar |
 

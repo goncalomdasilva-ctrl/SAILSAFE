@@ -221,6 +221,9 @@ python3 software/raspberry_pi/tests/test_trava_esp32.py   # needs pyserial for t
 # ESP32 safety logic (runs on a PC, no board needed)
 g++ -std=c++11 -Wall -o /tmp/tms software/esp32/tests/test_motor_safety.cpp && /tmp/tms
 
+# remote cut-off logic, both radio ends over a lossy simulated link
+g++ -std=c++11 -Wall -Wextra -o /tmp/tc software/radio/tests/test_corte.cpp && /tmp/tc
+
 # firmware syntax check against stub Arduino headers (no board, no ESP32 toolchain).
 # Catches typos and signature drift; NOT a substitute for a real build.
 sh software/esp32/tools/syntax_check.sh
