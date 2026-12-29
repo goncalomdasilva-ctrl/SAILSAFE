@@ -3556,3 +3556,13 @@ anterior; as cintas da caixa são a única que continua como proposta.
   O alcance é dominado pela altura das antenas (cresce com a raiz da altura e só com a raiz quarta do ganho). Não furar já.
 - **OPEN-022, aberta:** o Gonçalo quer que o barco volte quando perde o sinal. Isso contraria o corte aos 3 s sem rádio
   (OPEN-020). Proposta de dois modos em `docs/Camara_radio_corte_v1.md`, secção 4. Nada programado.
+
+---
+
+### 2026-12-29 (placas de rádio: primeiro programa)
+
+- Chegaram as peças. A primeira placa arranca com o programa de fábrica e o PC vê-a (CH9102, COM7).
+- Novo `software/lora_teste/lora_teste.ino`, igual para as duas placas: mensagem de 2 em 2 s, sinal nos dois sentidos,
+  mensagens perdidas e tempo sem ouvir. Não mexe em relés. 869,525 MHz, SF7, 125 kHz, 14 dBm.
+- **Compilado para a placa real** (`ttgo-lora32-v21`): 28,6 % da flash, 8,3 % da RAM. Ainda não foi posto em nenhuma placa.
+- A RadioLib 8 mudou a forma de arrancar o rádio. A primeira versão, escrita para a 7, não compilava.
