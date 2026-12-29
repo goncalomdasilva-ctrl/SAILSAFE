@@ -3564,5 +3564,15 @@ anterior; as cintas da caixa são a única que continua como proposta.
 - Chegaram as peças. A primeira placa arranca com o programa de fábrica e o PC vê-a (CH9102, COM7).
 - Novo `software/lora_teste/lora_teste.ino`, igual para as duas placas: mensagem de 2 em 2 s, sinal nos dois sentidos,
   mensagens perdidas e tempo sem ouvir. Não mexe em relés. 869,525 MHz, SF7, 125 kHz, 14 dBm.
-- **Compilado para a placa real** (`ttgo-lora32-v21`): 28,6 % da flash, 8,3 % da RAM. Ainda não foi posto em nenhuma placa.
+- **Compilado para a placa real** (`ttgo-lora32-v21`): 28,6 % da flash, 8,3 % da RAM.
 - A RadioLib 8 mudou a forma de arrancar o rádio. A primeira versão, escrita para a 7, não compilava.
+- **Posto nas duas placas e a funcionar.** E850 (COM7 no PC, fica no barco) e 804F (COM10, fica em terra). Os dois cabos
+  USB antigos passam dados.
+- **Ensaio em cima da mesa, 45 s, as duas ligadas ao PC:** ouvem-se nos dois sentidos, −44 a −46 dBm e SNR de 9 a 10 dB.
+  Em cerca de 20 mensagens para cada lado perdeu-se uma, e foi a mesma vez nos dois lados: emitiram ao mesmo tempo, e
+  quem emite não ouve. **Consequência para o programa a sério:** só a placa de terra toma a iniciativa e o barco
+  responde, para uma ordem de corte nunca coincidir com uma emissão do barco.
+- **A vigiar:** a esta distância (menos de 1 m, não medida) o cálculo ideal dá cerca de −15 dBm, e leu-se −45. Pode ser
+  da antena de origem, da posição ou da própria leitura a sinais fortes. Só o ensaio na rua diz se afeta o alcance, por
+  isso os 350 a 500 m continuam a ser estimativa.
+- Abrir a porta série reinicia a placa. No barco, o programa do Pi tem de contar com isso.
