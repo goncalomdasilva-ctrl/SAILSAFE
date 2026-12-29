@@ -3596,4 +3596,6 @@ anterior; as cintas da caixa são a única que continua como proposta.
 - **Ensaio nas placas, sem relés:** CORTAR em 0,16 s, uma vez 0,41 s (5 vezes); terra apagada, corta em 1,9 a 2,7 s
   (5 vezes); placa encravada reinicia em 2,0 s com as saídas em baixo; voltar a ter rádio não liga nada. Medido pela linha que
   a placa escreve ao mudar as saídas, e não no pino nem no relé.
+- **Página ensaiada pelo Gonçalo no telemóvel**, com as duas placas em modo de bancada: abre, liga e corta, e a luz da placa
+  do barco acompanha.
 - **Limitações:** falta ensaiar com relés, na rua e com o Pi. O `main.py` ainda não fala com esta placa.
