@@ -94,6 +94,6 @@ A posição só aparece com `--gps`. O rumo e as tensões ainda não seguem para
 
 ## O que falta
 
-- Experimentar com o Raspberry Pi a sério. Até aqui foi com placas simuladas, e com as linhas do Pi enviadas do PC à placa verdadeira.
+- Ensaiar ARM e corte com o ESP32 dos motores ligado ao Raspberry Pi. Sem ele, passou a 30-12.
 - Mandar coordenadas pela página.
 - Ensaiar com os relés ligados (TEST-012 e TEST-016) e medir o alcance na rua.

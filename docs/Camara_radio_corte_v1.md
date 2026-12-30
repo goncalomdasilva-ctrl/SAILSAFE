@@ -155,7 +155,7 @@ A autonomia da eletrónica é hoje de 2,7 h a 7,2 W. A câmara a gravar deve som
 
 ## 8. O que ainda falta no software
 
-O programa das duas placas e a página do telemóvel já existem, em `software/radio`, e o `main.py --radio` diz à placa em que estado está e obedece ao corte (29-12, por ensaiar no Raspberry Pi). Falta:
+O programa das duas placas e a página do telemóvel já existem, em `software/radio`, e o `main.py --radio` diz à placa em que estado está e obedece ao corte (ensaiado no Raspberry Pi a 30-12, sem relés nem motores). Falta:
 
 - mandar coordenadas pela página e recebê-las no `main.py`;
 - **rumo real no `main.py`.** Enquanto for simulado, o `nav_guard` recusa mandar propulsão, e o barco não vai a lado nenhum sozinho;

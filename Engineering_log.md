@@ -3618,4 +3618,9 @@ anterior; as cintas da caixa são a única que continua como proposta.
 - **No Raspberry Pi (30-12):** atualizado de `af8e8ed` para `197db4d`. Os 19 testes passam lá. As duas placas têm nomes
   diferentes em `by-id`: a de rádio é `usb-1a86_USB_Single_Serial_595D003916-if00` (ttyACM0) e a dos motores
   `usb-1a86_USB_Serial-if00-port0` (ttyUSB0). Fecha a dúvida da secção 8 de `Camara_radio_corte_v1.md`.
-- **Limitações:** o `main.py --radio` ainda não correu com a placa verdadeira. O estado do Pi muda-se pelo teclado ou pelo FIFO, e não pela página.
+- **Cadeia inteira ensaiada (30-12)**, sem relés, sem motores e sem modo de bancada no barco: Pi verdadeiro, placa BARCO por
+  USB, rádio e placa TERRA no PC. Com o `main.py` a correr, LIGAR fecha e o Pi vê "motores com corrente"; CORTAR abre em
+  0,2 s e o Pi vê "ordem de terra"; com o programa fechado, o barco recusa LIGAR.
+- **Reparado no ensaio:** fechar o `main.py` não abre os relés. É o que está decidido (secção 4: Pi parado, corta-se em
+  terra), e a paragem dos motores fica a cargo do failsafe do ESP32, que ainda tem OPEN-019 por fechar.
+- **Limitações:** falta ensaiar ARM e corte com o ESP32 dos motores ligado. O estado do Pi muda-se pelo teclado ou pelo FIFO, e não pela página.
