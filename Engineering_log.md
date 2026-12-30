@@ -3615,4 +3615,7 @@ anterior; as cintas da caixa são a única que continua como proposta.
 - **Verificação:** 19 testes novos, quatro voltas seguidas sem falhas, cinco deles com o `main.py` inteiro contra placas
   falsas; os testes anteriores e o `system_bench` continuam a passar. As linhas exatas do Pi foram enviadas do PC à placa
   verdadeira, que as leu bem e recusou um estado inventado.
-- **Limitações:** ainda não correu no Raspberry Pi. O estado do Pi muda-se pelo teclado ou pelo FIFO, e não pela página.
+- **No Raspberry Pi (30-12):** atualizado de `af8e8ed` para `197db4d`. Os 19 testes passam lá. As duas placas têm nomes
+  diferentes em `by-id`: a de rádio é `usb-1a86_USB_Single_Serial_595D003916-if00` (ttyACM0) e a dos motores
+  `usb-1a86_USB_Serial-if00-port0` (ttyUSB0). Fecha a dúvida da secção 8 de `Camara_radio_corte_v1.md`.
+- **Limitações:** o `main.py --radio` ainda não correu com a placa verdadeira. O estado do Pi muda-se pelo teclado ou pelo FIFO, e não pela página.

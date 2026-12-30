@@ -161,7 +161,7 @@ O programa das duas placas e a página do telemóvel já existem, em `software/r
 - **rumo real no `main.py`.** Enquanto for simulado, o `nav_guard` recusa mandar propulsão, e o barco não vai a lado nenhum sozinho;
 - gravação da câmara.
 
-O Pi passa a ter duas placas ESP32 por USB. Confirmar que o `by-id` as distingue logo que cheguem; se não, usar `by-path`.
+O Pi tem duas placas por USB e o `by-id` distingue-as (confirmado a 30-12): a de rádio tem `595D003916` no nome, a dos motores não tem número.
 
 ## 9. Ensaios antes da água
 
