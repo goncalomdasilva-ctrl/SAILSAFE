@@ -3624,3 +3624,35 @@ anterior; as cintas da caixa são a única que continua como proposta.
 - **Reparado no ensaio:** fechar o `main.py` não abre os relés. É o que está decidido (secção 4: Pi parado, corta-se em
   terra), e a paragem dos motores fica a cargo do failsafe do ESP32, que ainda tem OPEN-019 por fechar.
 - **Limitações:** falta ensaiar ARM e corte com o ESP32 dos motores ligado. O estado do Pi muda-se pelo teclado ou pelo FIFO, e não pela página.
+
+### 2026-12-30 (rota pelo telemóvel, e um corte que vinha a mais)
+
+- **O que faz:** no telemóvel marca-se a rota num mapa com o contorno da água, por ordem, e o barco faz os pontos e volta por
+  eles. Página, placas e `main.py`; mais `website/mapa.html`, que se usa em casa.
+- **Decisões:**
+  - **Voltar pelos mesmos pontos** fica de origem. A câmara só grava, não reconhece terra, e o caminho já feito é a única água
+    que se sabe que está livre.
+  - **Enviar a rota não põe o barco a andar.** Começar é uma ordem à parte, que se segura com o dedo, e quem decide é o
+    `main.py`: recusa sem rumo, sem GPS, sem relés ou com pontos longe, e a página diz porquê.
+  - A rota tem um nome calculado a partir dos próprios pontos. Se um deles chegar errado, o nome não bate certo e a rota não
+    serve. Começar só vale para a rota que está no ecrã.
+  - Depois de um corte não continua sozinho: é preciso ligar e mandar continuar, e continua do ponto onde ia.
+  - Um ponto por mensagem, à boleia do batimento. Um corte a meio do envio demora o mesmo que sem envio (305 ms no pior caso).
+  - O mapa é só o contorno, comprimido: o lago do Campo Grande cabe em 640 letras, com meio metro de desvio. Imagens de
+    satélite não cabiam na placa nem na rede dela, que não tem internet.
+  - A página avisa que uma linha passa por terra, mas não proíbe. O mapa pode estar errado; quem está a ver a água decide.
+- **Defeito encontrado, que já vinha de 29-12:** a terra falava uma vez por segundo e o barco corta aos 2,8 s, por isso
+  **duas mensagens seguidas perdidas cortavam os motores**. Com 15 % de perdas eram 82 cortes por hora sem ninguém mandar. Os
+  testes antigos provavam que o barco nunca ficava ligado a mais, e não que ficava ligado o suficiente; na mesa não se via,
+  porque ali não se perde nada.
+  - **Correção:** com os motores ligados a terra fala a cada 0,6 s, e o barco só responde a uma em cada duas. Os 2,8 s
+    ficaram. Resultado: 7 por hora com 15 % de perdas, zero com 5 %, e a emissão de cada placa abaixo dos 10 % legais
+    (7,7 % e 6,8 %).
+  - Alargar os 2,8 s também resolvia, mas à custa do tempo de corte.
+- **Como se encontrou:** `software/radio/tests/pc` corre num PC o programa das duas placas, sem o alterar, com o rádio a
+  perder mensagens, ligado à página num browser e ao `main.py` verdadeiro. Os testes de cada peça passavam todos.
+- **Verificação:** 2044 verificações da lógica do rádio, 282 testes em Python, 38 do mapa com duas margens verdadeiras do
+  OpenStreetMap, e a viagem completa na cadeia do PC com 15 % de perdas: cortar, continuar, voltar já e chegar a casa.
+- **Limitações:** **não foi gravado nas placas**, e por isso nada disto está provado em rádio verdadeiro. As perdas da simulação
+  são ao acaso; na água vêm em rajadas, e o número de cortes pode ser outro. Uma rota só anda em simulação até o `main.py`
+  ler o BNO055.

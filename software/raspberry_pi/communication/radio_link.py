@@ -1,6 +1,6 @@
 """Ligacao serie a placa de radio do barco (software/radio).
 
-Faz duas coisas, e nenhuma delas comanda motores:
+Faz tres coisas, e nenhuma delas comanda motores:
 
 1. DIZ a placa em que estado esta o Pi, com `PI,<estado>,...`. A placa so
    aceita ligar os reles com o Pi em DISARMED, portanto se isto se calar o
@@ -8,6 +8,8 @@ Faz duas coisas, e nenhuma delas comanda motores:
 2. OUVE da placa se os reles estao fechados, com `BARCO,...`. Sem corrente
    nos ESCs, um Pi em ARMED ou em NAV esta a mandar em nada -- e, se a
    corrente voltasse, os motores arrancavam com quem ja nao esta a olhar.
+3. OUVE a rota e as ordens do telemovel, com `ROTA,...` e `ORDEM,...`, e
+   entrega-as ao main.py, que e quem decide.
 
 -------------------------------------------------------------------------
 "NAO SEI" CONTA COMO ABERTO
@@ -27,6 +29,8 @@ propria guarda nao tem guarda.
 import time
 from collections import namedtuple
 
+from control.mission import parse_order, parse_route
+
 try:
     import serial
     _SERIAL_ERRORS = (serial.SerialException, OSError)
@@ -38,7 +42,7 @@ BAUD = 115200
 TELL_S = 0.5          # a placa da o Pi por calado aos 2 s
 STALE_S = 2.5         # a placa fala uma vez por segundo, e logo que algo muda
 MAX_LINES = 20
-MAX_BUF = 1024
+MAX_BUF = 4096        # uma rota de 30 pontos sao quase 800 caracteres
 
 STATES = ("DISARMED", "ARMED", "NAV")
 
@@ -55,7 +59,9 @@ MOTIVOS = {
 BoardStatus = namedtuple("BoardStatus", "linked relays motivo bench signal")
 
 
-def format_status(state, position=None, heading=None, speed=None, volts=()):
+def format_status(state, position=None, heading=None, speed=None, volts=(),
+                  route=0, step=0, done=False, sim=False, order=0, reply=0,
+                  home=None):
     """A linha que diz a placa como esta o Pi.
 
     Campo que nao se sabe vai vazio, e nunca a zero: zero e um rumo e uma
@@ -71,6 +77,9 @@ def format_status(state, position=None, heading=None, speed=None, volts=()):
         "" if heading is None else f"{round(heading) % 360}",
         "" if speed is None else f"{speed:.1f}",
     ] + ["" if x is None else f"{x:.1f}" for x in v]
+    campos += [str(route), str(step), str(int(done)), str(int(sim)),
+               str(order), str(reply)]
+    campos += ["", ""] if home is None else [f"{x:.7f}" for x in home]
     return f"PI,{state}," + ",".join(campos) + "\n"
 
 
@@ -110,6 +119,10 @@ class RadioLink:
         self._status_t = None
         self._told = None
         self._told_t = None
+        self.route = None          # ultima rota inteira que a placa entregou
+        self._order = None         # ordem por tratar
+        self._seen = 0             # senha da ultima ordem recebida
+        self._reply = 0            # o que se respondeu a essa
 
     @property
     def is_open(self):
@@ -146,7 +159,7 @@ class RadioLink:
     def due(self, state):
         """Esta na altura de dizer? De TELL_S em TELL_S, e logo que mude."""
         return self.is_open and (
-            state != self._told
+            state != self._told or self._told_t is None
             or self._clock() - self._told_t >= TELL_S)
 
     def tell(self, state, **dados):
@@ -154,7 +167,9 @@ class RadioLink:
         if not self.is_open:
             return False
         try:
-            self.ser.write(format_status(state, **dados).encode("ascii"))
+            self.ser.write(format_status(
+                state, order=self._seen, reply=self._reply,
+                **dados).encode("ascii"))
         except _SERIAL_ERRORS as e:
             self.close(f"falha de escrita: {e}")
             return False
@@ -179,8 +194,17 @@ class RadioLink:
             raw, self._buf = self._buf.split(b"\n", 1)
             linha = raw.decode("ascii", errors="replace").strip()
             estado = parse_status(linha)
+            rota = parse_route(linha)
+            ordem = parse_order(linha)
             if estado is not None:
                 self._status, self._status_t = estado, self._clock()
+            elif rota is not None:
+                self.route = rota
+            elif ordem is not None:
+                # A placa repete a ordem ate ter resposta. So a primeira conta.
+                if ordem.token != self._seen:
+                    self._seen, self._reply = ordem.token, 0
+                    self._order = ordem
             elif linha.startswith("TERRA,"):
                 # As duas placas sao iguais por fora. Esta nao manda em reles.
                 self._status = self._status_t = None
@@ -190,6 +214,16 @@ class RadioLink:
         if len(self._buf) > MAX_BUF:
             self._buf = b""
         return outras
+
+    def take_order(self):
+        """A ordem por tratar, uma unica vez. None se nao houver."""
+        ordem, self._order = self._order, None
+        return ordem
+
+    def answer(self, reply):
+        """Responde a ultima ordem. Sai no proximo tell(), que passa a ser ja."""
+        self._reply = reply
+        self._told_t = None
 
     @property
     def status(self):

@@ -105,9 +105,10 @@ Proposta, em dois modos:
 ## 5. Rádio
 
 - **Frequência:** 869,4–869,65 MHz, que permite 10 % de tempo de emissão e 500 mW ERP. Em 868,0–868,6 MHz o limite é 1 %.
-- **Batimento de terra:** uma mensagem de 14 bytes por segundo, SF7 e 125 kHz, ocupa 46 ms, ou seja 4,6 %. Cabe na primeira faixa e **não cabe** na segunda.
+- **Batimento de terra:** uma mensagem de 14 bytes, SF7 e 125 kHz, ocupa 46 ms. Sai uma por segundo com os motores cortados (4,6 %) e uma a cada 0,6 s com eles ligados (7,7 %). Cabe na primeira faixa e **não cabe** na segunda.
+- **Porquê 0,6 s:** com uma por segundo, duas perdidas de seguida passavam os 2,8 s e cortavam. Em simulação, com 15 % de perdas, eram 82 cortes por hora sem ninguém mandar; agora são 7, e com 5 % de perdas passaram de 9 a zero. O tempo de corte não mudou.
 - **Conteúdo:** identificador, número de sequência, seguir ou cortar, comando pendente e código de autenticação. O LoRa simples não é cifrado e qualquer pessoa pode emitir.
-- **Do barco para terra**, em resposta a cada batimento: posição, estado e tensões, 7,7 %. O barco nunca toma a iniciativa, para não falar por cima de uma ordem de corte. Só se anuncia quando não ouve ninguém, já com os relés abertos.
+- **Do barco para terra**, 39 bytes: posição, estado, tensões e ponto da rota. Responde a cada batimento com os motores cortados (8,2 %) e a um em cada dois com eles ligados (6,8 %); se uma resposta falhar, a terra pede logo outra. O barco nunca toma a iniciativa, para não falar por cima de uma ordem de corte. Só se anuncia quando não ouve ninguém, já com os relés abertos.
 - **Antena:** passagem SMA na face de trás da caixa, ao centro, a 52 mm do fundo (furo de 6,5 mm), com a antena na vertical. Fica a cerca de 13 cm do GPS. Nunca ligar a placa sem antena.
 - O GPS fica por dentro da tampa, com a antena numa mesa impressa, a cerca de 1 cm dela. A secção 18.2 da arquitetura põe a antena por fora. Com tampa de plástico não é preciso furar; confirmar com `gps_bench`, tampa aberta e fechada.
 - O BNO055 deve ser calibrado depois de montar rádio, antena e relés.
@@ -157,7 +158,7 @@ A autonomia da eletrónica é hoje de 2,7 h a 7,2 W. A câmara a gravar deve som
 
 O programa das duas placas e a página do telemóvel já existem, em `software/radio`, e o `main.py --radio` diz à placa em que estado está e obedece ao corte (ensaiado no Raspberry Pi a 30-12, sem relés nem motores). Falta:
 
-- mandar coordenadas pela página e recebê-las no `main.py`;
+- gravar nas duas placas a versão com o mapa, a rota e as ordens (30-12), que já passou num PC com a cadeia inteira;
 - **rumo real no `main.py`.** Enquanto for simulado, o `nav_guard` recusa mandar propulsão, e o barco não vai a lado nenhum sozinho;
 - gravação da câmara.
 

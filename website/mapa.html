@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="pt"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>SAILSAFE · Mapa da margem</title><link rel="icon" href="data:,">
+<style>
+/* Mesma aparencia da pagina da placa (software/radio/pagina.h). */
+:root{--tinta:#0c1b26;--suave:#51626e;--linha:#c9d3d9;--fundo:#eef2f4;--corte:#b3141b}
+*{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%}
+body{font:17px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--tinta);background:var(--fundo);max-width:520px;margin:0 auto;padding:16px 18px 40px}
+h1{font-size:27px;line-height:1.15;margin-bottom:6px;text-wrap:balance}
+h2{font-size:19px;margin:26px 0 8px}
+p{margin-top:8px}
+[hidden]{display:none!important}
+button,.botao{display:block;width:100%;min-height:54px;margin-top:10px;font:inherit;font-weight:700;border:2px solid var(--tinta);border-radius:12px;background:#fff;color:var(--tinta);cursor:pointer;text-align:center;text-decoration:none;padding:12px 14px}
+button.cheio,.botao{background:var(--tinta);color:#fff}
+button:disabled{color:var(--suave);border-color:var(--linha);background:none}
+button:focus-visible,.botao:focus-visible,input:focus-visible{outline:3px solid #2f7fa3;outline-offset:3px}
+label{display:block;margin-top:14px;font-weight:600}
+input{width:100%;min-height:50px;margin-top:6px;padding:10px 12px;font:inherit;border:2px solid var(--linha);border-radius:12px;background:#fff;color:inherit}
+#diz{min-height:1.5em;font-weight:600}
+#diz.mau{color:var(--corte)}
+canvas{display:block;width:100%;aspect-ratio:1;border-radius:12px;background:#ebe6d8}
+ol{padding-left:22px;margin-top:8px}li{margin-top:6px}
+small{display:block;margin-top:22px;color:var(--suave);font-size:14px}
+</style></head><body>
+<h1>Levar o mapa da margem para o barco</h1>
+<p>A rede do barco não tem internet. Faz isto antes, com dados ou Wi-Fi.</p>
+<h2>1. Onde vais pôr o barco na água?</h2>
+<button id="aqui">Usar o sítio onde estou</button>
+<label for="onde">Ou cola as coordenadas do Google Maps</label>
+<input id="onde" placeholder="38.7360, -9.1400" autocomplete="off" inputmode="text">
+<button id="procura" class="cheio">Ver a margem</button>
+<p id="diz" role="status"></p>
+<section id="resto" hidden>
+<h2>2. Confere</h2>
+<canvas id="tela" aria-label="Contorno da água"></canvas>
+<p id="info"></p>
+<p>O desenho pode estar antigo, e o nível da água muda. Não mostra pedras, boias nem baixios. No local, manda o que vês.</p>
+<h2>3. Passa para a placa</h2>
+<ol><li>Liga a placa TERRA.</li><li>Sem fechar esta página, liga o telemóvel ao Wi-Fi <b>SAILSAFE</b>.</li><li>Volta aqui e carrega no botão.</li></ol>
+<a id="passa" class="botao" href="#">Passar o mapa para a placa</a>
+<p>A placa guarda-o, mesmo desligada. Só voltas a fazer isto quando mudares de sítio.</p>
+</section>
+<small>Margens © contribuidores do <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, licença ODbL. As coordenadas vão só para o servidor de consulta do OpenStreetMap.</small>
+<script>
+// Tira do OpenStreetMap o contorno da agua a volta de um ponto e escreve-o no
+// formato SM1, descrito em software/radio/pagina.h. Testes: software/radio/tests/test_mapa.mjs
+const RAIO=400,MAX=20000,K=111194.93,ESPERA=6000,PLACA='http://192.168.4.1/#m='
+const SERVIDORES=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter']
+const ABC='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_'
+
+function coordenadas(t){                          // "38.7360, -9.1400" ou "38,7360 -9,1400"
+ const s=t.trim().replace(/(\d),(\d)/g,(m,a,b,i,q)=>/\./.test(q)?a+' '+b:a+'.'+b).split(/[\s,;]+/).filter(Boolean).map(Number)
+ return s.length===2&&s.every(isFinite)&&Math.abs(s[0])<=90&&Math.abs(s[1])<=180?s:null}
+
+function pergunta([la,lo],r){
+ const a=r/K,b=r/(K*Math.cos(la*Math.PI/180)),q=[la-a,lo-b,la+a,lo+b].map(v=>v.toFixed(6)).join(',')
+ return `[out:json][timeout:25];(way["natural"="water"](${q});relation["natural"="water"](${q});way["waterway"="riverbank"](${q});relation["waterway"="riverbank"](${q});way["natural"="coastline"](${q}););out geom;`}
+
+// Junta caminhos soltos ponta com ponta.
+function cose(l){
+ const igual=(a,b)=>a[0]===b[0]&&a[1]===b[1],feitos=[];l=l.filter(c=>c.length>1).map(c=>c.slice())
+ while(l.length){let c=l.pop(),mexeu=true
+  while(mexeu&&!igual(c[0],c[c.length-1])){mexeu=false
+   for(let i=0;i<l.length;i++){const d=l[i],f=c[c.length-1]
+    if(igual(f,d[0]))c=c.concat(d.slice(1));else if(igual(f,d[d.length-1]))c=c.concat(d.slice(0,-1).reverse())
+    else if(igual(c[0],d[d.length-1]))c=d.concat(c.slice(1));else if(igual(c[0],d[0]))c=d.slice(1).reverse().concat(c);else continue
+    l.splice(i,1);mexeu=true;break}}
+  feitos.push(c)}
+ return feitos}
+
+// Os quatro lados do quadrado: [dentro?, ponto onde um lado o atravessa].
+const BORDA=r=>[0,1].flatMap(e=>[1,-1].map(s=>[p=>s*p[e]<=r,(a,b)=>{const t=(s*r-a[e])/(b[e]-a[e]),q=[a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1])];q[e]=s*r;return q}]))
+function cortaAnel(p,r){                          // Sutherland-Hodgman
+ for(const[ok,x]of BORDA(r)){const s=[];p.forEach((b,i)=>{const a=p[(i||p.length)-1];if(ok(b)){if(!ok(a))s.push(x(a,b));s.push(b)}else if(ok(a))s.push(x(a,b))});p=s;if(!p.length)break}
+ return p}
+function cortaLinha(p,r){
+ let l=[p]
+ for(const[ok,x]of BORDA(r)){const s=[];for(const c of l){let u=[];c.forEach((b,i)=>{const a=c[i-1]
+   if(ok(b)){if(i&&!ok(a))u=[x(a,b)];u.push(b)}else if(i&&ok(a)){u.push(x(a,b));s.push(u);u=[]}});if(u.length>1)s.push(u)}l=s}
+ return l}
+
+function alisa(p,tol){                            // Douglas-Peucker, sem recursao
+ const fica=new Uint8Array(p.length),l=[[0,p.length-1]];fica[0]=fica[p.length-1]=1
+ while(l.length){const[a,b]=l.pop(),x=p[b][0]-p[a][0],y=p[b][1]-p[a][1],n=x*x+y*y;let m=tol,k=-1
+  for(let i=a+1;i<b;i++){const u=p[i][0]-p[a][0],v=p[i][1]-p[a][1],t=n?Math.max(0,Math.min(1,(u*x+v*y)/n)):0,d=Math.hypot(u-t*x,v-t*y);if(d>m){m=d;k=i}}
+  if(k>0){fica[k]=1;l.push([a,k],[k,b])}}
+ return p.filter((_,i)=>fica[i])}
+function alisaAnel(p,tol){let k=0,m=0;p.forEach((q,i)=>{const d=Math.hypot(q[0]-p[0][0],q[1]-p[0][1]);if(d>m){m=d;k=i}})
+ return k?alisa(p.slice(0,k+1),tol).slice(0,-1).concat(alisa(p.slice(k).concat([p[0]]),tol).slice(0,-1)):p}
+const area=p=>Math.abs(p.reduce((s,a,i)=>{const b=p[(i+1)%p.length];return s+a[0]*b[1]-b[0]*a[1]},0))/2
+
+function margem(dados,[la,lo],r){                 // resposta do Overpass -> [{t,p}] em metros
+ const c=Math.cos(la*Math.PI/180),M=g=>(g||[]).filter(Boolean).map(q=>[(q.lon-lo)*K*c,(q.lat-la)*K]),fechado=p=>p.length>3&&p[0][0]===p[p.length-1][0]&&p[0][1]===p[p.length-1][1]
+ const agua=[],ilhas=[],mar=[],vistos=new Set
+ for(const e of dados.elements||[]){const t=e.tags||{}
+  if(e.type==='relation'){const de=f=>cose((e.members||[]).filter(m=>m.type==='way'&&f(m.role)).map(m=>{vistos.add(m.ref);return M(m.geometry)})).filter(fechado)
+   agua.push(...de(x=>x!=='inner'));ilhas.push(...de(x=>x==='inner'))}}
+ for(const e of dados.elements||[])if(e.type==='way'){const g=M(e.geometry)
+  if((e.tags||{}).natural==='coastline')mar.push(g);else if(fechado(g)&&!vistos.has(e.id))agua.push(g)}
+ const aneis=[]
+ for(const[t,l]of[['A',agua],['I',ilhas]])for(const p of l){const q=cortaAnel(p.slice(0,-1),r);if(q.length>2&&area(q)>=30)aneis.push({t,p:q})}
+ for(const p of cose(mar))for(const q of cortaLinha(p,r))aneis.push({t:'M',p:q})
+ return aneis}
+
+const numero=v=>{v=v<0?-2*v-1:2*v;let s='';do{let c=v&31;v>>>=5;if(v)c|=32;s+=ABC[c]}while(v);return s}
+function escreve([la,lo],r,aneis){
+ for(let tol=.5;;tol*=1.5){
+  const s=['SM1',Math.round(la*1e6),Math.round(lo*1e6),r].concat(aneis.map(a=>{let x=0,y=0,s=a.t
+   for(const[u,v]of a.t==='M'?alisa(a.p,tol):alisaAnel(a.p,tol)){const i=Math.round(u*10),j=Math.round(v*10);s+=numero(i-x)+numero(j-y);x=i;y=j}return s})).join(';')
+  if(s.length<=MAX||tol>20)return{texto:s,tol}}}
+
+const $=i=>document.getElementById(i)
+const diz=(t,mau)=>{$('diz').textContent=t;$('diz').className=mau?'mau':''}
+function desenha(aneis,r){
+ const t=$('tela'),n=t.width=t.height=1000,c=t.getContext('2d'),P=q=>[n/2+q[0]*n/2/r,n/2-q[1]*n/2/r]
+ const mar=aneis.some(a=>a.t==='M');c.fillStyle=mar?'#cfe3ec':'#ebe6d8';c.fillRect(0,0,n,n);c.lineWidth=4;c.strokeStyle='#4d7488'
+ for(const k of'AIM')for(const a of aneis)if(a.t===k){c.beginPath();a.p.forEach((q,i)=>c[i?'lineTo':'moveTo'](...P(q)));if(k==='M')c.stroke();else{c.closePath();c.fillStyle=k==='A'?'#b4d8e7':'#ebe6d8';c.fill();c.stroke()}}
+ c.beginPath();c.arc(n/2,n/2,300*n/2/r,0,7);c.setLineDash([14,14]);c.strokeStyle='#0c1b26';c.stroke();c.setLineDash([])
+ c.beginPath();c.arc(n/2,n/2,13,0,7);c.fillStyle='#b3141b';c.fill();c.strokeStyle='#fff';c.stroke()}
+async function vai(sitio){
+ $('resto').hidden=true;$('procura').disabled=$('aqui').disabled=true;diz('À procura da margem…')
+ try{let dados
+  // Sao servidores gratuitos e as vezes estao cheios: insistir devagar.
+  for(let i=0;i<6&&!dados;i++){
+   if(i>1){diz('O servidor está cheio. Continuo a tentar…');await new Promise(r=>setTimeout(r,ESPERA))}
+   try{const r=await fetch(SERVIDORES[i%2],{method:'POST',body:new URLSearchParams({data:pergunta(sitio,RAIO)}),signal:AbortSignal.timeout(30000)});if(r.ok)dados=await r.json()}catch(_){}}
+  if(!dados)return diz('O servidor do OpenStreetMap não respondeu. Tenta outra vez daqui a uns minutos.',1)
+  const aneis=margem(dados,sitio,RAIO)
+  if(!aneis.length)return diz('Não há água desenhada a menos de '+RAIO+' m desse sítio. Confirma as coordenadas.',1)
+  const m=escreve(sitio,RAIO,aneis)
+  if(m.texto.length>39000)return diz('Esta margem é recortada de mais para caber na placa.',1)
+  $('resto').hidden=false;desenha(aneis,RAIO);diz('')
+  $('info').textContent='O ponto vermelho é o sítio que escolheste. O tracejado é o limite de 300 m: o barco recusa pontos para lá dele.'
+  $('passa').href=PLACA+m.texto;$('resto').scrollIntoView({behavior:'smooth'})
+ }finally{$('procura').disabled=$('aqui').disabled=false}}
+$('procura').onclick=()=>{const s=coordenadas($('onde').value);s?vai(s):diz('Escreve assim: 38.7360, -9.1400',1)}
+$('onde').onkeydown=v=>{if(v.key==='Enter')$('procura').click()}
+$('aqui').onclick=()=>{if(!navigator.geolocation)return diz('Este browser não diz onde estás. Cola as coordenadas.',1);diz('À espera da tua posição…')
+ navigator.geolocation.getCurrentPosition(p=>vai([p.coords.latitude,p.coords.longitude]),()=>diz('Não consegui saber onde estás. Autoriza a localização ou cola as coordenadas.',1),{enableHighAccuracy:true,timeout:15000})}
+</script></body></html>

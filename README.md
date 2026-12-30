@@ -139,7 +139,7 @@ has no generator in the repo) no longer blocks anything: the timber now comes fr
   it unnecessary, since the operator can then simply drive the boat back. Dead reckoning
   is still worth running as an *observer*, so its error can be measured against GPS and
   reported; that is OPEN-014, and it never steers. Reasoning in `Engineering_log.md`
-- Manual power cut (XT90 loop key) required before any ESC/motor energisation; remote kill switch designed (LoRa, one relay per hull, see `docs/Camara_radio_corte_v1.md`), not bought or built, and required before autonomous operation
+- Manual power cut (XT90 loop key) required before any ESC/motor energisation; remote kill switch running on two LoRa boards on the bench (one relay per hull, see `docs/Camara_radio_corte_v1.md`), relays not wired yet, and required before autonomous operation
 
 ## Main Components
 - Raspberry Pi 4 (high-level control, navigation, logging — Python)
@@ -218,12 +218,19 @@ python3 software/raspberry_pi/tests/test_return_point.py
 python3 software/raspberry_pi/tests/test_gps_home.py
 python3 software/raspberry_pi/tests/test_trava_esp32.py   # needs pyserial for the full run
 python3 software/raspberry_pi/tests/test_radio_link.py    # needs pyserial for the full run
+python3 software/raspberry_pi/tests/test_mission.py       # route sent from the phone
 
 # ESP32 safety logic (runs on a PC, no board needed)
 g++ -std=c++11 -Wall -o /tmp/tms software/esp32/tests/test_motor_safety.cpp && /tmp/tms
 
 # remote cut-off logic, both radio ends over a lossy simulated link
 g++ -std=c++11 -Wall -Wextra -o /tmp/tc software/radio/tests/test_corte.cpp && /tmp/tc
+
+# shoreline map, from an OpenStreetMap reply to what the board's page reads
+node software/radio/tests/test_mapa.mjs
+
+# whole chain on a PC: phone page, both radio boards, main.py (Linux, Playwright)
+node software/radio/tests/pc/cadeia.js
 
 # firmware syntax check against stub Arduino headers (no board, no ESP32 toolchain).
 # Catches typos and signature drift; NOT a substitute for a real build.
@@ -235,9 +242,10 @@ python3 software/raspberry_pi/main.py               # DISARMED/ARMED only
 python3 software/raspberry_pi/main.py --sim         # NAV in simulation, no propulsion sent
 python3 software/raspberry_pi/main.py --sim-motores # NAV in simulation, motors DO run
 python3 software/raspberry_pi/main.py --radio /dev/serial/by-id/...  # remote cut: arms only with relays closed
+python3 software/raspberry_pi/main.py --sim --sim-em LAT,LON --radio ...  # rehearse a route sent from the phone
 ```
 
-264 Python tests, plus C++ checks for motor safety (182) and the remote cut-off (1,416). None need hardware.
+282 Python tests, plus C++ checks for motor safety (182) and the remote cut-off (2,044), and 38 for the map. None need hardware.
 
 There is also an end-to-end rehearsal of the whole process against fake serial
 hardware — two pseudo-terminals, one feeding NMEA as the NEO-8M, the other

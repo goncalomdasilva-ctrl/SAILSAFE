@@ -29,6 +29,8 @@ Maquina de estados: DISARMED <-> ARMED / NAV.
 - Com --radio, o corte a distancia faz parte da maquina de estados: so se
   arma com os reles fechados, e reles abertos (ou placa calada) desarmam.
   Ver communication/radio_link.py.
+- Com --radio, a rota e as ordens de comecar, voltar e parar vem tambem do
+  telemovel, e passam pelas mesmas condicoes. Ver control/mission.py.
 - O controlo nao depende de terminal: FIFO e SIGUSR1 funcionam debaixo de
   systemd ou nohup. Ver commands.py.
 
@@ -49,6 +51,10 @@ from communication.radio_link import RadioLink
 from communication.serial_link import SerialLink, is_lock_notice
 from telemetry.logger import SessionLogger
 from control.heading import HeadingController
+from control.mission import (
+    MAX_FROM_HOME_M, Mission, R_A_NAVEGAR, R_LONGE, R_ACEITE, R_RELES, R_SEM_CASA,
+    R_SEM_ESP32, R_SEM_GPS, R_SEM_ROTA, R_SEM_RUMO, R_TRAVA, RETURN, START,
+    STOP, TEXTO, farthest_m)
 from control.mixer import mix
 from control.navigation import WaypointNav
 from control.real_position import PositionUnavailable, RealBoat, create_neo8m
@@ -326,6 +332,45 @@ def nav_step(nav, ctrl, boat, throttle=NAV_THROTTLE, cap=SAFE_MAX, dt=HEARTBEAT_
     return NavStep(left, right, bearing, dist, False, lat, lon)
 
 
+def recusa_ordem(ordem, state, route, mission, nav_mode, relays, serie, fix,
+                 casa, alcance_m):
+    """Porque e que esta ordem nao pode por o barco a andar. 0 = pode.
+
+    Sem I/O, para se testar sem hardware. As condicoes sao as do ARM e do NAV
+    do teclado, pela mesma ordem: um telemovel nao passa onde uma tecla nao
+    passava. `casa` e None enquanto nao houver ponto de regresso gravavel.
+    """
+    if state == NAV:
+        return R_A_NAVEGAR
+    if ordem.kind == RETURN:
+        if mission is None:
+            return R_SEM_ROTA          # nunca saiu: nao ha por onde voltar
+    elif route is None or ordem.route != route.id:
+        return R_SEM_ROTA
+    if nav_mode == NAV_RECUSADO:
+        return R_SEM_RUMO
+    if nav_mode == NAV_COM_MOTORES:
+        if not relays:
+            return R_RELES
+        if not serie:
+            return R_SEM_ESP32
+    if not fix:
+        return R_SEM_GPS
+    if casa is None:
+        return R_SEM_CASA
+    if ordem.kind == START and farthest_m(route, casa) > alcance_m:
+        return R_LONGE
+    return 0
+
+
+def coordenadas(texto):
+    """LAT,LON da linha de comandos."""
+    lat, lon = (float(x) for x in texto.split(","))
+    if not (abs(lat) <= 90 and abs(lon) <= 180):
+        raise ValueError(texto)
+    return lat, lon
+
+
 def parse_args(argv=None):
     p = argparse.ArgumentParser(description="SAILSAFE - processo principal.")
     p.add_argument("--sim", action="store_true",
@@ -343,6 +388,14 @@ def parse_args(argv=None):
                    help="porta serie da placa de radio do barco (corte a "
                         "distancia). Usar o nome de /dev/serial/by-id/. Com "
                         "isto, so se arma com os reles fechados.")
+    p.add_argument("--alcance", type=float, default=MAX_FROM_HOME_M,
+                   metavar="METROS",
+                   help="distancia maxima da casa a um ponto da rota do "
+                        f"telemovel (por omissao {MAX_FROM_HOME_M:.0f} m)")
+    p.add_argument("--sim-em", type=coordenadas, default=MISSION_START,
+                   dest="sim_em", metavar="LAT,LON",
+                   help="onde nasce o barco sintetico, para ensaiar uma rota "
+                        "no mapa do local. So conta sem --gps.")
     p.add_argument("--gps", action="store_true",
                    help="usa o GPS real (NEO-8M) como fonte de posicao. Sem "
                         "isto a posicao e a do barco sintetico.")
@@ -439,9 +492,12 @@ def main(argv=None):
         # inventado, propulsao real nao sai daqui.
         boat = RealBoat(gps, SimulatedHeading(heading=0.0, yaw_gain=0.4))
     else:
-        boat = SimulatedBoat(MISSION_START[0], MISSION_START[1],
+        boat = SimulatedBoat(args.sim_em[0], args.sim_em[1],
                              heading=0.0, yaw_gain=0.4, speed_ms=3.0)
     nav = WaypointNav(MISSION_WAYPOINTS, arrival_radius_m=ARRIVAL_RADIUS_M)
+    route = None           # rota do telemovel, por comecar ou a meio
+    mission = None         # a mesma rota depois de comecar, com casa e paragem
+    casa_sim = None        # sem GPS, a casa e onde o barco sintetico estava
 
     # As fontes nao mudam durante a execucao, portanto a guarda decide-se
     # uma vez e fica dita no arranque -- e no log -- em vez de so aparecer
@@ -622,7 +678,7 @@ def main(argv=None):
                             if gps is not None:
                                 waypoints = mission_from(*home.position())
                             else:
-                                waypoints = MISSION_WAYPOINTS
+                                waypoints = mission_from(*args.sim_em)
                             nav = WaypointNav(waypoints,
                                               arrival_radius_m=ARRIVAL_RADIUS_M)
                             ctrl.clear_target()
@@ -750,6 +806,77 @@ def main(argv=None):
                               "na pagina e armar outra vez.", flush=True)
                         print(f"[STATE] {state}", flush=True)
 
+                    # Rota e ordens do telemovel. A rota nova so se aceita com
+                    # o barco parado: trocar o destino a meio do caminho era
+                    # uma guinada que ninguem viu no mapa.
+                    if (radio.route is not None and state != NAV
+                            and (route is None or radio.route.id != route.id)):
+                        route, mission = radio.route, None
+                        fim = "volta" if route.comes_back else "fica no ultimo"
+                        print(f"[ROTA] {len(route.points)} pontos do telemovel, "
+                              f"{fim}", flush=True)
+                        log.log("ROTA", state, f"{route.id} {fim} " + " ".join(
+                            f"{la:.6f},{lo:.6f}" for la, lo in route.points))
+
+                    ordem = radio.take_order()
+                    if ordem is not None and ordem.kind == STOP:
+                        if state != DISARMED:
+                            state = DISARMED
+                            stop_confirmado(link, log, state, "parar, do telemovel")
+                            print(f"[STATE] {state}", flush=True)
+                        radio.answer(R_ACEITE)
+                        log.log("ORDEM", state, "parar")
+                        print("[ROTA] parar, do telemovel", flush=True)
+                    elif (ordem is not None and ordem.kind == RETURN
+                            and state == NAV and mission is not None
+                            and nav is mission.nav):
+                        mission.go_home()
+                        radio.answer(R_ACEITE)
+                        log.log("ORDEM", state, f"voltar: {mission.describe()}")
+                        print(f"[ROTA] {mission.describe()}", flush=True)
+                    elif ordem is not None:
+                        if gps is None:
+                            fix, casa = True, casa_sim or boat.position()
+                        else:
+                            fix = gps.position_or_none() is not None
+                            previsto = home.preview()
+                            casa = (home.position() if home.is_set
+                                    else previsto[:2] if previsto else None)
+                        r = recusa_ordem(ordem, state, route, mission, nav_mode,
+                                         radio.relays, link.is_open, fix, casa,
+                                         args.alcance)
+                        if (not r and nav_mode == NAV_COM_MOTORES
+                                and not stop_confirmado(link, log, state, "rota")):
+                            r = R_TRAVA
+                        if not r and gps is not None:
+                            # Gravado so aqui, como no ARM: o ponto de regresso
+                            # pertence a uma saida que aconteceu.
+                            try:
+                                casa = home.record()[:2]
+                            except ReturnPointUnavailable:
+                                r = R_SEM_CASA
+                        if not r:
+                            casa_sim = casa
+                            if mission is None or (mission.done
+                                                   and ordem.kind == START):
+                                mission = Mission(route, casa, ARRIVAL_RADIUS_M)
+                            if ordem.kind == RETURN:
+                                mission.go_home()
+                            nav = mission.nav
+                            state = NAV
+                            ctrl.clear_target()
+                            watch.reset()
+                            last_hb = 0.0
+                            log.log("STATE", state, f"rota {route.id}: "
+                                    f"{mission.describe()} ({nav_mode})")
+                            print(f"[STATE] {state} ({mission.describe()}, "
+                                  f"{nav_mode})", flush=True)
+                        else:
+                            log.log("WARN", state, f"ordem recusada: {TEXTO[r]}")
+                            print(f"[WARN] ordem do telemovel recusada: "
+                                  f"{TEXTO[r]}", flush=True)
+                        radio.answer(r or R_ACEITE)
+
                 if state == ARMED and now - last_hb >= HEARTBEAT_S:
                     last_hb = now
                     link.send_motors(0, 0)
@@ -815,7 +942,19 @@ def main(argv=None):
                 # No fim da volta, para a placa saber logo de uma mudanca de
                 # estado. So segue o que foi medido.
                 if radio is not None and radio.due(state):
-                    radio.tell(state, position=pos, heading=rumo_medido(boat))
+                    # Em simulacao pedida, segue a posicao do barco sintetico,
+                    # marcada como tal: e o que permite ensaiar o mapa em casa.
+                    simulado = is_synthetic(boat) and nav_mode != NAV_RECUSADO
+                    if gps is None and simulado:
+                        onde, rumo = boat.position(), boat.heading
+                    else:
+                        onde, rumo = pos, rumo_medido(boat)
+                    radio.tell(
+                        state, position=onde, heading=rumo, sim=simulado,
+                        route=route.id if route else 0,
+                        step=mission.step if mission else 0,
+                        done=bool(mission and mission.done),
+                        home=(home.position() if home.is_set else casa_sim))
 
                 time.sleep(0.02)
         finally:

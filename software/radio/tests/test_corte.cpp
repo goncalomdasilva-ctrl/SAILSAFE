@@ -6,6 +6,7 @@
 
 #include <cstdio>
 #include <cstdlib>
+#include <string>
 #include <vector>
 #include "../corte.h"
 
@@ -22,6 +23,12 @@ static int falhas = 0, total = 0;
   } while (0)
 
 static uint8_t K[16];
+
+// Tempo no ar em SF7, 125 kHz, 4/5, com 8 simbolos de preambulo e CRC, em ms.
+static double noAr(size_t bytes) {
+  const int grupos = (int)((8 * bytes + 16 + 27) / 28);
+  return (12.25 + 8 + 5 * grupos) * 1.024;
+}
 typedef std::vector<uint8_t> Msg;
 
 // As duas pontas e o ar entre elas, em passos de 5 ms.
@@ -32,6 +39,7 @@ struct Mundo {
   int perdeSubida, perdeDescida;        // em 100
   bool piVivo;
   Pi pi;
+  Navegacao nav;
   uint32_t proximoPi, sessao, abriuEm;
   std::vector<Msg> gravadas, respostas;
   uint32_t emiteDe[2], emiteAte[2];     // quem emite nao ouve: 0 = terra, 1 = barco
@@ -42,12 +50,13 @@ struct Mundo {
       : agora(inicio), perdeSubida(0), perdeDescida(0), piVivo(true), pi(PI_DISARMED), proximoPi(inicio),
         sessao(1000), abriuEm(0) {
     emiteDe[0] = emiteDe[1] = emiteAte[0] = emiteAte[1] = inicio - 1000;
+    nav.limpa();
     b.begin(K, sessao, agora);
     t.begin(K, agora);
     t.interruptor(true, agora);
   }
   void emite(bool paraBarco, const uint8_t *m, size_t n) {
-    Voo v = {agora, agora + (paraBarco ? 50u : 80u), paraBarco, Msg(m, m + n)};
+    Voo v = {agora, agora + (uint32_t)noAr(n) + 3, paraBarco, Msg(m, m + n)};
     emiteDe[paraBarco ? 0 : 1] = v.sai;
     emiteAte[paraBarco ? 0 : 1] = v.chega;
     (paraBarco ? gravadas : respostas).push_back(v.m);
@@ -58,9 +67,7 @@ struct Mundo {
     const bool antes = b.fechado;
     agora += 5;
     if (piVivo && (int32_t)(agora - proximoPi) >= 0) {
-      Navegacao n;
-      n.limpa();
-      b.piDiz(pi, n, agora);
+      b.piDiz(pi, nav, agora);
       proximoPi = agora + 500;
     }
     for (size_t i = 0; i < ar.size();) {
@@ -70,7 +77,7 @@ struct Mundo {
       const int quem = v.paraBarco ? 1 : 0;
       if ((int32_t)(emiteAte[quem] - v.sai) > 0 && (int32_t)(v.chega - emiteDe[quem]) > 0) continue;
       if (v.paraBarco) {
-        if (b.recebe(v.m.data(), v.m.size(), -60, agora)) emite(false, m, b.estado(m, true, agora));
+        if (b.recebe(v.m.data(), v.m.size(), -60, agora) && b.responde) emite(false, m, b.estado(m, true, agora));
       } else {
         t.recebe(v.m.data(), v.m.size(), -61, agora);
       }
@@ -290,7 +297,7 @@ static void test_ataques() {
     uint8_t lixo[N_MAX];
     for (size_t j = 0; j < N_MAX; j++) lixo[j] = (uint8_t)rand();
     lixo[0] = i & 1 ? T_BATIMENTO : T_ESTADO;
-    if (v.b.recebe(lixo, i & 2 ? N_BATIMENTO : rand() % N_MAX, -30, v.agora) ||
+    if (v.b.recebe(lixo, i & 2 ? (i & 4 ? N_PONTO : N_ORDEM) : rand() % N_MAX, -30, v.agora) ||
         v.t.recebe(lixo, i & 2 ? N_ESTADO : rand() % N_MAX, -30, v.agora)) { CHECK(false, "lixo aceite"); break; }
   }
 }
@@ -317,21 +324,233 @@ static void test_radio_mau() {
   }
 }
 
+// Quantas vezes por hora o barco corta sozinho com o radio a perder mensagens. A
+// 30-12, com um batimento por segundo, bastavam duas seguidas: 15 % de perdas davam
+// um corte a cada 45 s, e na mesa nunca se via, porque ali nao se perde nada.
+static double cortesPorHora(int perdas, int horas) {
+  Mundo w;
+  w.liga();
+  w.perdeSubida = w.perdeDescida = perdas;
+  int cortes = 0;
+  for (int i = 0; i < horas * 720000; i++) {
+    w.passo();
+    if (w.b.fechado) continue;
+    cortes++;
+    w.perdeSubida = w.perdeDescida = 0;
+    if (!w.liga()) return 1e9;
+    w.perdeSubida = w.perdeDescida = perdas;
+  }
+  return (double)cortes / horas;
+}
+static void test_aguenta_perdas() {
+  srand(7);
+  const double a = cortesPorHora(5, 10), b = cortesPorHora(15, 10), c = cortesPorHora(30, 4);
+  printf("    cortes por hora sem ninguem mandar: %.1f com 5 %% de perdas, %.1f com 15 %%, %.0f com 30 %%\n", a, b, c);
+  CHECK(a < 0.5 && b < 10, "uma mensagem perdida de vez em quando nao para o barco");
+}
+
+static double somaNoAr(const std::vector<Msg> &v) {
+  double s = 0;
+  for (size_t i = 0; i < v.size(); i++) s += noAr(v[i].size());
+  return s;
+}
+
+static Rota rotaDe(int n, int32_t onde = 0) {
+  Rota r;
+  r.limpa();
+  r.n = (uint8_t)n;
+  for (int i = 0; i < n; i++) {
+    r.lat[i] = 387360000 + onde + i * 1000;
+    r.lon[i] = -91400000 - i * 900;
+  }
+  r.id = r.conta();
+  return r;
+}
+
+static void test_le_rota() {
+  Rota r;
+  CHECK(leRota("1;387360000,-91400000;-1,2", r) && r.n == 2 && r.fim == FIM_FICA && r.lat[0] == 387360000 &&
+            r.lon[0] == -91400000 && r.lat[1] == -1 && r.lon[1] == 2 && r.id == r.conta(), "rota bem escrita");
+  // O mesmo numero tem de sair do Python: tests/test_mission.py
+  CHECK(leRota("0;387360000,-91400000;387369000,-91388000", r) && r.id == 55742, "nome da rota, igual ao do Python");
+  const uint16_t antes = r.id;
+  const char *mas[] = {"", "0", "2;1,1", "0;", "0;1", "0;1,", "0;1,2x", "0;1,2;", "0;900000001,0", "0;0,1800000001",
+                       "0;99999999999999999999,0", "x;1,2", "0 1,2", "-1;1,2"};
+  for (size_t i = 0; i < sizeof mas / sizeof *mas; i++) CHECK(!leRota(mas[i], r) && r.id == antes, mas[i]);
+  std::string s = "0";
+  for (int i = 0; i < MAX_PONTOS; i++) s += ";1,2";
+  CHECK(leRota(s.c_str(), r) && r.n == MAX_PONTOS, "30 pontos cabem");
+  s += ";1,2";
+  CHECK(!leRota(s.c_str(), r), "31 nao");
+}
+
+static void test_rota() {
+  for (int perda = 0; perda <= 40; perda += 20)
+    for (int n = 1; n <= MAX_PONTOS; n += n == 1 ? 6 : 23) {
+      srand(n + perda);
+      Mundo w;
+      w.corre(8000);
+      w.perdeSubida = w.perdeDescida = perda;
+      const Rota r = rotaDe(n);
+      CHECK(w.t.poeRota(r, w.agora) == L_OK, "aceita a rota");
+      const uint32_t t0 = w.agora;
+      while (!w.b.rota.id && w.agora - t0 < 240000) w.corre(100);
+      CHECK(w.b.rota.id == r.id && !memcmp(&w.b.rota, &r, sizeof r), "chega inteira e igual");
+      if (!perda && n == MAX_PONTOS) {
+        printf("    30 pontos em %.0f s\n", (w.agora - t0) / 1000.0);
+        CHECK(w.agora - t0 < 20000, "30 pontos em menos de 20 s");
+      }
+      CHECK(w.b.rotaPorEntregar(), "falta o Pi ficar com ela");
+      w.nav.rota = r.id;
+      w.perdeSubida = w.perdeDescida = 0;
+      w.corre(4000);
+      CHECK(!w.b.rotaPorEntregar() && w.t.nav.rota == r.id && !w.t.rotaPorEnviar(), "e a terra sabe que o Pi a tem");
+      CHECK(!w.b.fechado, "receber uma rota nao liga nada");
+    }
+  Mundo w;
+  w.corre(6000);
+  w.t.poeRota(rotaDe(10), w.agora);
+  w.corre(1500);                                     // a meio, muda de ideias
+  const Rota outra = rotaDe(4, 5000);
+  w.t.poeRota(outra, w.agora);
+  w.corre(6000);
+  CHECK(w.b.rota.id == outra.id && w.b.rota.n == 4, "fica a ultima rota, sem restos da outra");
+  w.nav.rota = outra.id;
+  w.b.begin(K, ++w.sessao, w.agora);                 // a placa do barco reiniciou
+  w.corre(20000);
+  CHECK(w.b.rota.id == outra.id, "a rota volta a subir sozinha");
+  w.pi = PI_NAV;
+  w.corre(3000);
+  CHECK(w.t.poeRota(rotaDe(3), w.agora) == L_A_NAVEGAR && w.t.rota.id == outra.id, "a navegar nao se troca a rota");
+}
+
+static void test_ordens() {
+  Mundo w;
+  w.corre(6000);
+  CHECK(w.t.ordem(O_COMECAR, w.agora, w.t.cortes) == L_SEM_ROTA, "sem rota nao ha COMECAR");
+  const Rota r = rotaDe(3);
+  w.t.poeRota(r, w.agora);
+  w.corre(5000);
+  CHECK(w.t.ordem(O_COMECAR, w.agora, w.t.cortes) == L_SEM_ROTA, "nem com a rota por confirmar pelo Pi");
+  w.nav.rota = r.id;
+  w.corre(3000);
+  CHECK(w.t.ordem(O_COMECAR, w.agora, w.t.cortes) == L_OK, "com ela confirmada, sim");
+  w.corre(600);
+  CHECK(w.b.ordemPorEntregar(w.agora) && w.b.ordemTipo == O_COMECAR && w.b.ordemRota == r.id, "a ordem chega ao barco");
+  CHECK(!w.t.ordemId && w.t.vista == w.b.ordemId && w.t.ordemR == R_ESPERA, "a terra sabe que chegou e espera pelo Pi");
+  w.nav.ordem = w.b.senhaOrdem();
+  w.nav.resposta = R_SEM_RUMO;
+  w.corre(2500);
+  CHECK(!w.b.ordemPorEntregar(w.agora) && w.t.ordemR == R_SEM_RUMO, "a resposta do Pi chega a terra");
+  w.corre(20000);
+  CHECK(!w.b.ordemPorEntregar(w.agora), "uma ordem so se entrega uma vez");
+
+  // Pi que nao responde: a ordem morre e a terra fica a saber.
+  CHECK(w.t.ordem(O_PARAR, w.agora, w.t.cortes) == L_OK, "outra ordem");
+  w.corre(5500);
+  CHECK(!w.b.ordemPorEntregar(w.agora) && w.t.ordemR == R_SEM_PI, "sem resposta do Pi, caduca");
+
+  // CORTAR leva a frente a ordem, onde quer que ela va.
+  for (int espera = 0; espera < 700; espera += 35) {
+    Mundo v;
+    v.liga();
+    v.t.poeRota(r, v.agora);
+    v.nav.rota = r.id;
+    v.corre(4000);
+    CHECK(v.t.ordem(O_COMECAR, v.agora, v.t.cortes) == L_OK, "ordem dada");
+    v.corre(espera);
+    const uint32_t visto = v.t.cortes;
+    v.t.cortar(v.agora);
+    v.corre(500);
+    CHECK(!v.b.fechado && !v.b.ordemPorEntregar(v.agora) && !v.t.ordemId, "CORTAR anula a ordem por entregar");
+    CHECK(v.t.ordem(O_COMECAR, v.agora, visto) == L_ANTIGA, "um COMECAR atrasado nao vale");
+  }
+
+  // Sem radio, a ordem nao fica guardada para mais tarde.
+  Mundo p;
+  p.corre(6000);
+  p.t.poeRota(r, p.agora);
+  p.nav.rota = r.id;
+  p.corre(4000);
+  p.perdeSubida = 100;
+  CHECK(p.t.ordem(O_COMECAR, p.agora, p.t.cortes) == L_OK, "ordem dada sem radio");
+  p.corre(4000);
+  p.perdeSubida = 0;
+  p.corre(15000);
+  CHECK(!p.b.ordemId, "nao aparece no barco quando o radio volta");
+
+  // Dois arranques da placa do barco dao numeros diferentes a primeira ordem.
+  Barco a, c;
+  a.begin(K, 5 << 16 | 7, 0);
+  c.begin(K, 6 << 16 | 7, 0);
+  a.ordemId = c.ordemId = 1;
+  CHECK(a.senhaOrdem() != c.senhaOrdem(), "o Pi distingue a ordem 1 de hoje da de ontem");
+}
+
+static void test_corte_com_rota() {
+  uint32_t pior = 0;
+  for (int atraso = 0; atraso < 1200; atraso += 5) {
+    Mundo w;
+    w.liga();
+    w.corre(3000);
+    w.t.poeRota(rotaDe(30), w.agora);
+    w.corre(1000 + atraso);
+    CHECK(w.t.rotaPorEnviar(), "ainda a subir");
+    const uint32_t t0 = w.agora;
+    w.t.cortar(w.agora);
+    w.corre(1000);
+    CHECK(!w.b.fechado && !w.t.fechado, "corta com a rota a subir");
+    if (w.abriuEm - t0 > pior) pior = w.abriuEm - t0;
+  }
+  CHECK(pior <= 500, "e em meio segundo ou menos");
+  printf("    corte com a rota a subir: %u ms no pior caso\n", (unsigned)pior);
+}
+
+static void test_casa_e_missao() {
+  Mundo w;
+  w.nav.gps = true;
+  w.nav.lat = 387360000;
+  w.nav.lon = -91400000;
+  w.nav.passo = 59;
+  w.nav.chegou = true;
+  w.corre(15000);
+  CHECK(w.t.nav.gps && w.t.nav.lat == 387360000 && w.t.nav.lon == -91400000 && !w.t.nav.casa, "posicao sem casa");
+  CHECK(w.t.nav.passo == 59 && w.t.nav.chegou && !w.t.nav.sim, "passo da rota");
+  w.nav.casa = true;
+  w.nav.casaLat = 111;
+  w.nav.casaLon = -222;
+  w.nav.sim = true;
+  w.nav.chegou = false;
+  bool certa = true;
+  for (int i = 0; i < 300; i++) {
+    w.corre(100);
+    certa = certa && w.t.nav.lat == 387360000 && w.t.nav.gps;
+  }
+  CHECK(certa, "a casa nunca aparece no lugar da posicao");
+  CHECK(w.t.nav.casa && w.t.nav.casaLat == 111 && w.t.nav.casaLon == -222 && w.t.nav.sim && !w.t.nav.chegou, "a casa chega");
+  w.nav.gps = false;
+  w.corre(2500);
+  CHECK(!w.t.nav.gps && w.t.nav.casa, "sem GPS, a casa fica");
+  w.nav.casa = false;                                // o main.py reiniciou
+  w.corre(12000);
+  CHECK(!w.t.nav.casa, "e sai quando o Pi deixa de a ter");
+}
+
 static void test_tempo_de_emissao() {
-  // SF7, 125 kHz, 4/5: 46,3 ms por batimento e 77,1 ms por estado
+  CHECK(noAr(N_BATIMENTO) > 46.2 && noAr(N_BATIMENTO) < 46.5, "conta do tempo no ar");
   Mundo w;
   w.liga();
   w.gravadas.clear();
   w.respostas.clear();
   w.corre(600000);
-  CHECK(w.gravadas.size() * 46.3 / 600000 < 0.10, "terra abaixo de 10 %");
-  CHECK(w.respostas.size() * 77.1 / 600000 < 0.10, "barco abaixo de 10 %");
-  printf("    emissao: terra %.1f %%, barco %.1f %%\n", w.gravadas.size() * 4630.0 / 600000, w.respostas.size() * 7710.0 / 600000);
+  CHECK(somaNoAr(w.gravadas) / 600000 < 0.10, "terra abaixo de 10 %");
+  CHECK(somaNoAr(w.respostas) / 600000 < 0.10, "barco abaixo de 10 %");
+  printf("    emissao: terra %.1f %%, barco %.1f %%\n", somaNoAr(w.gravadas) / 6000, somaNoAr(w.respostas) / 6000);
   w.t.cortar(w.agora);
   w.perdeSubida = 100;                              // corte que nao chega: insistir sem abusar
   w.gravadas.clear();
   w.corre(600000);
-  CHECK(w.gravadas.size() * 46.3 / 600000 < 0.10, "terra abaixo de 10 % mesmo a insistir");
+  CHECK(somaNoAr(w.gravadas) / 600000 < 0.10, "terra abaixo de 10 % mesmo a insistir");
 }
 
 int main() {
@@ -347,6 +566,12 @@ int main() {
   test_reinicios();
   test_ataques();
   test_radio_mau();
+  test_aguenta_perdas();
+  test_le_rota();
+  test_rota();
+  test_ordens();
+  test_corte_com_rota();
+  test_casa_e_missao();
   test_tempo_de_emissao();
   printf("%d verificacoes, %d falhas\n", total, falhas);
   return falhas ? 1 : 0;

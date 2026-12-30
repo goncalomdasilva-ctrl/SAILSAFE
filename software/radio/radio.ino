@@ -16,6 +16,7 @@
    com prioridade. O loop() trata do ecra, da serie e da pagina. Um ecra preso
    ou um telemovel lento nao atrasam um corte.                                 */
 
+#include <LittleFS.h>
 #include <Preferences.h>
 #include <RadioLib.h>
 #include <SPI.h>
@@ -121,7 +122,7 @@ void tarefaRadio(void *) {
         if (papel == BARCO) {
           if (barco.recebe(m, n, sinal, agora)) {
             ouvidoMs = agora;
-            enviar = barco.estado(m, true, agora);
+            if (barco.responde) enviar = barco.estado(m, true, agora);
           }
           reles(barco.fechado);           // antes de responder
         } else if (terra.recebe(m, n, sinal, agora)) {
@@ -231,9 +232,9 @@ bool pedidoNosso() {
   return false;
 }
 
-void responde(int r) {
-  char t[16];
-  snprintf(t, sizeof t, "{\"r\":%d}", r);
+void responde(int r, int id = 0) {
+  char t[32];
+  snprintf(t, sizeof t, "{\"r\":%d,\"id\":%d}", r, id);
   web.send(200, "application/json", t);
 }
 
@@ -241,18 +242,57 @@ void mandaEstado() {
   const uint32_t agora = millis();
   Terra x;
   { Trinco t; x = terra; }
-  char s[420];
+  char s[700];
   snprintf(s, sizeof s,
            "{\"lig\":%d,\"chave\":%d,\"seguir\":%d,\"pend\":%d,\"fechado\":%d,\"motivo\":%d,\"ack\":%d,\"pi\":%d,"
            "\"banc\":%d,\"bancT\":%d,\"rssi\":%d,\"rssiB\":%d,\"gps\":%d,\"lat\":%ld,\"lon\":%ld,\"rumo\":%d,"
-           "\"vel\":%d,\"v\":[%d,%d,%d],\"erro\":%d,\"cortes\":%lu}",
+           "\"vel\":%d,\"v\":[%d,%d,%d],\"erro\":%d,\"cortes\":%lu,\"rota\":%u,\"n\":%d,\"envio\":%d,\"rotaB\":%u,"
+           "\"passo\":%d,\"fim\":%d,\"sim\":%d,\"ordV\":%d,\"ordR\":%d,\"casa\":%d,\"clat\":%ld,\"clon\":%ld}",
            x.ligado(agora) ? 2 : x.soOuve(agora) ? 1 : 0, x.interruptorFechado, x.seguir, x.pedidoId != 0, x.fechado,
            x.motivo, x.ack, x.pi, x.bancada, (int)bancadaTerra, x.rssi, x.rssiBarco, x.nav.gps, (long)x.nav.lat,
            (long)x.nav.lon, x.nav.rumo == 0xFFFF ? -1 : (int)x.nav.rumo, x.nav.vel == 255 ? -1 : (int)x.nav.vel,
            x.nav.volts[0], x.nav.volts[1], x.nav.volts[2], (int)erroRadio,
-           (unsigned long)x.cortes);
+           (unsigned long)x.cortes, x.rota.id, x.rota.n, x.proximo, x.nav.rota, x.nav.passo, x.nav.chegou, x.nav.sim,
+           x.vista, x.ordemR, x.nav.casa, (long)x.nav.casaLat, (long)x.nav.casaLon);
   web.sendHeader("Cache-Control", "no-store");
   web.send(200, "application/json", s);
+}
+
+// A rota vai e vem no mesmo formato: "fim;lat,lon;lat,lon". Ver leRota().
+void mandaRota() {
+  Rota r;
+  { Trinco t; r = terra.rota; }
+  String s;
+  s.reserve(16 + 26 * r.n);
+  if (r.id) {
+    s += r.fim;
+    for (int i = 0; i < r.n; i++) {
+      s += ';';
+      s += r.lat[i];
+      s += ',';
+      s += r.lon[i];
+    }
+  }
+  web.sendHeader("Cache-Control", "no-store");
+  web.send(200, "text/plain", s);
+}
+
+// O contorno da agua, feito em casa com website/mapa.html. A placa so o guarda:
+// quem o entende e a pagina. Gravar na memoria pode parar a placa umas dezenas
+// de milissegundos, e por isso nao se faz com os motores ligados.
+constexpr size_t MAPA_MAX = 40000;
+void guardaMapa() {
+  if (!pedidoNosso()) return;
+  bool ligados;
+  { Trinco t; ligados = terra.seguir || terra.fechado; }
+  const String &m = web.arg("plain");
+  if (ligados) return responde(6);
+  if (m.length() < 8 || m.length() > MAPA_MAX || !m.startsWith("SM1")) return responde(7);
+  File f = LittleFS.open("/mapa.txt", "w");
+  const bool bem = f && f.print(m) == m.length();
+  f.close();
+  if (!bem) LittleFS.remove("/mapa.txt");
+  responde(bem ? 0 : 8);
 }
 
 void ligaPagina() {
@@ -274,17 +314,48 @@ void ligaPagina() {
     if (web.hasArg("c")) { Trinco t; r = terra.ligar(millis(), visto); }
     responde(r);
   });
+  web.on("/rota", HTTP_GET, mandaRota);
+  web.on("/rota", HTTP_POST, [] {
+    if (!pedidoNosso()) return;
+    Rota r;
+    r.limpa();
+    int e = 7;
+    const String &corpo = web.arg("plain");
+    if (corpo.length() < 900 && leRota(corpo.c_str(), r)) { Trinco t; e = terra.poeRota(r, millis()); }
+    responde(e, r.id);
+  });
+  web.on("/ordem", HTTP_POST, [] {
+    if (!pedidoNosso()) return;
+    const int o = web.arg("t").toInt();
+    const uint32_t visto = strtoul(web.arg("c").c_str(), nullptr, 10);
+    int e = 7, id = 0;
+    if (o >= O_COMECAR && o <= O_PARAR && web.hasArg("c")) {
+      Trinco t;
+      e = terra.ordem((Ordem)o, millis(), visto);
+      id = terra.ordemId;
+    }
+    responde(e, id);
+  });
+  web.on("/mapa", HTTP_GET, [] {
+    File f = LittleFS.open("/mapa.txt", "r");
+    web.sendHeader("Cache-Control", "no-store");
+    if (!f) return web.send(200, "text/plain", "");
+    web.streamFile(f, "text/plain");
+    f.close();
+  });
+  web.on("/mapa", HTTP_POST, guardaMapa);
   web.onNotFound([] { web.send(404, "text/plain", ""); });
   web.begin();
 }
 
 // ------------------------------------------------------------------- serie --
 // Do Pi, pelo menos uma vez por segundo. So o estado e obrigatorio:
-//   PI,DISARMED,38.7223340,-9.1393366,270,1.4,11.8,11.9,12.1
+//   PI,DISARMED,38.7223340,-9.1393366,270,1.4,11.8,11.9,12.1,...
+// e a seguir: rota, passo, chegou, sim, ordem, resposta, casa (lat, lon).
 bool lePi(char *linha) {
-  char *campo[9] = {nullptr};
+  char *campo[17] = {nullptr};
   int n = 0;
-  for (char *p = linha; p && n < 9; n++) {
+  for (char *p = linha; p && n < 17; n++) {
     campo[n] = p;
     p = strchr(p, ',');
     if (p) *p++ = 0;
@@ -310,6 +381,17 @@ bool lePi(char *linha) {
   if (ha(5)) v.vel = (uint8_t)constrain(lround(atof(campo[5]) * 10), 0L, 254L);
   for (int i = 0; i < 3; i++)
     if (ha(6 + i)) v.volts[i] = (uint8_t)constrain(lround(atof(campo[6 + i]) * 10), 0L, 255L);
+  if (ha(9)) v.rota = (uint16_t)strtoul(campo[9], nullptr, 10);
+  if (ha(10)) v.passo = (uint8_t)constrain(atol(campo[10]), 0L, 2L * MAX_PONTOS);
+  v.chegou = ha(11) && atoi(campo[11]);
+  v.sim = ha(12) && atoi(campo[12]);
+  if (ha(13)) v.ordem = strtoul(campo[13], nullptr, 10);
+  if (ha(14)) v.resposta = (uint8_t)constrain(atol(campo[14]), 0L, 14L);
+  if (ha(15) && ha(16)) {
+    v.casa = true;
+    v.casaLat = (int32_t)lround(atof(campo[15]) * 1e7);
+    v.casaLon = (int32_t)lround(atof(campo[16]) * 1e7);
+  }
   Trinco t;
   barco.piDiz(p, v, millis());
   return true;
@@ -383,7 +465,7 @@ void comando(char *l) {
 }
 
 void leSerie() {
-  static char l[120];
+  static char l[200];
   static size_t n = 0;
   static bool longa = false;
   while (Serial.available()) {
@@ -428,6 +510,26 @@ void conta() {
                   (int)erroRadio);
   }
   proxima = agora + 1000;
+}
+
+// Entrega ao Pi a rota e as ordens, e repete ate ele dizer que as tem.
+void entrega() {
+  static uint32_t rotaEm = 0, ordemEm = 0;
+  if (papel != BARCO) return;
+  const uint32_t agora = millis();
+  Barco b;
+  { Trinco t; b = barco; }
+  if (b.piAgora(agora) == PI_CALADO) return;
+  if (b.rotaPorEntregar() && (int32_t)(agora - rotaEm) >= 0) {
+    rotaEm = agora + 2000;
+    Serial.printf("ROTA,%u,%d,%d", b.rota.id, b.rota.n, b.rota.fim);
+    for (int i = 0; i < b.rota.n; i++) Serial.printf(",%ld,%ld", (long)b.rota.lat[i], (long)b.rota.lon[i]);
+    Serial.println();
+  }
+  if (b.ordemPorEntregar(agora) && (int32_t)(agora - ordemEm) >= 0) {
+    ordemEm = agora + 300;
+    Serial.printf("ORDEM,%lu,%d,%u\n", (unsigned long)b.senhaOrdem(), b.ordemTipo, b.ordemRota);
+  }
 }
 
 // ---------------------------------------------------------------- arranque --
@@ -482,6 +584,7 @@ void setup() {
       static const char letras[] = "abcdefghjkmnpqrstuvwxyz23456789";
       uint64_t s = sipHash(chave, (const uint8_t *)"wifi", 4);
       for (int i = 0; i < 8; i++, s /= 31) senha[i] = letras[s % 31];
+      LittleFS.begin(true);               // da primeira vez, prepara a memoria
       ligaPagina();
     }
     SPI.begin(P_SCK, P_MISO, P_MOSI, P_CS);
@@ -498,6 +601,7 @@ void loop() {
   static uint32_t desenhoEm = 0;
   leSerie();
   conta();
+  entrega();
   if (papel == TERRA && temChave) web.handleClient();
   if (millis() - desenhoEm >= 300) {
     desenhoEm = millis();

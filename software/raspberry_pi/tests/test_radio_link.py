@@ -23,6 +23,8 @@ sys.path.insert(0, RAIZ)
 from communication import radio_link as rl  # noqa: E402
 from communication.radio_link import (  # noqa: E402
     RadioLink, format_status, parse_status)
+from control import mission as ms  # noqa: E402
+from main import MISSION_START, mission_from  # noqa: E402
 from tools.motor_bench import PWM_STOP, FakeEsp32  # noqa: E402
 
 FIRMWARE = os.path.join(RAIZ, "..", "radio")
@@ -74,13 +76,13 @@ def ligada():
 # --- a linha que sai -----------------------------------------------------
 
 def test_o_que_nao_se_sabe_vai_vazio():
-    assert format_status("DISARMED") == "PI,DISARMED,,,,,,,\n"
+    assert format_status("DISARMED") == "PI,DISARMED,,,,,,,,0,0,0,0,0,0,,\n"
 
 
 def test_linha_completa():
     assert (format_status("NAV", position=(38.722334, -9.1393366),
                           heading=359.7, speed=1.44, volts=(11.8, None, 12.1))
-            == "PI,NAV,38.7223340,-9.1393366,0,1.4,11.8,,12.1\n")
+            == "PI,NAV,38.7223340,-9.1393366,0,1.4,11.8,,12.1,0,0,0,0,0,0,,\n")
 
 
 def test_estado_desconhecido_nao_sai():
@@ -94,7 +96,10 @@ def test_estado_desconhecido_nao_sai():
 def test_cabe_na_linha_da_placa():
     maximo = int(re.search(r"static char l\[(\d+)\]", le_firmware("radio.ino")).group(1))
     pior = format_status("DISARMED", position=(-89.1234567, -179.1234567),
-                         heading=359, speed=25.4, volts=(25.5, 25.5, 25.5))
+                         heading=359, speed=25.4, volts=(25.5, 25.5, 25.5),
+                         route=65535, step=60, done=True, sim=True,
+                         order=2**32 - 1, reply=15,
+                         home=(-89.1234567, -179.1234567))
     assert len(pior) < maximo
 
 
@@ -122,6 +127,10 @@ def test_contrato_com_o_firmware():
     formato = re.search(r'"(BARCO,[^"]*)\\n"', ino).group(1)
     exemplo = re.sub(r"%l?[du]", "1", formato)
     assert parse_status(exemplo) is not None, exemplo
+    # Os campos da linha do Pi, um a um, pela ordem em que a placa os le.
+    assert f"char *campo[{len(format_status('NAV').split(','))}]" in ino
+    assert re.search(r'printf\("ROTA,%u,%d,%d"', ino)
+    assert re.search(r'printf\("ORDEM,%lu,%d,%u\\n"', ino)
     for estado in rl.STATES:
         assert f'!strcmp(campo[1], "{estado}")' in ino
     enum = re.search(r"enum Motivo \{(.*?)\};", corte, re.S).group(1)
@@ -235,6 +244,20 @@ class PlacaFalsa:
                 except OSError:
                     return
             time.sleep(0.2)
+
+    def manda(self, texto):
+        os.write(self.fd, (texto + "\r\n").encode())
+
+    def ordem(self, senha, tipo, rota=0):
+        for _ in range(3):                    # a placa repete ate ter resposta
+            self.manda(f"ORDEM,{senha},{tipo},{rota}")
+
+    def campo(self, i):
+        return self.pi[-1].split(",")[i] if self.pi else None
+
+    def resposta(self, senha):
+        c = self.pi[-1].split(",") if self.pi else []
+        return int(c[14]) if len(c) > 14 and c[13] == str(senha) else None
 
     def estado_do_pi(self):
         return self.pi[-1].split(",")[1] if self.pi else None
@@ -389,8 +412,95 @@ def test_simulacao_sem_motores_nao_precisa_de_reles():
         time.sleep(0.6)
         assert b.placa.estado_do_pi() == "NAV"
         assert b.esp.left == b.esp.right == PWM_STOP
-        # Posicao e rumo sao inventados em simulacao: nao seguem para terra.
-        assert all(x.split(",")[2:5] == ["", "", ""] for x in b.placa.pi), b.placa.pi[-1]
+        # Posicao e rumo sao inventados em simulacao: seguem marcados como tal.
+        assert all(x.split(",")[12] == "1" for x in b.placa.pi), b.placa.pi[-1]
+
+
+@com_pyserial
+def test_sem_pedir_simulacao_nada_inventado_segue():
+    with Bancada() as b:
+        time.sleep(0.8)
+        assert all(x.split(",")[2:5] == ["", "", ""] and x.split(",")[12] == "0"
+                   for x in b.placa.pi), b.placa.pi[-1]
+
+
+def linha_rota(metros, fim=0):
+    e7 = [(round(la * 1e7), round(lo * 1e7))
+          for la, lo in mission_from(*MISSION_START, metros)]
+    nome = ms.route_id(e7, fim)
+    return nome, f"ROTA,{nome},{len(e7)},{fim}," + ",".join(f"{a},{c}" for a, c in e7)
+
+
+@com_pyserial
+def test_rota_do_telemovel_ate_ao_fim():
+    with Bancada("--sim") as b:
+        p = b.placa
+        nome, texto = linha_rota([(5, 0), (10, 0)])
+        p.ordem(16, ms.START, nome)
+        b.espera(lambda: p.resposta(16) == ms.R_SEM_ROTA)
+        p.manda(texto[:-3])                       # chegou cortada
+        p.manda(texto)
+        b.espera(lambda: p.campo(9) == str(nome))
+        assert p.estado_do_pi() == "DISARMED", "a rota sozinha pos o barco a andar"
+        p.ordem(17, ms.START, nome)
+        b.espera(lambda: p.resposta(17) == ms.R_ACEITE and p.estado_do_pi() == "NAV")
+        assert p.campo(15) and p.campo(16), "nao disse onde e a casa"
+        outra, texto2 = linha_rota([(9, 9)])
+        p.manda(texto2)                           # a meio do caminho nao troca
+        p.ordem(18, ms.START, nome)
+        b.espera(lambda: p.resposta(18) == ms.R_A_NAVEGAR)
+        assert p.campo(9) == str(nome)
+        b.espera(lambda: p.campo(11) == "1", 40.0)
+        assert p.campo(10) == "4"
+        b.espera(lambda: p.estado_do_pi() == "DISARMED")
+        assert sum("ROTA" in x for x in b.linhas) >= 1
+        b.espera(lambda: p.campo(9) == str(outra))    # agora, parado, ja aceita
+        assert p.campo(10) == "0" and p.estado_do_pi() == "DISARMED"
+        assert b.esp.left == b.esp.right == PWM_STOP
+
+
+@com_pyserial
+def test_corte_a_meio_da_rota_continua_so_com_ordem():
+    with Bancada("--sim-motores") as b:
+        p = b.placa
+        nome, texto = linha_rota([(5, 0), (40, 0)])
+        p.manda(texto)
+        b.espera(lambda: p.campo(9) == str(nome))
+        p.ordem(16, ms.START, nome)
+        b.espera(lambda: p.resposta(16) == ms.R_RELES)
+        assert p.estado_do_pi() == "DISARMED"
+        p.liga()
+        b.espera(lambda: b.disse("motores com corrente"))
+        time.sleep(1.0)
+        assert p.estado_do_pi() == "DISARMED", "a ordem recusada ficou guardada"
+        p.ordem(17, ms.START, nome)
+        b.espera(lambda: p.campo(10) == "1", 15.0)     # passou o ponto 1
+        b.espera(lambda: b.esp.left > PWM_STOP)
+        p.corta()
+        b.espera(lambda: p.estado_do_pi() == "DISARMED", 1.5)
+        assert b.esp.left == b.esp.right == PWM_STOP
+        p.liga()
+        time.sleep(1.5)
+        assert p.estado_do_pi() == "DISARMED", "voltou a andar sozinho"
+        p.ordem(18, ms.START, nome)
+        b.espera(lambda: p.estado_do_pi() == "NAV")
+        assert p.campo(10) == "1", "recomecou do ponto 1 em vez de continuar"
+        p.ordem(19, ms.RETURN)
+        b.espera(lambda: p.resposta(19) == ms.R_ACEITE and p.campo(10) == "2")
+        assert p.estado_do_pi() == "NAV"
+        p.ordem(20, ms.STOP)
+        b.espera(lambda: p.estado_do_pi() == "DISARMED" and p.resposta(20) == ms.R_ACEITE, 1.5)
+        assert b.esp.left == b.esp.right == PWM_STOP
+
+
+@com_pyserial
+def test_rota_longe_de_mais():
+    with Bancada("--sim", "--alcance", "50") as b:
+        nome, texto = linha_rota([(20, 0), (60, 0)])
+        b.placa.manda(texto)
+        b.placa.ordem(16, ms.START, nome)
+        b.espera(lambda: b.placa.resposta(16) == ms.R_LONGE)
+        assert b.placa.estado_do_pi() == "DISARMED"
 
 
 @com_pyserial
